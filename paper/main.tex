@@ -760,15 +760,16 @@ classifying round $t$ as critical when the \emph{relative} change
 $(\mathrm{FGN}(t)-\mathrm{FGN}(t{-}1))/\mathrm{FGN}(t{-}1) \geq \tau$.
 We implement Eq.~\ref{eq:fgn} with $\tau = 0.01$ and run it on CIFAR-10 at
 $\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
-with one of the ten replaced by an attacker.
+with one of the ten replaced by an attacker. Every arm is run over three
+seeds $\{42, 123, 456\}$.
 
-The first finding requires no adversary. In the attack-free run the
-round-to-round relative change of FGN has standard deviation $0.0072$
-after round~10, so the threshold $\tau = 0.01$ sits at $1.4$ standard
-deviations of the signal's own fluctuation. The change exceeds $\tau$ in
-magnitude in 11 of the 30 post-warmup rounds, ranging from $-0.0175$ to
-$+0.0117$, and crosses upward once, producing a false critical round at
-round~40 that pays the bonus multiplier when no critical period is
+The first finding requires no adversary. In the attack-free runs the
+round-to-round relative change of FGN has standard deviation
+$0.0092 \pm 0.0020$ after round~10, so the threshold $\tau = 0.01$ sits at
+only $1.09$ standard deviations of the signal's own fluctuation. The
+change exceeds $\tau$ in magnitude in $11.7 \pm 0.9$ of the 30 post-warmup
+rounds and crosses upward $0.7 \pm 0.5$ times per seed, producing a false
+critical round that pays the bonus multiplier when no critical period is
 occurring. Raising $\tau$ does not repair this, because the same
 fluctuation band that produces the false positive also sets the smallest
 genuine transition the detector can still resolve: the threshold and the
@@ -788,51 +789,60 @@ normalisation. Results are in Table~\ref{tab:clp}.
 
 \begin{table}[t]
 \caption{Manipulating the R3T critical-period detector (CIFAR-10,
-$\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.01$).
-Drain is bonus budget relative to the attack-free arm. Round~1 is
-classified critical by construction in every arm, so the attack-free
-count of 2 is one bootstrap round plus one false positive.}
+$\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.01$),
+mean$\pm$std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative
+to the attack-free arm. Counts exclude round~1, which every arm
+classifies critical by construction, and so report post-warmup
+detections only.}
 \label{tab:clp}
 \centering
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\footnotesize
-\begin{tabular}{lccccc}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{lcccc}
 \toprule
 \textbf{Arm} & \textbf{CLP rnds} & \textbf{Drain} & \textbf{Peak scale}
 & \textbf{Acc (\%)} \\
 \midrule
-No attacker            & 2  & 1.000$\times$ & 1.0  & \textbf{69.30} \\
-Fixed scale            & 1  & 0.995$\times$ & 2.0  & 73.70 \\
-Ramped scale           & 32 & 1.208$\times$ & 115  & 9.65  \\
-\textbf{Adaptive}      & \textbf{26} & \textbf{1.182}$\times$
-                       & \textbf{9.3} & 54.25 \\
-Adaptive + median-clip & 9  & 1.042$\times$ & 1.0  & 70.15 \\
+No attacker            & 0.7$\pm$0.5  & 1.000$\times$ & 1.0
+                       & \textbf{68.9$\pm$0.3} \\
+Fixed scale            & 0.3$\pm$0.5  & 0.998$\times$ & 2.0
+                       & 73.1$\pm$0.4 \\
+Ramped scale           & 31.3$\pm$0.5 & 1.211$\times$ & 115
+                       & 9.7$\pm$0.0 \\
+\textbf{Adaptive}      & \textbf{20.3$\pm$4.1} & \textbf{1.151}$\times$
+                       & \textbf{9.1$\pm$0.3} & 42.1$\pm$12.6 \\
+Adaptive + median-clip & 5.3$\pm$3.1  & 1.028$\times$ & 1.0
+                       & 69.1$\pm$0.8 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Three observations follow. First, the \emph{fixed} arm is a control and
 behaves as predicted: a constant inflation shifts FGN once and then leaves
-the relative change unaffected, so it yields no post-warmup critical round
-at all, fewer than the attack-free arm. The effect therefore comes from
-ramping rather than from inflation as such. Second, the
-adaptive attacker extends the window from 2 rounds to 26 and inflates the
-bonus budget by $18.2\%$ at a peak inflation of only $9.3\times$. Third,
-median-clip normalisation, the same correction that bounds GradScale in
-Section~\ref{subsec:adversarial}, cuts the window to 9 rounds and the
-drain to $4.2\%$, and restores accuracy.
+the relative change unaffected, so it yields fewer post-warmup critical rounds
+than the attack-free arm. The effect therefore comes from ramping rather
+than from inflation as such. Second, the adaptive attacker extends the
+window from $0.7$ post-warmup rounds to $20.3$ and inflates the bonus
+budget by $15.1\%$ at a peak inflation of only $9.1\times$. Third,
+median-clip
+normalisation, the same correction that bounds GradScale in
+Section~\ref{subsec:adversarial}, cuts the window to $5.3$ rounds and the
+drain to $2.8\%$, and restores accuracy to the attack-free level.
 
 
-Four limitations bound these results. The attack is not stealthy: it costs
-15.0 points of final accuracy, which an operator would notice. The
+Four limitations bound these results. The attack is not stealthy: it
+costs $26.8$ points of final accuracy on average, and between 15.0 and
+44.0 points depending on the seed, which an operator would notice. The
 attacker gains no \emph{share} advantage, since its bonus weight is fixed
 by data volume; it inflates the pool for everyone, so this is budget drain
 against the operator rather than theft from peers. We do not model R3T's
 budget feasibility constraint, under which the real effect would be early
 budget exhaustion or diluted per-client rewards rather than overspend.
-Finally, these are single-seed results at one heterogeneity level, and the
-noise-floor observation in particular warrants replication.
+Finally, these are results at one heterogeneity level on one dataset, and
+the seed spread shows the window extension is consistent while the
+accuracy damage is not, so the attack's cost to the operator is better
+determined than its cost to the model.
 
 \subsection{Sensitivity to $\beta$}
 \label{subsec:ablation_beta}

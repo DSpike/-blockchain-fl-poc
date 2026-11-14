@@ -198,9 +198,33 @@ Done:
   noise-floor result, quantified: tau = 0.01 sits 1.4 standard deviations
   inside the signal's own fluctuation band. C3 states it as a finding.
 
+- **Mo1** (this commit). Section VI-E is now three seeds {42, 123, 456},
+  matching the main results. Two numbers moved and both moved the right
+  way:
+    - The noise floor got *worse* for R3T, which strengthens the finding.
+      sd of the relative change is 0.0092 +/- 0.0020 against 0.0072 on
+      seed 42 alone, so tau = 0.01 sits at **1.09** sd rather than 1.4.
+      The threshold is barely one standard deviation above the signal's
+      own fluctuation.
+    - The median-clip defence is weaker than one seed suggested: the
+      adaptive window falls to 5.3 +/- 3.1 rounds, not 2. Still a large
+      reduction from 20.3, and the drain still drops to 2.8% from 15.1%.
+  Table IV counts now exclude the round-1 bootstrap in every arm, which
+  removes the caption's awkward "count of 2 is one bootstrap plus one
+  false positive" explanation.
+  Honest cost of the change: the attack's accuracy damage turns out to be
+  highly seed-dependent (42.1 +/- 12.6, i.e. drops of 15.0, 21.5 and 44.0
+  points). The window extension is consistent (25, 15, 21 rounds); the
+  model damage is not. Both are now stated.
+
 Not done, and why:
 
-- **M3** and **Mo1** need GPU, which is occupied by the NSL-KDD retrains.
+- **M3** is running (CIFAR-10, four alphas, three seeds).
+- **Mo3** runs offline once M3 lands.
+
+Previously blocked on GPU, now resolved:
+
+- **M3** and **Mo1** were blocked on the NSL-KDD retrains.
   Both are now one command each:
       python simulation/run_m3_ablation.py --datasets cifar10           --alphas 0.1 --seeds 42 --rounds 3 --out results/m3_ablation_smoke
       python simulation/run_m3_ablation.py
