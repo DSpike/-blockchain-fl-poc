@@ -219,8 +219,31 @@ Done:
 
 Not done, and why:
 
-- **M3** is running (CIFAR-10, four alphas, three seeds).
-- **Mo3** runs offline once M3 lands.
+- **M3** (aggregation ablation). The confound the review predicted is
+  real, but only at severe skew, and it does **not** touch the paper's
+  actual claim. Running the FairPoC reward rule with uniform aggregation:
+
+      alpha   ours acc        uniagg acc      delta    ours fair   uniagg fair
+      0.1     74.63 +/- 0.15  72.90 +/- 0.54  +1.73    0.9734      0.9780
+      0.5     83.11 +/- 0.28  82.22 +/- 0.07  +0.88    0.9937      0.9939
+      1.0     84.41 +/- 0.25  84.23 +/- 0.29  +0.18    0.9955      0.9936
+      10.0    85.69 +/- 0.09  85.64 +/- 0.22  +0.04    0.9730      0.9783
+
+  PoC-weighted aggregation is worth 1.7 and 0.9 accuracy points at
+  alpha = 0.1 and 0.5 (both outside seed noise) and nothing measurable
+  above that. GT-Fairness is essentially invariant, and at alpha = 0.1 is
+  marginally *better* under uniform aggregation. So the fairness claim is
+  a property of the reward rule, which is what the paper argues; part of
+  the accuracy edge at severe skew is aggregation, which the paper now
+  says outright.
+
+- **Mo3** (gamma sensitivity). Conclusions are stable for gamma <= 0.75:
+  FairPoC over FedAVG at alpha <= 1.0, under it at alpha = 10.0, at every
+  gamma in {0, 0.25, 0.5, 0.75}. At gamma = 1 (entropy only, volume
+  discarded) all absolute values collapse, because clients holding one or
+  two classes get near-zero ground truth, but the ranking survives
+  (alpha = 0.1: FairPoC 0.285 vs FedAVG 0.256). gamma = 0.5 is not
+  load-bearing.
 
 Previously blocked on GPU, now resolved:
 
@@ -251,3 +274,32 @@ Still open and not in the original review:
 Checked and clear: GT-Fairness divides by gt_i, so a zero-ground-truth
 client would make the metric an artifact of its 1e-9 epsilon. Minimum gt
 across all eight reported configurations is 0.029, so this does not arise.
+
+## Page budget, 2026-11-15
+
+Adding the three-seed CLP table, the M3 ablation and the Mo3 sweep pushed
+the paper to 9 pages. About 15 lines were then trimmed, none of it
+substance:
+
+- duplicate "mean +/- std over three seeds" sentence (the caption says it)
+- the per-seed CLP round counts in prose (the +/- in the table carries it)
+- three overlapping differentiation statements in Related Work collapsed
+  to one
+- the tangential client-selection paragraph folded to a clause
+- two restatements in Limitations
+
+It is still 9 pages. The overflow is now the tail of [30] plus [31] to
+[33], roughly 8 lines of references. Remaining options, in order of
+preference:
+
+1. Confirm the ICBC 2027 limit. If references are excluded or the limit
+   is 9, nothing needs doing. **This is unverified and should be checked
+   before any further cutting.**
+2. Cut 3 to 4 references. 33 is high for an 8-page conference paper.
+   Weakest candidates by load-bearing value: huang2024bcontrib,
+   ziaeinejad2026context, behera2021federated.
+3. Set the bibliography in ootnotesize. Common in accepted IEEE
+   conference papers but a formatting choice that should be checked
+   against the CFP first.
+4. Drop the M3 ablation table-free paragraph to a single sentence. Costs
+   the answer to a predictable reviewer objection; least preferred.

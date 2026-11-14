@@ -208,17 +208,14 @@ FLock~\cite{dong2022flock, dong2024flock} proposes on-chain
 stake-and-slash for FL defence via smart contracts, where validators
 forfeit deposits for submitting poisoned updates.
 FairPoC shares the enforcement philosophy but differs in purpose:
-FLock targets Byzantine poisoning defence with peer-to-peer model
-evaluation; FairPoC targets \emph{contribution-proportional reward
-fairness} under non-IID data, pairing slash with a non-IID-aware
-PoC score and a non-circular GT-Fairness evaluation protocol.
-Relative to this line of work, FairPoC replaces Shapley values and
-weight-update scalars with a normalised gradient norm that remains
-discriminative at convergence, and deploys through standard ERC-20
-interfaces rather than a custom consensus rule. Earlier schemes that
-place contribution evaluation on chain do so chiefly to remove reliance
-on a semi-trusted scoring server~\cite{huang2024bcontrib}, which is a
-different objective from the one pursued here.
+FLock targets Byzantine poisoning defence through peer-to-peer model
+evaluation, while FairPoC targets \emph{contribution-proportional reward
+fairness} under non-IID data. Relative to this line of work it replaces
+Shapley values and weight-update scalars with a normalised gradient norm
+that stays discriminative at convergence, and deploys through standard
+ERC-20 interfaces rather than a custom consensus rule. Schemes that put
+contribution evaluation on chain mainly to remove a semi-trusted scoring
+server~\cite{huang2024bcontrib} pursue a different objective.
 
 \subsection{Reputation-Based Trust and Incentives in Blockchain FL}
 
@@ -261,10 +258,9 @@ paper calls manipulable is already load-bearing in a published reward
 function, and there without the normalisation that bounds it
 (\S\ref{subsec:tffl}).
 
-The same degeneracy bears on client selection, where guarantees for
-adaptive, context-aware selection are an open
-direction~\cite{ziaeinejad2026context}: any such guarantee needs a signal
-that still separates clients in the round the decision is made.
+The same degeneracy bears on client selection, an open
+direction~\cite{ziaeinejad2026context} whose guarantees need a signal that
+still separates clients in the round the decision is made.
 
 FairPoC's contribution is thus not the pairing of non-IID-aware scoring
 with on-chain enforcement, which TFFL already provides, but a contribution
@@ -825,26 +821,22 @@ than the attack-free arm. The effect therefore comes from ramping rather
 than from inflation as such. Second, the adaptive attacker extends the
 window from $0.7$ post-warmup rounds to $20.3$ and inflates the bonus
 budget by $15.1\%$ at a peak inflation of only $9.1\times$. Third,
-median-clip
-normalisation, the same correction that bounds GradScale in
-Section~\ref{subsec:adversarial}, cuts the window to $5.3$ rounds and the
-drain to $2.8\%$, and restores accuracy to the attack-free level.
-
+median-clip normalisation, the same correction that bounds
+GradScale in Section~\ref{subsec:adversarial}, cuts the window to $5.3$
+rounds and the drain to $2.8\%$, and restores accuracy.
 
 Four limitations bound these results. The attack is not stealthy: it
-costs $26.8$ points of final accuracy on average, and between 15.0 and
-44.0 points depending on the seed, which an operator would notice. The
-attacker gains no \emph{share} advantage, since its bonus weight is fixed
-by data volume; it inflates the pool for everyone, so this is budget drain
-against the operator rather than theft from peers. We do not model R3T's
-budget feasibility constraint, under which the real effect would be early
-budget exhaustion or diluted per-client rewards rather than overspend.
-Finally, these are results at one heterogeneity level on one dataset, and
-the seed spread shows the window extension is consistent while the
-accuracy damage is not, so the attack's cost to the operator is better
-determined than its cost to the model.
+costs $26.8$ accuracy points on average (15.0 to 44.0 across seeds),
+which an operator would notice. The attacker gains no \emph{share}
+advantage, since its bonus weight is fixed by data volume; it inflates
+the pool for everyone, so this is budget drain against the operator
+rather than theft from peers. We do not model R3T's budget feasibility
+constraint, under which the effect would be early budget exhaustion or
+diluted rewards rather than overspend. Finally, this is one heterogeneity
+level on one dataset, and the seed spread shows the window extension is
+consistent while the accuracy damage is not.
 
-\subsection{Sensitivity to $\beta$}
+\subsection{Ablations}
 \label{subsec:ablation_beta}
 
 \begin{figure}[t]
@@ -856,15 +848,32 @@ determined than its cost to the model.
   \label{fig:ablation_beta}
 \end{figure}
 
-Fig.~\ref{fig:ablation_beta} sweeps $\beta_p \in \{0.0, 0.1, \ldots, 1.0\}$
-at $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$ on CIFAR-10.
-At $\alpha_D \geq 0.5$, fairness peaks at $\beta_p \approx 0.3$ while
-accuracy is flat. At hard non-IID ($\alpha_D = 0.1$), accuracy rises
-monotonically but $\beta_p = 0.3$ captures most of the fairness gain
-before the decline ($<\!1\%$ accuracy gap vs.\ $\beta_p = 1$).
-Higher $\beta_p$ also weakens label-flip protection since divergent
-updates gain larger norm reward.
-$\beta_p = 0.3$ therefore balances fairness, accuracy, and robustness.
+\textbf{Norm weight.} Fig.~\ref{fig:ablation_beta} sweeps
+$\beta_p \in \{0.0, 0.1, \ldots, 1.0\}$ on CIFAR-10. At
+$\alpha_D \geq 0.5$ fairness peaks at $\beta_p \approx 0.3$ while accuracy is
+flat; at $\alpha_D = 0.1$ accuracy rises monotonically, but $\beta_p = 0.3$
+captures most of the fairness gain for under $1\%$ accuracy. Higher
+$\beta_p$ also weakens label-flip protection, since divergent updates earn
+larger norm reward, so $\beta_p = 0.3$ balances all three.
+
+\textbf{Aggregation confound.} The PoC score sets the aggregation weights
+as well as the payouts (Algorithm~\ref{alg:fairpoc}), so the accuracy
+column mixes reward and model effects. Rerunning the reward rule with
+uniform aggregation separates them: PoC weighting gives $+1.7$ and $+0.9$
+accuracy points at $\alpha_D = 0.1$ and $0.5$, outside the seed spread,
+but $+0.2$ and $+0.04$ at $\alpha_D = 1.0$ and $10.0$, inside it.
+GT-Fairness moves by at most $0.005$, and at $\alpha_D = 0.1$ is slightly
+\emph{better} under uniform aggregation. The fairness result is thus a
+property of the reward rule; part of the accuracy advantage at severe
+skew is not.
+
+\textbf{Ground-truth sensitivity.} Sweeping $\gamma$ in Eq.~\ref{eq:gt}
+over $\{0, 0.25, 0.5, 0.75, 1\}$ leaves every comparative conclusion
+unchanged for $\gamma \leq 0.75$. At $\gamma = 1$, which discards volume
+entirely, absolute values fall sharply (FedAVG to $0.256$ at
+$\alpha_D = 0.1$) because clients holding one or two classes receive
+near-zero ground truth, but the ranking holds (FairPoC $0.285$). The
+choice $\gamma = 0.5$ is not load-bearing.
 
 \subsection{Blockchain Overhead}
 \label{subsec:gas}
@@ -935,17 +944,15 @@ At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
 falls below FedAVG (0.649). Under near-single-class concentration,
 gradient norms reflect the dominant class's magnitude rather than data
 volume (Proposition~\ref{prop:gradnorm_limit}), so scores misalign with
-the volume-weighted GT. This effect is confined to degenerate
-concentration. On CIFAR-10 FairPoC leads every baseline at all
+the volume-weighted GT. On CIFAR-10 FairPoC leads every baseline at all
 $\alpha_D \leq 1.0$; on FashionMNIST it leads at $\alpha_D = 0.5$ and trails
 by at most 0.005 elsewhere.
 
 Stake-and-slash deters rational attackers but does not cryptographically
 exclude them: a patient adversary can build honest history until staking
 costs are recovered, then attack. An attacker who knows the median-clip
-rule cannot reliably exploit it (norms are posted before the round's
-median is published, making precise targeting a fixed-point problem with
-no advance solution), and any GradScale factor $k{>}1$ degrades
+rule cannot reliably exploit it, since norms are posted before the
+round's median is published, and any GradScale factor $k{>}1$ degrades
 validation accuracy, further lowering the attacker's PoC score.
 Zero-knowledge gradient proofs would close this gap and are future work.
 
