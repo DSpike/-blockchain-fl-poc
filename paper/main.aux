@@ -55,6 +55,8 @@
 \newlabel{rem:integrity}{{1}{3}{}{remark.1}{}}
 \citation{krizhevsky2009learning}
 \citation{xiao2017fashion}
+\citation{rashid2025tffl}
+\citation{he2026blockflmd2c}
 \citation{mcmahan2017communication}
 \citation{pocl2024}
 \citation{bladefl2022}
@@ -69,6 +71,7 @@
 \newlabel{cor:degrade}{{1.1}{4}{}{corollary.1.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Experiments}{4}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Setup}{4}{}\protected@file@percent }
+\newlabel{subsec:setup}{{\mbox  {VI-A}}{4}{}{subsection.6.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Class distribution across 10 clients at $\alpha _D=0.1$. Rows are clients; columns are classes.}}{4}{}\protected@file@percent }
 \newlabel{fig:data_dist}{{1}{4}{}{figure.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).}}{4}{}\protected@file@percent }
@@ -84,10 +87,10 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Gradient norm (left) vs.\ LOO (right) over 50 rounds at $\alpha _D=0.1$. Gradient norm remains stable and client-differentiated throughout; LOO collapses toward zero after round 30, consistent with the limitation acknowledged by PoShapley-BCFL~\cite  {poshapley2023}.}}{5}{}\protected@file@percent }
 \newlabel{fig:stability}{{2}{5}{}{figure.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Convergence Stability of the Gradient Norm Signal}{5}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adversarial Robustness}{5}{}\protected@file@percent }
-\newlabel{subsec:adversarial}{{\mbox  {VI-D}}{5}{}{subsection.6.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip.}}{5}{}\protected@file@percent }
 \newlabel{tab:adversarial}{{III}{5}{}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adversarial Robustness}{5}{}\protected@file@percent }
+\newlabel{subsec:adversarial}{{\mbox  {VI-D}}{5}{}{subsection.6.4}{}}
 \citation{nguyen2026carpediem}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Beyond FairPoC: Noise and Manipulation in a Published CLP Detector}{6}{}\protected@file@percent }
 \newlabel{subsec:clp}{{\mbox  {VI-E}}{6}{}{subsection.6.5}{}}
@@ -98,7 +101,6 @@
 \newlabel{fig:ablation_beta}{{3}{6}{}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Sensitivity to $\beta $}{6}{}\protected@file@percent }
 \newlabel{subsec:ablation_beta}{{\mbox  {VI-F}}{6}{}{subsection.6.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-G}}Blockchain Overhead}{6}{}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{mcmahan2017communication}{1}
@@ -108,19 +110,21 @@
 \bibcite{zhan2021incentive}{5}
 \bibcite{zhao2018federated}{6}
 \bibcite{song2019profit}{7}
-\bibcite{wang2020measure}{8}
-\bibcite{gradient_driven_fairness2021}{9}
-\bibcite{buterin2014ethereum}{10}
-\bibcite{behera2021federated}{11}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Gas cost per smart contract call (Ganache testnet, single-client batch). \texttt  {submitAndSettle([1 client])}: 145,407 gas (base scoring + reward); stake-and-slash adds ${\approx }8{,}000$ gas per client for the threshold check and slash accounting.}}{7}{}\protected@file@percent }
 \newlabel{fig:gas}{{4}{7}{}{figure.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Measured on-chain gas cost of \texttt  {FairPoC.sol} \texttt  {submitAndSettle()} on a Ganache testnet vs.\ number of FL clients. $^\ast $projected from Eq.~\ref {eq:gas}. \texttt  {stake()} adds $52{,}656$ gas per client per round.}}{7}{}\protected@file@percent }
 \newlabel{tab:gas}{{V}{7}{}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-G}}Blockchain Overhead}{7}{}\protected@file@percent }
+\newlabel{subsec:gas}{{\mbox  {VI-G}}{7}{}{subsection.6.7}{}}
 \newlabel{eq:gas}{{5}{7}{}{equation.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Limitations}{7}{}\protected@file@percent }
 \newlabel{sec:limitations}{{VII}{7}{}{section.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{7}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{References}{7}{}\protected@file@percent }
+\bibcite{wang2020measure}{8}
+\bibcite{gradient_driven_fairness2021}{9}
+\bibcite{buterin2014ethereum}{10}
+\bibcite{behera2021federated}{11}
 \bibcite{bladefl2022}{12}
 \bibcite{poshapley2023}{13}
 \bibcite{he2026blockflmd2c}{14}

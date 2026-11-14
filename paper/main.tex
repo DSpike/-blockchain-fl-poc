@@ -448,12 +448,22 @@ regime and at $\alpha_D = 0.5$ on FashionMNIST.
 \section{Experiments}
 
 \subsection{Setup}
+\label{subsec:setup}
 
 We evaluate on CIFAR-10~\cite{krizhevsky2009learning} (ResNet-8) and
 FashionMNIST~\cite{xiao2017fashion} (3-layer CNN), partitioned across
 10 clients via Dirichlet($\alpha_D$) with
 $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$; lower values indicate more
 extreme heterogeneity (Fig.~\ref{fig:data_dist}, $\alpha_D{=}0.1$).
+Ten clients is a deliberate choice rather than a computational limit.
+Stake-and-slash presupposes an enrolled, accountable participant with
+capital at risk, which describes a cross-silo federation of organisations
+rather than a cross-device deployment of thousands of anonymous handsets.
+Comparable blockchain FL systems do evaluate at larger scale, 50 and 100
+clients in TFFL~\cite{rashid2025tffl} and up to 500 in
+BlockFL-MD$^2$C~\cite{he2026blockflmd2c}; accuracy at that scale is not
+studied here, while on-chain cost is linear in $n$ and measured to 200
+clients in \S\ref{subsec:gas}.
 Training runs for 50 rounds, 3 local epochs, batch size 32,
 learning rate $10^{-3}$; results are means over seeds \{42, 123, 456\}.
 Baselines are:
@@ -789,6 +799,7 @@ updates gain larger norm reward.
 $\beta_p = 0.3$ therefore balances fairness, accuracy, and robustness.
 
 \subsection{Blockchain Overhead}
+\label{subsec:gas}
 
 \begin{figure}[t]
   \centering
@@ -846,9 +857,11 @@ $52{,}656$ gas per client per round.}
 All experiments run on a local Ganache testnet; gas price variability
 and public-chain latency are not captured. Score computation stays at
 the aggregator; on-chain gradient verification for fully trustless
-scoring is left to future work. The $n{=}10$ client setting is
-representative of private enterprise FL; Table~\ref{tab:gas} projects
-$O(n)$ cost to 500 clients, but accuracy at larger $n$ is not studied.
+scoring is left to future work. The cross-silo scale argued for in
+\S\ref{subsec:setup} bounds what the accuracy results establish: gas cost
+is measured to 200 clients and projected to 500, but whether the fairness
+advantage holds at 100 or more clients is untested, and the comparison set
+reports results at that scale.
 
 At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
 falls below FedAVG (0.649). Under near-single-class concentration,
