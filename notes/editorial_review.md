@@ -176,3 +176,54 @@ Stated plainly, because a review that only lists faults is not useful.
 
 Items 1 and 2 must be done. Items 3 to 6 each remove a specific,
 predictable reviewer objection.
+
+---
+
+## STATUS as of 2026-11-14
+
+Done:
+
+- **M1** (30cf781). Both main tables rebuilt from the same seed CSVs with
+  all six methods actually run. FLTrust and Multi-Krum introduced and
+  cited; TMC-Shapley removed from the baseline list. Adding BLADE-FL cost
+  two accuracy wins, so the abstract now claims 5 of 8, not 7 of 8.
+- **M2** (30cf781). Both occurrences replaced with the measured pattern.
+- **Mo2** (30cf781). Accuracy now mean +/- std; fairness dispersion in the
+  captions. Also fixed the metric itself: the tables had been built from
+  last-round fairness while Section VI-A claimed an average over rounds.
+  Averaging halved the CIFAR-10 alpha=0.1 gap over PoCL, from 0.090 to
+  0.044. The "4 of 8" fairness count survived.
+- **Mo4** and all four **minors** (1684a99).
+- **"What is working" #2** (1684a99). Section VI-E now leads with the
+  noise-floor result, quantified: tau = 0.01 sits 1.4 standard deviations
+  inside the signal's own fluctuation band. C3 states it as a finding.
+
+Not done, and why:
+
+- **M3** and **Mo1** need GPU, which is occupied by the NSL-KDD retrains.
+  Both are now one command each:
+      python simulation/run_m3_ablation.py --datasets cifar10           --alphas 0.1 --seeds 42 --rounds 3 --out results/m3_ablation_smoke
+      python simulation/run_m3_ablation.py
+  The smoke test has not been run. The ablation adds an `ours_uniagg` arm
+  (FairPoC reward rule, uniform aggregation) and writes to
+  results/m3_ablation/, overwriting nothing.
+- **Mo3** turned out to need no GPU of its own, but it does need reward
+  vectors, which were never saved. The runner now records them along with
+  the two gamma-independent ground-truth components, so
+  `python evaluation/gamma_sensitivity.py` answers Mo3 offline once the M3
+  run exists.
+- **M4** (scale) is not fixable before 3 December. The n=10 defence should
+  be moved out of Limitations into Section VI-A, where a reviewer meets
+  the setup.
+
+Still open and not in the original review:
+
+- **TFFL** (DOI 10.1109/TIFS.2025.3546841) is still unverified. The
+  related-work paragraph asserts it allocates reward by Shapley value, and
+  C1's differentiation rests on that. The PDF is paywalled, so only the
+  user can supply it. This is the one remaining correctness risk.
+- `nonfalse` at line 28 must become `nontrue` before submission.
+
+Checked and clear: GT-Fairness divides by gt_i, so a zero-ground-truth
+client would make the metric an artifact of its 1e-9 epsilon. Minimum gt
+across all eight reported configurations is 0.029, so this does not arise.
