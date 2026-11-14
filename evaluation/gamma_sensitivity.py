@@ -12,6 +12,16 @@ and gt(gamma) is a linear mix of two quantities that depend only on the
 data partition. So given the per-round reward vectors and the two
 components, every gamma can be evaluated offline.
 
+FedAVG is included without being re-run. In run_method it keeps every
+client and sets weights = 1/n, so its reward vector is exactly uniform in
+every round regardless of training. Checked against results/gt_alpha01.csv
+and results/comparison_alpha01.csv: the analytic value reproduces the
+logged fedavg_fairness to nine decimals (0.904420829), and the logged
+series is constant across rounds. FedAVG matters here because it is the
+comparator the abstract names, so without it the sweep would only show
+whether FairPoC's own number moves with gamma, not whether the comparative
+conclusion survives.
+
 This script therefore needs a run of simulation/run_m3_ablation.py (which
 writes rewards_*.csv and gt_*.csv) and no GPU of its own.
 
@@ -77,6 +87,12 @@ def main():
 
         vol, ent = read_gt(gp)
         rewards = read_rewards(rp)
+
+        # FedAVG derived rather than re-run: uniform reward every round
+        n_clients = len(vol)
+        n_rounds = len(next(iter(rewards.values())))
+        rewards["fedavg"] = [np.ones(n_clients) / n_clients] * n_rounds
+
         for method, series in rewards.items():
             for g in GAMMAS:
                 gt = gt_for(vol, ent, g)
