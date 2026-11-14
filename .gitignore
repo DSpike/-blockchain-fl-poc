@@ -14,3 +14,6 @@ deployed_contracts.json
 *.zip
 *.pkl
 .DS_Store
+
+# reference PDFs (copyrighted, not redistributable)
+refs/

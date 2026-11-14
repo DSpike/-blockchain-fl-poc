@@ -151,9 +151,13 @@ We address these gaps with \textbf{FairPoC}:
         inflation, demonstrate the same failure in a published
         critical-period detector~\cite{nguyen2026carpediem} that gates
         bonus payment on gradient norms, and show that median-clip
-        bounds both. We further show that this detector's threshold lies
-        inside the noise band of the signal it tests, so it fires
-        spuriously with no adversary present.
+        bounds both. The same primitive is load-bearing in a published
+        reward function: TFFL~\cite{rashid2025tffl} pays in proportion to
+        the norm of the submitted update, which we show is unbounded
+        under inflation (Proposition~\ref{prop:tffl}). We further show
+        that the detector's threshold lies inside the noise band of the
+        signal it tests, so it fires spuriously with no adversary
+        present.
   \item \textbf{Practical on-chain enforcement.} Stake-and-slash
         through standard ERC-20 interfaces, requiring no custom
         consensus, with measured gas costs. We claim deployment
@@ -234,8 +238,11 @@ The distinction lies in what the score measures. Reputation in TFFL
 accumulates from whether an update was \emph{flagged} by an attack
 detector, which answers whether a client is trustworthy.
 Contribution-proportional reward requires a different quantity, namely
-how much each client added. TFFL allocates that share by Shapley value,
-and this is where the signal fails. Marginal-contribution scores are
+how much each client added. TFFL answers it twice over: it allocates the
+coalition value by Shapley value, and it scales each round's payment by
+the norm of the submitted update (Eq.~20 of~\cite{rashid2025tffl}). Both
+halves are informative here, and for opposite reasons. The Shapley half is
+where the signal fails. Marginal-contribution scores are
 driven by the improvement a client makes to global accuracy, and that
 improvement vanishes for every client simultaneously as the model
 saturates, so the scores lose their ability to discriminate exactly when
@@ -249,11 +256,15 @@ the same effect over training time: by round 30 of 50 the leave-one-out
 signal has collapsed to near zero for every client, while the normalised
 gradient norm remains discriminative throughout.
 
-This matters beyond reward accounting. Establishing theoretical
-guarantees for adaptive, context-aware client selection is named as an
-open direction in the FL literature~\cite{ziaeinejad2026context}, and any
-such guarantee must rest on a signal that still separates clients at the
-round in which the selection or payment is made.
+The norm-scaled half matters in the other direction: the primitive this
+paper calls manipulable is already load-bearing in a published reward
+function, and there without the normalisation that bounds it
+(\S\ref{subsec:tffl}).
+
+The same degeneracy bears on client selection, where guarantees for
+adaptive, context-aware selection are an open
+direction~\cite{ziaeinejad2026context}: any such guarantee needs a signal
+that still separates clients in the round the decision is made.
 
 FairPoC's contribution is thus not the pairing of non-IID-aware scoring
 with on-chain enforcement, which TFFL already provides, but a contribution
@@ -380,15 +391,13 @@ per-round token pool.
 
 \begin{remark}[Contract Integrity Property]
 \label{rem:integrity}
-The immutable \texttt{FairPoC} contract executes
-$r_i = (s_i / S) \cdot R$ on-chain, guaranteeing exact proportionality
-to submitted scores: $r_i / s_i = R/S$ is identical for all $i$.
-This is a \emph{distribution faithfulness} guarantee: the on-chain
-function cannot be silently modified after deployment, making every
-reward distribution publicly auditable and tamper-evident.
-Note that score computation itself remains off-chain at the aggregator;
-the contract enforces faithfulness to \emph{whatever scores are
-submitted}, enabling retrospective dispute resolution via on-chain logs.
+The immutable \texttt{FairPoC} contract executes $r_i = (s_i/S) R$
+on-chain, so $r_i / s_i = R/S$ for every $i$. The function cannot be
+modified after deployment, making each distribution auditable and
+tamper-evident. Score computation itself remains off-chain at the
+aggregator: the contract enforces faithfulness to \emph{whatever scores
+are submitted}, which supports retrospective dispute resolution from
+on-chain logs.
 \end{remark}
 
 \subsection{Gradient Norm Stability}
@@ -403,6 +412,55 @@ client $i$'s local loss landscape and not on other clients' gradients,
 it remains non-degenerate as long as any local distribution differs
 from the global model.
 \end{remark}
+
+\subsection{Magnitude-Linear Rewards Are Unbounded}
+\label{subsec:tffl}
+
+Gradient magnitude is not only FairPoC's scoring primitive.
+TFFL~\cite{rashid2025tffl} pays and charges client $i$ in round $t$
+\begin{equation}
+\begin{aligned}
+\psi_i &= \psi_0 \left(1 + \gamma_{\mathrm{T}} b_i\right)
+          \lVert \Delta M_i \rVert , \\[2pt]
+\tau_i  &= \tau_0 \left(1 + \beta_{\mathrm{T}} d_i\right)
+          \lVert \Delta M_i \rVert ,
+\end{aligned}
+\label{eq:tffl}
+\end{equation}
+with utility $U_i = \psi_i - \tau_i - \mathrm{Cost}_i$, where $b_i$ and
+$d_i$ are the belief and disbelief components of its subjective-logic
+reputation, $\Delta M_i$ the submitted update, and
+$\gamma_{\mathrm{T}}, \beta_{\mathrm{T}}$ TFFL's constants, subscripted to
+keep them distinct from ours.
+
+\begin{proposition}[Magnitude-Linear Reward]
+\label{prop:tffl}
+Let $A_i = \psi_0(1 + \gamma_{\mathrm{T}} b_i)
+- \tau_0(1 + \beta_{\mathrm{T}} d_i)$. If $A_i > 0$, then $U_i$ is strictly
+increasing in $\lVert \Delta M_i \rVert$, and a client submitting
+$s \Delta M_i$ obtains
+$U_i = s \lVert \Delta M_i \rVert A_i - \mathrm{Cost}_i$, unbounded in $s$.
+\end{proposition}
+\begin{proof}
+Eq.~\ref{eq:tffl} gives $U_i = \lVert \Delta M_i \rVert A_i
+- \mathrm{Cost}_i$, so $\partial U_i / \partial
+\lVert \Delta M_i \rVert = A_i > 0$, and
+$\lVert s \Delta M_i \rVert = s \lVert \Delta M_i \rVert$.
+\end{proof}
+
+$A_i > 0$ whenever $\psi_0 \geq \tau_0$ and
+$\gamma_{\mathrm{T}} b_i \geq \beta_{\mathrm{T}} d_i$, the condition of a
+client in good standing: the mechanism pays most per unit of inflation to
+the clients it trusts most, the same self-amplification
+\S\ref{subsec:adversarial} measures for max-normalised scoring. TFFL does
+screen updates, by KL divergence and a Mahalanobis test against peers
+(Algorithm~1, lines 22--23), but only once a client is flagged at
+line~20, whose trigger is a drop in that client's reputation; inflation
+raises payment without lowering reputation, so the screen is not reached.
+The reading has a limit, in that the propositions forming $b_i$ and $d_i$
+are unspecified in~\cite{rashid2025tffl} and a magnitude-sensitive choice
+would close the gate. The remedy is in any case median rather than
+maximum normalisation.
 
 \subsection{Gradient Norm Decoupling at Extreme Non-IID}
 \label{subsec:decoupling}
