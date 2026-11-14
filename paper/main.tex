@@ -711,11 +711,12 @@ Because it compares consecutive rounds rather than an absolute level, a
 client that raises its own term each round can hold the window open past
 the true critical phase. R3T assumes clients report truthfully and lists
 adversarial behaviour in critical periods as future work. We therefore
-add four adversarial arms. \emph{Fixed} scales by a constant, \emph{ramp} by a geometrically growing
-factor, and \emph{adaptive} solves each round for the \emph{minimum} scale
-that keeps the round classified critical, so the reported inflation is the
-attack's true cost rather than a tuned value. Results are in
-Table~\ref{tab:clp}.
+add four adversarial arms. \emph{Fixed} scales by a constant and
+\emph{ramp} by a geometrically growing factor. \emph{Adaptive} solves each
+round for the \emph{minimum} scale that keeps the round classified
+critical, so the reported inflation is the attack's true cost rather than a
+tuned value, and the fourth arm repeats it under median-clip
+normalisation. Results are in Table~\ref{tab:clp}.
 
 \begin{table}[t]
 \caption{Manipulating the R3T critical-period detector (CIFAR-10,
