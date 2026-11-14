@@ -16,45 +16,45 @@ Database file #1: refs.bib
 Warning--empty booktitle in jain1984quantitative
 
 Done.
-You've used 21 entries,
+You've used 33 entries,
             4087 wiz_defined-function locations,
-            940 strings with 11743 characters,
-and the built_in function-call counts, 16053 in all, are:
-= -- 1234
-> -- 454
-< -- 117
-+ -- 246
-- -- 85
-* -- 766
-:= -- 2339
-add.period$ -- 47
-call.type$ -- 21
-change.case$ -- 25
-chr.to.int$ -- 288
-cite$ -- 22
-duplicate$ -- 1166
-empty$ -- 1316
-format.name$ -- 103
-if$ -- 3739
+            1009 strings with 14525 characters,
+and the built_in function-call counts, 25424 in all, are:
+= -- 1981
+> -- 723
+< -- 184
++ -- 392
+- -- 143
+* -- 1218
+:= -- 3709
+add.period$ -- 72
+call.type$ -- 33
+change.case$ -- 39
+chr.to.int$ -- 438
+cite$ -- 34
+duplicate$ -- 1853
+empty$ -- 2064
+format.name$ -- 166
+if$ -- 5934
 int.to.chr$ -- 0
-int.to.str$ -- 21
-missing$ -- 221
-newline$ -- 86
-num.names$ -- 21
-pop$ -- 550
+int.to.str$ -- 33
+missing$ -- 348
+newline$ -- 122
+num.names$ -- 33
+pop$ -- 854
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 1223
+skip$ -- 1947
 stack$ -- 0
-substring$ -- 701
-swap$ -- 911
-text.length$ -- 21
+substring$ -- 1099
+swap$ -- 1460
+text.length$ -- 38
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 21
+type$ -- 33
 warning$ -- 1
-while$ -- 61
-width$ -- 23
-write$ -- 216
+while$ -- 99
+width$ -- 35
+write$ -- 331
 (There was 1 warning)

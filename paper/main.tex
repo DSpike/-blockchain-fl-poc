@@ -15,7 +15,6 @@
 \newtheorem{corollary}{Corollary}[proposition]
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
-\newcommand{\TBD}{\textit{pending}}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
@@ -71,8 +70,8 @@ consensus and deploying on any EVM-compatible chain.
 \end{abstract}
 
 \begin{IEEEkeywords}
-federated learning, blockchain, proof of contribution, non-IID, ERC-20,
-smart contracts, stake-and-slash, adversarial robustness, fairness, gradient norm
+federated learning, blockchain, proof of contribution, non-IID,
+gradient norm, incentive mechanisms, fairness
 \end{IEEEkeywords}
 
 %----------------------------------------------------------------------
@@ -152,7 +151,9 @@ We address these gaps with \textbf{FairPoC}:
         inflation, demonstrate the same failure in a published
         critical-period detector~\cite{nguyen2026carpediem} that gates
         bonus payment on gradient norms, and show that median-clip
-        bounds both.
+        bounds both. We further show that this detector's threshold lies
+        inside the noise band of the signal it tests, so it fires
+        spuriously with no adversary present.
   \item \textbf{Practical on-chain enforcement.} Stake-and-slash
         through standard ERC-20 interfaces, requiring no custom
         consensus, with measured gas costs. We claim deployment
@@ -295,8 +296,9 @@ which we identify as future work.
 
 \subsection{Smart Contract Design}
 
-\texttt{FairPoC.sol} extends ERC-20~\cite{erc20} with three on-chain
-functions encoding both reward distribution and adversarial defence.
+\texttt{FairPoC.sol} extends ERC-20~\cite{erc20} with three
+externally callable functions beyond the token interface, encoding both
+reward distribution and adversarial defence.
 \texttt{stake()} locks a per-round deposit before training begins.
 \texttt{submitAndSettle()} is called once per round by the aggregator:
 for each client it atomically checks whether the PoC score exceeds
@@ -368,7 +370,7 @@ with $s_i < \mu_s - 2\sigma_s$ are excluded, where $\mu_s$ and
 $\sigma_s$ are the round-level mean and standard deviation of scores.
 
 %----------------------------------------------------------------------
-\section{Theoretical Analysis}
+\section{Analysis}
 \label{sec:theory}
 
 \subsection{Smart Contract Distribution Integrity}
@@ -563,12 +565,12 @@ FashionMNIST at $\alpha_D = 0.1$. All three margins are an order of
 magnitude below the seed-to-seed standard deviation, so accuracy is best
 read as comparable across methods rather than as a ranking.
 
-\subsection{Convergence Stability of Gradient Divergence}
+\subsection{Convergence Stability of the Gradient Norm Signal}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figs/stability_grad_div_vs_loo_alpha0.1.png}
-  \caption{Gradient norm diversity (left) vs.\ LOO (right) over 50
+  \caption{Gradient norm (left) vs.\ LOO (right) over 50
     rounds at $\alpha_D=0.1$. Gradient norm remains stable and
     client-differentiated throughout; LOO collapses toward zero after
     round 30, consistent with the limitation acknowledged by
@@ -669,7 +671,8 @@ because at $\alpha_D = 0.1$ honest clients also score low on the shared
 validation set, a known limitation of accuracy-based scoring under
 severe data skew.
 
-\subsection{Beyond FairPoC: Manipulating a Published CLP Detector}
+\subsection{Beyond FairPoC: Noise and Manipulation in a Published
+CLP Detector}
 \label{subsec:clp}
 
 The GradScale failure mode is not specific to FairPoC. Any mechanism that
@@ -687,14 +690,28 @@ those periods from a federated gradient norm,
 \end{equation}
 classifying round $t$ as critical when the \emph{relative} change
 $(\mathrm{FGN}(t)-\mathrm{FGN}(t{-}1))/\mathrm{FGN}(t{-}1) \geq \tau$.
-Because the test is on the relative change, a client that raises its own
-term each round can hold the window open past the true critical phase.
-R3T assumes clients report truthfully and lists adversarial behaviour in
-critical periods as future work.
+We implement Eq.~\ref{eq:fgn} with $\tau = 0.01$ and run it on CIFAR-10 at
+$\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
+with one of the ten replaced by an attacker.
 
-We implement Eq.~\ref{eq:fgn} with $\tau = 0.01$ and run five arms on
-CIFAR-10 at $\alpha_D = 0.1$ over 40 rounds, one attacker in ten clients.
-\emph{Fixed} scales by a constant, \emph{ramp} by a geometrically growing
+The first finding requires no adversary. In the attack-free run the
+round-to-round relative change of FGN has standard deviation $0.0072$
+after round~10, so the threshold $\tau = 0.01$ sits at $1.4$ standard
+deviations of the signal's own fluctuation. The change exceeds $\tau$ in
+magnitude in 11 of the 30 post-warmup rounds, ranging from $-0.0175$ to
+$+0.0117$, and crosses upward once, producing a false critical round at
+round~40 that pays the bonus multiplier when no critical period is
+occurring. Raising $\tau$ does not repair this, because the same
+fluctuation band that produces the false positive also sets the smallest
+genuine transition the detector can still resolve: the threshold and the
+noise floor cannot be separated by tuning one of them.
+
+The second finding is that the relative-change test is manipulable.
+Because it compares consecutive rounds rather than an absolute level, a
+client that raises its own term each round can hold the window open past
+the true critical phase. R3T assumes clients report truthfully and lists
+adversarial behaviour in critical periods as future work. We therefore
+add four adversarial arms. \emph{Fixed} scales by a constant, \emph{ramp} by a geometrically growing
 factor, and \emph{adaptive} solves each round for the \emph{minimum} scale
 that keeps the round classified critical, so the reported inflation is the
 attack's true cost rather than a tuned value. Results are in
@@ -703,7 +720,9 @@ Table~\ref{tab:clp}.
 \begin{table}[t]
 \caption{Manipulating the R3T critical-period detector (CIFAR-10,
 $\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.01$).
-Drain is bonus budget relative to the attack-free arm.}
+Drain is bonus budget relative to the attack-free arm. Round~1 is
+classified critical by construction in every arm, so the attack-free
+count of 2 is one bootstrap round plus one false positive.}
 \label{tab:clp}
 \centering
 \renewcommand{\arraystretch}{1.1}
@@ -725,20 +744,16 @@ Adaptive + median-clip & 9  & 1.042$\times$ & 1.0  & 70.15 \\
 \end{table}
 
 Three observations follow. First, the \emph{fixed} arm is a control and
-behaves as predicted: a constant inflation shifts FGN once and produces
-\emph{fewer} critical rounds than the attack-free arm, confirming that the
-effect comes from ramping rather than from inflation as such. Second, the
+behaves as predicted: a constant inflation shifts FGN once and then leaves
+the relative change unaffected, so it yields no post-warmup critical round
+at all, fewer than the attack-free arm. The effect therefore comes from
+ramping rather than from inflation as such. Second, the
 adaptive attacker extends the window from 2 rounds to 26 and inflates the
 bonus budget by $18.2\%$ at a peak inflation of only $9.3\times$. Third,
 median-clip normalisation, the same correction that bounds GradScale in
 Section~\ref{subsec:adversarial}, cuts the window to 9 rounds and the
 drain to $4.2\%$, and restores accuracy.
 
-Separately, the detector is marginal even with no adversary present. In
-the attack-free arm the round-to-round relative change of FGN ranges from
-$-0.0175$ to $+0.0117$ after round 10, so it straddles $\tau = 0.01$ in
-both directions and triggers a false critical round at round 40. The
-threshold sits inside the signal's own noise band.
 
 Four limitations bound these results. The attack is not stealthy: it costs
 15.0 points of final accuracy, which an operator would notice. The

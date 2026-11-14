@@ -162,18 +162,18 @@ def compute_loo_contributions(local_models, global_model, val_loader, device):
     return loo
 
 
-def compute_data_quality_gt(partitions, all_targets, num_classes=10, gamma=0.5):
+def data_quality_components(partitions, all_targets, num_classes=10):
     """
-    Independent contribution ground truth derived purely from client data partitions.
+    The two gamma-independent terms behind the contribution ground truth.
 
-    gt_i = gamma * (n_i / sum_j n_j)  +  (1-gamma) * H_i
+    Returns (vol_frac, entropy), each np.array of shape (num_clients,):
+      vol_frac[i] = n_i / sum_j n_j
+      entropy[i]  = normalised Shannon entropy of client i's class
+                    distribution, in [0, 1]
 
-    where H_i = normalised Shannon entropy of client i's class distribution.
-    High H_i = client holds diverse classes (more valuable under non-IID).
-    High n_i = client holds more data (more valuable universally).
-
-    Returns a normalised np.array (sums to 1), shape (num_clients,).
-    This is completely independent of any model or scoring metric.
+    Split out from compute_data_quality_gt so that a saved pair of
+    components lets GT-Fairness be recomputed for any gamma offline,
+    without re-running the federation.
     """
     n_clients = len(partitions)
     sizes     = np.array([len(p) for p in partitions], dtype=float)
@@ -188,6 +188,24 @@ def compute_data_quality_gt(partitions, all_targets, num_classes=10, gamma=0.5):
         H = -np.sum(p * np.log(p)) / np.log(num_classes)  # in [0, 1]
         entropy[i] = H
 
+    return vol_frac, entropy
+
+
+def compute_data_quality_gt(partitions, all_targets, num_classes=10, gamma=0.5):
+    """
+    Independent contribution ground truth derived purely from client data partitions.
+
+    gt_i = gamma * (n_i / sum_j n_j)  +  (1-gamma) * H_i
+
+    where H_i = normalised Shannon entropy of client i's class distribution.
+    High H_i = client holds diverse classes (more valuable under non-IID).
+    High n_i = client holds more data (more valuable universally).
+
+    Returns a normalised np.array (sums to 1), shape (num_clients,).
+    This is completely independent of any model or scoring metric.
+    """
+    vol_frac, entropy = data_quality_components(partitions, all_targets,
+                                                num_classes=num_classes)
     gt = gamma * vol_frac + (1.0 - gamma) * entropy
     gt = gt / gt.sum()
     return gt

@@ -42,7 +42,8 @@ from fl.aggregator import weighted_fedavg
 from fl.contribution import (compute_contribution_scores, filter_byzantine,
                               evaluate_accuracy, flatten_params,
                               compute_loo_contributions,
-                              compute_data_quality_gt, tmc_shapley,
+                              compute_data_quality_gt,
+                              data_quality_components, tmc_shapley,
                               fltrust_scores, krum_select)
 from evaluation.metrics import accuracy, fairness_index, ConvergenceTracker
 from evaluation.byzantine import inject_byzantine
@@ -119,6 +120,20 @@ def run_method(method, clients, global_model, val_loader,
         weights = w / w.sum()
         weighted_fedavg(global_model, active, weights)
 
+    elif method == "ours_uniagg":
+        # M3 ablation: FairPoC reward rule with FedAVG (uniform) aggregation.
+        # In "ours" the PoC score is both the reward basis and the
+        # aggregation weight, so the accuracy column conflates the two.
+        # Here the returned reward vector stays PoC-proportional while the
+        # model is averaged uniformly over kept clients, which isolates the
+        # reward rule from the effect of PoC-weighted averaging.
+        keep    = filter_byzantine(true_scores, raw)
+        active  = [m for m, k in zip(local_models, keep) if k]
+        w       = true_scores[keep]
+        weights = w / w.sum()
+        weighted_fedavg(global_model, active,
+                        np.ones(len(active)) / len(active))
+
     elif method == "ours_ip":
         ip_scores, ip_raw = compute_contribution_scores(
             local_models, global_model, val_loader, device,
@@ -184,6 +199,8 @@ def run_comparison(cfg, save_csv=True):
 
     # independent contribution ground truth (volume + class diversity entropy)
     num_classes = len(np.unique(targets))
+    gt_vol, gt_ent = data_quality_components(partitions, targets,
+                                             num_classes=num_classes)
     data_gt     = compute_data_quality_gt(partitions, targets,
                                           num_classes=num_classes, gamma=0.5)
     print(f"  Data-quality GT (independent): {np.round(data_gt, 3)}", flush=True)
@@ -214,6 +231,7 @@ def run_comparison(cfg, save_csv=True):
         cumulative_loo     = np.zeros(n_clients)
         grad_norm_history  = []
         loo_history        = []
+        reward_history     = []
 
         for rnd in range(1, cfg["num_rounds"] + 1):
             global_model, weights, poc_scores, raw, keep = run_method(
@@ -229,6 +247,7 @@ def run_comparison(cfg, save_csv=True):
             fair = fairness_index(data_gt, full_reward + 1e-12)
 
             grad_norm_history.append(raw["grad_norm"].copy())
+            reward_history.append(full_reward.copy())
 
             if rnd % 10 == 0:
                 local_models = [c.model for c in clients]
@@ -246,6 +265,7 @@ def run_comparison(cfg, save_csv=True):
 
         trackers[method].grad_norm_history = grad_norm_history
         trackers[method].loo_history       = loo_history
+        trackers[method].reward_history    = reward_history
 
         final_acc[method]  = trackers[method].accuracies[-1]
         final_fair[method] = np.mean(trackers[method].fairness)
@@ -309,11 +329,16 @@ def run_comparison(cfg, save_csv=True):
             for rnd, loo in trackers["ours"].loo_history:
                 writer.writerow(["loo", rnd] + list(loo))
 
-        # save GT vector for reference
+        # save GT vector plus its two gamma-independent components, so
+        # GT-Fairness can be recomputed for any gamma without re-running
         gt_path = csv_path.replace("comparison_", "gt_")
-        np.savetxt(gt_path, data_gt, delimiter=",",
-                   header="data_quality_gt", comments="")
+        np.savetxt(gt_path, np.column_stack([data_gt, gt_vol, gt_ent]),
+                   delimiter=",",
+                   header="data_quality_gt,vol_frac,entropy", comments="")
         print(f"  GT saved: {gt_path}", flush=True)
+
+    trackers["_gt"] = {"gt": data_gt, "vol_frac": gt_vol,
+                       "entropy": gt_ent, "gamma": 0.5}
 
     return trackers, final_acc, final_fair
 

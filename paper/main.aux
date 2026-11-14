@@ -49,7 +49,7 @@
 \newlabel{subsec:gradnorm}{{\mbox  {IV-B}}{3}{}{subsection.4.2}{}}
 \newlabel{eq:gradnorm}{{2}{3}{}{equation.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Byzantine Filtering}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {V}Theoretical Analysis}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Analysis}{3}{}\protected@file@percent }
 \newlabel{sec:theory}{{V}{3}{}{section.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Smart Contract Distribution Integrity}{3}{}\protected@file@percent }
 \newlabel{rem:integrity}{{1}{3}{}{remark.1}{}}
@@ -81,25 +81,24 @@
 \citation{ace2024attack,fragility2025contrib}
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces FashionMNIST: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column. GT-Fairness std is below 0.035 except FLTrust (max 0.098).}}{5}{}\protected@file@percent }
 \newlabel{tab:fashionmnist}{{II}{5}{}{table.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Gradient norm diversity (left) vs.\ LOO (right) over 50 rounds at $\alpha _D=0.1$. Gradient norm remains stable and client-differentiated throughout; LOO collapses toward zero after round 30, consistent with the limitation acknowledged by PoShapley-BCFL~\cite  {poshapley2023}.}}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Gradient norm (left) vs.\ LOO (right) over 50 rounds at $\alpha _D=0.1$. Gradient norm remains stable and client-differentiated throughout; LOO collapses toward zero after round 30, consistent with the limitation acknowledged by PoShapley-BCFL~\cite  {poshapley2023}.}}{5}{}\protected@file@percent }
 \newlabel{fig:stability}{{2}{5}{}{figure.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Convergence Stability of Gradient Divergence}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Convergence Stability of the Gradient Norm Signal}{5}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adversarial Robustness}{5}{}\protected@file@percent }
 \newlabel{subsec:adversarial}{{\mbox  {VI-D}}{5}{}{subsection.6.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip.}}{5}{}\protected@file@percent }
 \newlabel{tab:adversarial}{{III}{5}{}{table.3}{}}
 \citation{nguyen2026carpediem}
-\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Manipulating the R3T critical-period detector (CIFAR-10, $\alpha _D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau {=}0.01$). Drain is bonus budget relative to the attack-free arm.}}{6}{}\protected@file@percent }
-\newlabel{tab:clp}{{IV}{6}{}{table.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Beyond FairPoC: Manipulating a Published CLP Detector}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Beyond FairPoC: Noise and Manipulation in a Published CLP Detector}{6}{}\protected@file@percent }
 \newlabel{subsec:clp}{{\mbox  {VI-E}}{6}{}{subsection.6.5}{}}
 \newlabel{eq:fgn}{{4}{6}{}{equation.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Manipulating the R3T critical-period detector (CIFAR-10, $\alpha _D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau {=}0.01$). Drain is bonus budget relative to the attack-free arm. Round~1 is classified critical by construction in every arm, so the attack-free count of 2 is one bootstrap round plus one false positive.}}{6}{}\protected@file@percent }
+\newlabel{tab:clp}{{IV}{6}{}{table.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Accuracy and GT-Fairness as $\beta _p$ (gradient norm weight) varies from 0 (accuracy-only) to 1 (gradient-norm-only) on CIFAR-10. Dashed line: paper default $\beta _p=0.3$.}}{6}{}\protected@file@percent }
 \newlabel{fig:ablation_beta}{{3}{6}{}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Sensitivity to $\beta $}{6}{}\protected@file@percent }
 \newlabel{subsec:ablation_beta}{{\mbox  {VI-F}}{6}{}{subsection.6.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-G}}Blockchain Overhead}{6}{}\protected@file@percent }
-\newlabel{eq:gas}{{5}{6}{}{equation.5}{}}
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{mcmahan2017communication}{1}
@@ -113,17 +112,18 @@
 \bibcite{gradient_driven_fairness2021}{9}
 \bibcite{buterin2014ethereum}{10}
 \bibcite{behera2021federated}{11}
-\bibcite{bladefl2022}{12}
-\bibcite{poshapley2023}{13}
-\bibcite{he2026blockflmd2c}{14}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Gas cost per smart contract call (Ganache testnet, single-client batch). \texttt  {submitAndSettle([1 client])}: 145,407 gas (base scoring + reward); stake-and-slash adds ${\approx }8{,}000$ gas per client for the threshold check and slash accounting.}}{7}{}\protected@file@percent }
 \newlabel{fig:gas}{{4}{7}{}{figure.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Measured on-chain gas cost of \texttt  {FairPoC.sol} \texttt  {submitAndSettle()} on a Ganache testnet vs.\ number of FL clients. $^\ast $projected from Eq.~\ref {eq:gas}. \texttt  {stake()} adds $52{,}656$ gas per client per round.}}{7}{}\protected@file@percent }
 \newlabel{tab:gas}{{V}{7}{}{table.5}{}}
+\newlabel{eq:gas}{{5}{7}{}{equation.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Limitations}{7}{}\protected@file@percent }
 \newlabel{sec:limitations}{{VII}{7}{}{section.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{7}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{References}{7}{}\protected@file@percent }
+\bibcite{bladefl2022}{12}
+\bibcite{poshapley2023}{13}
+\bibcite{he2026blockflmd2c}{14}
 \bibcite{nguyen2026carpediem}{15}
 \bibcite{rashid2025tffl}{16}
 \bibcite{dong2022flock}{17}
