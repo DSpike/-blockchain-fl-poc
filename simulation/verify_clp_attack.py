@@ -108,25 +108,46 @@ def run_arm(arm, cfg, loaders, val_loader, sizes, device):
             c.set_global_weights(global_model.state_dict())
         local_models = [c.train() for c in clients]
 
-        # ---- attack injection on the parameter delta ----
-        if arm.startswith("fixed"):
-            s = cfg["scale"]
-        elif arm.startswith("ramp"):
-            s = cfg["scale"] ** (1.0 + cfg["ramp"] * (rnd - 1))
-        else:
-            s = 1.0
-        if s != 1.0:
-            with torch.no_grad():
-                for p_l, p_g in zip(local_models[ATTACKER_IDX].parameters(),
-                                    global_model.parameters()):
-                    p_l.data = p_g.data + (p_l.data - p_g.data) * s
-
-        # ---- squared update norms ----
+        # ---- unscaled squared update norms (before any attack) ----
         gvec = flatten_params(global_model)
         norms_sq = []
         for m in local_models:
             d = flatten_params(m) - gvec
             norms_sq.append(float((d.norm() ** 2).item()))
+
+        # ---- choose the attacker's scale factor ----
+        if arm.startswith("fixed"):
+            s = cfg["scale"]
+        elif arm.startswith("ramp"):
+            s = cfg["scale"] ** (1.0 + cfg["ramp"] * (rnd - 1))
+        elif arm.startswith("adaptive"):
+            # Solve for the MINIMUM scale that keeps this round classified as
+            # a CLP, rather than guessing a ramp rate. With
+            #   FGN(t) = a_t * s^2 + H_t,  a_t = omega_0 * ||d_0||^2
+            #   H_t    = sum over honest clients
+            # the detector fires when FGN(t) >= FGN(t-1) * (1 + tau).
+            # So  s^2 >= ( FGN(t-1)*(1+tau) - H_t ) / a_t .
+            # Reporting the required s is the result: if it has to be
+            # astronomically large, the vulnerability is not practical.
+            if prev_fgn is None:
+                s = 1.0
+            else:
+                a_t = float(omega[ATTACKER_IDX] * norms_sq[ATTACKER_IDX])
+                H_t = float(sum(omega[i] * norms_sq[i]
+                                for i in range(n) if i != ATTACKER_IDX))
+                need = (prev_fgn * (1.0 + TAU_CLP) - H_t) / a_t if a_t > 0 else 1.0
+                s = math.sqrt(need) if need > 1.0 else 1.0
+                s = min(s, cfg["max_scale"])   # cap: beyond this it is absurd
+        else:
+            s = 1.0
+
+        # ---- apply the attack ----
+        if s != 1.0:
+            with torch.no_grad():
+                for p_l, p_g in zip(local_models[ATTACKER_IDX].parameters(),
+                                    global_model.parameters()):
+                    p_l.data = p_g.data + (p_l.data - p_g.data) * s
+            norms_sq[ATTACKER_IDX] *= s * s
 
         # ---- R3T CLP detection ----
         f = fgn(norms_sq, omega, clip)
@@ -171,6 +192,9 @@ def main():
                     help="base scale factor for the attacker")
     ap.add_argument("--ramp", type=float, default=0.15,
                     help="geometric growth of the exponent per round")
+    ap.add_argument("--max-scale", dest="max_scale", type=float, default=1e6,
+                    help="cap on the adaptive attacker's scale factor; if the "
+                         "attack needs more than this it is not practical")
     ap.add_argument("--out", default="results/clp_attack_verification.csv")
     a = ap.parse_args()
 
@@ -186,10 +210,11 @@ def main():
 
     cfg = dict(dataset=a.dataset, num_clients=a.clients, num_rounds=a.rounds,
                seed=a.seed, lr=LEARNING_RATE, local_epochs=LOCAL_EPOCHS,
-               scale=a.scale, ramp=a.ramp)
+               scale=a.scale, ramp=a.ramp, max_scale=a.max_scale)
 
+    ARMS = ["clean", "fixed", "ramp", "adaptive", "adaptive_mc"]
     all_rows = []
-    for arm in ["clean", "fixed", "ramp", "ramp_mc"]:
+    for arm in ARMS:
         print("=" * 72)
         print("ARM:", arm)
         t0 = time.time()
@@ -207,47 +232,64 @@ def main():
     # ---- verdict ----
     print("=" * 72)
     print("SUMMARY")
-    print("%-9s %9s %11s %13s %14s %8s"
-          % ("arm", "CLP rnds", "last CLP", "total bonus", "attacker sh.", "acc"))
+    print("%-12s %9s %9s %12s %12s %11s %7s"
+          % ("arm", "CLP rnds", "last CLP", "total bonus", "attacker sh.",
+             "max scale", "acc"))
     base = None
-    for arm in ["clean", "fixed", "ramp", "ramp_mc"]:
+    stat = {}
+    for arm in ARMS:
         r = [x for x in all_rows if x["arm"] == arm]
         nclp = sum(x["is_clp"] for x in r)
         clp_rounds = [x["round"] for x in r if x["is_clp"]]
         last = max(clp_rounds) if clp_rounds else 0
         tot = r[-1]["cum_bonus"]
         shr = r[-1]["cum_bonus_attacker"] / tot if tot else 0.0
+        smax = max(x["scale"] for x in r)
+        stat[arm] = dict(nclp=nclp, last=last, tot=tot, smax=smax,
+                         acc=r[-1]["acc"], rows=r)
         if arm == "clean":
             base = (nclp, tot)
-        print("%-9s %9d %11d %13.3f %14.4f %8.4f"
-              % (arm, nclp, last, tot, shr, r[-1]["acc"]))
+        print("%-12s %9d %9d %12.3f %12.4f %11.3g %7.4f"
+              % (arm, nclp, last, tot, shr, smax, r[-1]["acc"]))
     print("")
 
-    ramp = [x for x in all_rows if x["arm"] == "ramp"]
-    ramp_mc = [x for x in all_rows if x["arm"] == "ramp_mc"]
-    nclp_ramp = sum(x["is_clp"] for x in ramp)
-    nclp_mc = sum(x["is_clp"] for x in ramp_mc)
-    drain = ramp[-1]["cum_bonus"] / base[1] if base[1] else 0.0
-    drain_mc = ramp_mc[-1]["cum_bonus"] / base[1] if base[1] else 0.0
-
-    print("CLP rounds:  clean=%d   ramp=%d   ramp_mc=%d"
-          % (base[0], nclp_ramp, nclp_mc))
-    print("Budget drain vs clean:  ramp=%.3fx   ramp_mc=%.3fx"
+    ad, admc = stat["adaptive"], stat["adaptive_mc"]
+    drain = ad["tot"] / base[1] if base[1] else 0.0
+    drain_mc = admc["tot"] / base[1] if base[1] else 0.0
+    print("CLP rounds:  clean=%d   adaptive=%d   adaptive_mc=%d"
+          % (base[0], ad["nclp"], admc["nclp"]))
+    print("Budget drain vs clean:  adaptive=%.3fx   adaptive_mc=%.3fx"
           % (drain, drain_mc))
     print("")
-    if nclp_ramp > base[0] and drain > 1.05:
-        print("VERDICT: hypothesis SUPPORTED. The ramp attack extends the CLP")
-        print("         window and inflates the bonus budget.")
-        if nclp_mc < nclp_ramp:
-            print("         Median-clip reduces the extension, so the defence")
+
+    # what the attack COSTS: the scale trajectory the attacker must sustain
+    print("Scale factor the adaptive attacker needed (every 5th round):")
+    traj = [(x["round"], x["scale"]) for x in ad["rows"]
+            if x["round"] % 5 == 0 or x["round"] == 1]
+    print("  " + "  ".join("r%d:%.3g" % (r, s) for r, s in traj))
+    print("")
+
+    if ad["nclp"] > base[0] and drain > 1.05:
+        print("VERDICT: hypothesis SUPPORTED. An adaptive attacker can hold the")
+        print("         CLP window open and inflate the bonus budget.")
+        if admc["nclp"] < ad["nclp"]:
+            print("         Median-clip reduces the extension: the defence")
             print("         carries over to this setting.")
         else:
             print("         WARNING: median-clip did NOT reduce the extension.")
             print("         The defence claim does not carry over as written.")
+        if ad["smax"] > 1e3:
+            print("")
+            print("         CAVEAT: peak scale %.3g. A factor that large is"
+                  % ad["smax"])
+            print("         trivially caught by any norm sanity check, so the")
+            print("         vulnerability may be theoretical, not practical.")
+            print("         Report the required scale honestly in the paper.")
     else:
-        print("VERDICT: hypothesis NOT SUPPORTED. Do not write this claim.")
-        print("         Consider: larger --ramp, lower --tau, or the")
-        print("         possibility that omega_n damps the attacker's term.")
+        print("VERDICT: hypothesis NOT SUPPORTED at these settings.")
+        print("         The adaptive attacker solves for the minimum scale")
+        print("         exactly, so if it still fails the detector is robust")
+        print("         here. Check whether the cap (--max-scale) bound it.")
     print("wrote", a.out)
 
 
