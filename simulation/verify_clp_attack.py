@@ -68,6 +68,7 @@ ATTACKER_IDX = 0
 # run_seeds.sh sets THRESHOLD=0.05. 0.01 is kept as this script's default
 # so earlier results reproduce; pass --tau 0.05 for their shipped value.
 TAU_CLP = 0.01
+EPS_OVER = 1e-6     # adaptive attacker's relative overshoot of tau
 VARTHETA = 1.0      # bonus unit coefficient; R3T leaves this free
 THETA = 1.0         # per-client capability index, held uniform here
 
@@ -141,7 +142,17 @@ def run_arm(arm, cfg, loaders, val_loader, sizes, device):
                 H_t = float(sum(omega[i] * norms_sq[i]
                                 for i in range(n) if i != ATTACKER_IDX))
                 tau = cfg.get("tau", TAU_CLP)
-                need = (prev_fgn * (1.0 + tau) - H_t) / a_t if a_t > 0 else 1.0
+                # Overshoot the threshold by a relative margin. Solving for
+                # *exactly* (1 + tau) puts rel_change on the knife edge of
+                # the >= test, where double rounding decides the outcome: in
+                # the tau=0.01 runs the attacker cleared the threshold in all
+                # 39 post-warmup rounds by construction, yet the test failed
+                # on 14 to 24 of them per seed, which understated the attack
+                # as a seed-dependent effect when it was numerical noise. A
+                # real attacker would overshoot; EPS_OVER costs it a 1e-6
+                # relative increase in scale.
+                need = ((prev_fgn * (1.0 + tau) * (1.0 + EPS_OVER) - H_t)
+                        / a_t) if a_t > 0 else 1.0
                 s = math.sqrt(need) if need > 1.0 else 1.0
                 s = min(s, cfg["max_scale"])   # cap: beyond this it is absurd
         else:
