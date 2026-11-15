@@ -62,7 +62,12 @@ from simulation.run_adversarial import _build_loaders, _build_model
 from config import NUM_CLIENTS, LOCAL_EPOCHS, LOCAL_BATCH_SIZE, LEARNING_RATE
 
 ATTACKER_IDX = 0
-TAU_CLP = 0.01      # R3T Table II, CIFAR-10
+# Default relative-change threshold for CLP detection. The Carpe Diem
+# paper gives no numeric value, only "empirically determined"; R3T's public
+# implementation (github.com/linhnt31/R3T) ships --threshold 0.05, and
+# run_seeds.sh sets THRESHOLD=0.05. 0.01 is kept as this script's default
+# so earlier results reproduce; pass --tau 0.05 for their shipped value.
+TAU_CLP = 0.01
 VARTHETA = 1.0      # bonus unit coefficient; R3T leaves this free
 THETA = 1.0         # per-client capability index, held uniform here
 
@@ -135,7 +140,8 @@ def run_arm(arm, cfg, loaders, val_loader, sizes, device):
                 a_t = float(omega[ATTACKER_IDX] * norms_sq[ATTACKER_IDX])
                 H_t = float(sum(omega[i] * norms_sq[i]
                                 for i in range(n) if i != ATTACKER_IDX))
-                need = (prev_fgn * (1.0 + TAU_CLP) - H_t) / a_t if a_t > 0 else 1.0
+                tau = cfg.get("tau", TAU_CLP)
+                need = (prev_fgn * (1.0 + tau) - H_t) / a_t if a_t > 0 else 1.0
                 s = math.sqrt(need) if need > 1.0 else 1.0
                 s = min(s, cfg["max_scale"])   # cap: beyond this it is absurd
         else:
@@ -156,7 +162,7 @@ def run_arm(arm, cfg, loaders, val_loader, sizes, device):
             rel = float("nan")
         else:
             rel = (f - prev_fgn) / abs(prev_fgn)
-            is_clp = bool(rel >= TAU_CLP)
+            is_clp = bool(rel >= cfg.get("tau", TAU_CLP))
         prev_fgn = f
 
         # ---- bonus schedule ----
@@ -195,11 +201,15 @@ def main():
     ap.add_argument("--max-scale", dest="max_scale", type=float, default=1e6,
                     help="cap on the adaptive attacker's scale factor; if the "
                          "attack needs more than this it is not practical")
+    ap.add_argument("--tau", type=float, default=TAU_CLP,
+                    help="relative-change threshold for CLP detection; "
+                         "R3T's own repo ships 0.05")
     ap.add_argument("--out", default="results/clp_attack_verification.csv")
     a = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device:", device)
+    print("tau_CLP:", a.tau)
 
     # build_client_loaders returns 5 values:
     #   client_loaders, val_loader, partitions, full_val_loader, targets
@@ -210,7 +220,8 @@ def main():
 
     cfg = dict(dataset=a.dataset, num_clients=a.clients, num_rounds=a.rounds,
                seed=a.seed, lr=LEARNING_RATE, local_epochs=LOCAL_EPOCHS,
-               scale=a.scale, ramp=a.ramp, max_scale=a.max_scale)
+               scale=a.scale, ramp=a.ramp, max_scale=a.max_scale,
+               tau=a.tau)
 
     ARMS = ["clean", "fixed", "ramp", "adaptive", "adaptive_mc"]
     all_rows = []

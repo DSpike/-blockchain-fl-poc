@@ -414,49 +414,54 @@ from the global model.
 
 Gradient magnitude is not only FairPoC's scoring primitive.
 TFFL~\cite{rashid2025tffl} pays and charges client $i$ in round $t$
+(its Eqs.~20 and~21)
 \begin{equation}
 \begin{aligned}
-\psi_i &= \psi_0 \left(1 + \gamma_{\mathrm{T}} b_i\right)
-          \lVert \Delta M_i \rVert , \\[2pt]
-\tau_i  &= \tau_0 \left(1 + \beta_{\mathrm{T}} d_i\right)
-          \lVert \Delta M_i \rVert ,
+\psi_i(t) &= \psi_0 \left(1 + b_{\mathrm{HSL}}(t)\right)
+             \lVert \Delta M_i \rVert , \\[2pt]
+\tau_i(t)  &= \tau_0 \left(1 + d_{\mathrm{HSL}}(t)\right)
+             \lVert \Delta M_i \rVert ,
 \end{aligned}
 \label{eq:tffl}
 \end{equation}
-with utility $U_i = \psi_i - \tau_i - \mathrm{Cost}_i$, where $b_i$ and
-$d_i$ are the belief and disbelief components of its subjective-logic
-reputation, $\Delta M_i$ the submitted update, and
-$\gamma_{\mathrm{T}}, \beta_{\mathrm{T}}$ TFFL's constants, subscripted to
-keep them distinct from ours.
+with utility $U_i = \psi_i - \tau_i - \mathrm{Cost}_i$, where $\psi_0$ and
+$\tau_0$ are base reward and penalty factors, $\Delta M_i$ is the submitted
+update, and $b_{\mathrm{HSL}}(t)$ and $d_{\mathrm{HSL}}(t)$ are the belief
+and disbelief components of the hybrid subjective-logic reputation,
+aggregated over the coalition as a reputation-weighted mean (its Eq.~29).
+Both are therefore properties of the coalition in round $t$, not of
+client $i$'s own submission.
 
 \begin{proposition}[Magnitude-Linear Reward]
 \label{prop:tffl}
-Let $A_i = \psi_0(1 + \gamma_{\mathrm{T}} b_i)
-- \tau_0(1 + \beta_{\mathrm{T}} d_i)$. If $A_i > 0$, then $U_i$ is strictly
+Let $A(t) = \psi_0(1 + b_{\mathrm{HSL}}(t))
+- \tau_0(1 + d_{\mathrm{HSL}}(t))$. If $A(t) > 0$, then $U_i$ is strictly
 increasing in $\lVert \Delta M_i \rVert$, and a client submitting
 $s \Delta M_i$ obtains
-$U_i = s \lVert \Delta M_i \rVert A_i - \mathrm{Cost}_i$, unbounded in $s$.
+$U_i = s \lVert \Delta M_i \rVert A(t) - \mathrm{Cost}_i$, unbounded in $s$.
 \end{proposition}
 \begin{proof}
-Eq.~\ref{eq:tffl} gives $U_i = \lVert \Delta M_i \rVert A_i
+Eq.~\ref{eq:tffl} gives $U_i = \lVert \Delta M_i \rVert A(t)
 - \mathrm{Cost}_i$, so $\partial U_i / \partial
-\lVert \Delta M_i \rVert = A_i > 0$, and
+\lVert \Delta M_i \rVert = A(t) > 0$, and
 $\lVert s \Delta M_i \rVert = s \lVert \Delta M_i \rVert$.
 \end{proof}
 
-$A_i > 0$ whenever $\psi_0 \geq \tau_0$ and
-$\gamma_{\mathrm{T}} b_i \geq \beta_{\mathrm{T}} d_i$, the condition of a
-client in good standing: the mechanism pays most per unit of inflation to
-the clients it trusts most, the same self-amplification
-\S\ref{subsec:adversarial} measures for max-normalised scoring. TFFL does
-screen updates, by KL divergence and a Mahalanobis test against peers
-(Algorithm~1, lines 22--23), but only once a client is flagged at
-line~20, whose trigger is a drop in that client's reputation; inflation
-raises payment without lowering reputation, so the screen is not reached.
-The reading has a limit, in that the propositions forming $b_i$ and $d_i$
-are unspecified in~\cite{rashid2025tffl} and a magnitude-sensitive choice
-would close the gate. The remedy is in any case median rather than
-maximum normalisation.
+$A(t) > 0$ whenever $\psi_0(1 + b_{\mathrm{HSL}}) \geq
+\tau_0(1 + d_{\mathrm{HSL}})$, which holds for any coalition in good
+standing. Because $A(t)$ is coalition-level, a single client's inflation
+does not move the coefficient multiplying it, so the payout scales with
+$s$ without any self-limiting term. TFFL does screen updates, by KL
+divergence and a Mahalanobis test against peers (Algorithm~1,
+lines 22--23), but only once a client is flagged at line~20, whose trigger
+is a drop in that client's reputation; inflation raises payment without
+lowering reputation, so the screen is not reached. The gap is known:
+FLARE~\cite{chai2026flare} states the same gradient-scaling attack against
+a squared-norm contribution metric and blunts it with a logarithmic
+reward transform, so that inflating by $s$ adds only $\log s$ to the
+score. TFFL applies no such transform, and its payment stays linear in
+the norm. Median rather than maximum normalisation bounds the benefit
+outright.
 
 \subsection{Gradient Norm Decoupling at Extreme Non-IID}
 \label{subsec:decoupling}
