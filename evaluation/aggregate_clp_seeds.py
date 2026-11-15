@@ -19,7 +19,8 @@ caption says so.
 import argparse, csv, glob, os, re
 import numpy as np
 
-TAU = 0.01
+TAU_DEFAULT = 0.01   # this script's historical default; pass --tau 0.05
+                     # for R3T's shipped threshold (see verify_clp_attack.py)
 WARMUP = 10          # the noise-floor window starts after this round
 ARMS = ["clean", "fixed", "ramp", "adaptive", "adaptive_mc"]
 
@@ -41,7 +42,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--glob", default="results/clp_attack_verification*.csv")
     ap.add_argument("--out", default="results/clp_multiseed_summary.csv")
+    ap.add_argument("--tau", type=float, default=TAU_DEFAULT,
+                    help="CLP relative-change threshold the runs used")
     args = ap.parse_args()
+    TAU = args.tau
 
     files = sorted(glob.glob(args.glob))
     files = [f for f in files if "summary" not in f]

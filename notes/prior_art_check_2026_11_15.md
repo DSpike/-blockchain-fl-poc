@@ -110,3 +110,59 @@ specifies it.
 
 The reframe proposed on 2026-11-14 (lead with the fragility) is not
 viable on the current evidence. Decide after the rerun.
+
+## Resolution: tau = 0.05 three-seed rerun (2026-11-15, 18:41)
+
+Run: `simulation/verify_clp_attack.py --rounds 40 --tau 0.05`, seeds
+{42, 123, 456}, with the EPS_OVER knife-edge fix. Raw CSVs in
+`results/clp_tau05/`, aggregate in
+`results/clp_tau05/clp_tau05_multiseed_summary.csv`.
+
+Post-warmup counts (round 1 excluded; 39 post-warmup rounds):
+
+| arm | CLP rnds | drain | peak scale | acc (%) |
+|---|---|---|---|---|
+| clean | 0.0 +- 0.0 | 1.000x | 1.0 | 69.68 +- 0.33 |
+| fixed | 0.0 +- 0.0 | 1.000x | 2.0 | 73.00 +- 0.65 |
+| ramp | 28.7 +- 1.2 | 1.191x | 115 | 9.50 +- 0.32 |
+| adaptive | 39.0 +- 0.0 | 1.286x | 12.8 +- 0.2 | 9.93 +- 0.25 |
+| adaptive_mc | 0.0 +- 0.0 | 1.000x | 1.0 | 69.75 +- 0.47 |
+
+Noise floor, clean arm, rounds > 10: sd 0.00932 +- 0.00220, so tau sits
+at **5.36 sd**; **0 of 30** post-warmup rounds exceed tau in magnitude,
+**0** upward crossings. Largest upward excursion with no attacker:
+0.0165.
+
+### Consequences for the paper
+
+1. **The noise-floor finding is dead and has been removed** from both
+   the contributions list and VI-E. At its own author's threshold the
+   detector produces no false positives. This is a better position: the
+   attack now defeats a clean detector rather than a mistuned one.
+2. **The attack survives and is seed-invariant**: 39 of 39 post-warmup
+   rounds in all three seeds, drain identical to three decimals, peak
+   scale within 2% across seeds. The earlier "20.3 +- 4.1, seed
+   dependent" was the float knife-edge bug, not a property of the
+   attack.
+3. **Median-clip is a complete defence here**, not a partial one:
+   0 rounds, 1.000x drain, accuracy within noise of clean.
+4. **New binding limitation**: the attack costs 59.8 accuracy points
+   (69.7 -> 9.9), so it is conspicuous. VI-E now states the claim as
+   "drainable by an adversary indifferent to detection", not a covert
+   attack. This narrows C3 and a reviewer will still push on it.
+
+### Venue constraints confirmed (2026-11-15)
+
+- **8 pages including all references and appendices** (EasyChair CFP
+  `easychair.org/cfp/ieeebc27`, verbatim: "Page limits, including all
+  references and appendices, are 8 pages for full research and industry
+  papers"; 4 for short). The official site
+  `icbc2027.ieee-icbc.org/authors/call-papers` returns HTTP 418 to
+  automated fetches, so this needs one human eyeball to confirm.
+- The paper is currently **9 pages**; page 9 holds refs [26]-[34] only.
+  This is now a hard violation, not a preference. See the page-budget
+  options in `editorial_review.md`.
+- **Double-blind**: required. `main.tex` must ship with `\anontrue`.
+- **Deadline: 3 December 2026** per the official site and a ComSoc
+  announcement. The EasyChair CFP still shows 16 October 2026, which has
+  passed; treat 3 December as correct but verify. That is 18 days out.

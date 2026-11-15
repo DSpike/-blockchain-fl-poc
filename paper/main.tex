@@ -154,10 +154,7 @@ We address these gaps with \textbf{FairPoC}:
         bounds both. The same primitive is load-bearing in a published
         reward function: TFFL~\cite{rashid2025tffl} pays in proportion to
         the norm of the submitted update, which we show is unbounded
-        under inflation (Proposition~\ref{prop:tffl}). We further show
-        that the detector's threshold lies inside the noise band of the
-        signal it tests, so it fires spuriously with no adversary
-        present.
+        under inflation (Proposition~\ref{prop:tffl}).
   \item \textbf{Practical on-chain enforcement.} Stake-and-slash
         through standard ERC-20 interfaces, requiring no custom
         consensus, with measured gas costs. We claim deployment
@@ -740,8 +737,7 @@ because at $\alpha_D = 0.1$ honest clients also score low on the shared
 validation set, a known limitation of accuracy-based scoring under
 severe data skew.
 
-\subsection{Beyond FairPoC: Noise and Manipulation in a Published
-CLP Detector}
+\subsection{Beyond FairPoC: Manipulating a Published CLP Detector}
 \label{subsec:clp}
 
 The GradScale failure mode is not specific to FairPoC. Any mechanism that
@@ -759,24 +755,23 @@ those periods from a federated gradient norm,
 \end{equation}
 classifying round $t$ as critical when the \emph{relative} change
 $(\mathrm{FGN}(t)-\mathrm{FGN}(t{-}1))/\mathrm{FGN}(t{-}1) \geq \tau$.
-We implement Eq.~\ref{eq:fgn} with $\tau = 0.01$ and run it on CIFAR-10 at
-$\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
+We implement Eq.~\ref{eq:fgn} with $\tau = 0.05$, the value shipped in
+R3T's public implementation; the paper states that the threshold is
+determined empirically but gives no numeric value. We run it on CIFAR-10
+at $\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
 with one of the ten replaced by an attacker. Every arm is run over three
 seeds $\{42, 123, 456\}$.
 
-The first finding requires no adversary. In the attack-free runs the
-round-to-round relative change of FGN has standard deviation
-$0.0092 \pm 0.0020$ after round~10, so the threshold $\tau = 0.01$ sits at
-only $1.09$ standard deviations of the signal's own fluctuation. The
-change exceeds $\tau$ in magnitude in $11.7 \pm 0.9$ of the 30 post-warmup
-rounds and crosses upward $0.7 \pm 0.5$ times per seed, producing a false
-critical round that pays the bonus multiplier when no critical period is
-occurring. Raising $\tau$ does not repair this, because the same
-fluctuation band that produces the false positive also sets the smallest
-genuine transition the detector can still resolve: the threshold and the
-noise floor cannot be separated by tuning one of them.
+At this threshold the detector is well behaved when no adversary is
+present. The round-to-round relative change of FGN has standard deviation
+$0.0093 \pm 0.0022$ after round~10, so $\tau$ sits at $5.4$ standard
+deviations of the signal's own fluctuation, and no post-warmup round in
+any seed is classified critical: the largest upward excursion observed
+without an attacker is $0.017$. The result below is therefore not an
+artifact of a threshold set too close to the noise. It defeats a detector
+that produces no false positives on its own.
 
-The second finding is that the relative-change test is manipulable.
+The relative-change test is nonetheless manipulable.
 Because it compares consecutive rounds rather than an absolute level, a
 client that raises its own term each round can hold the window open past
 the true critical phase. R3T assumes clients report truthfully and lists
@@ -790,7 +785,7 @@ normalisation. Results are in Table~\ref{tab:clp}.
 
 \begin{table}[t]
 \caption{Manipulating the R3T critical-period detector (CIFAR-10,
-$\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.01$),
+$\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.05$),
 mean$\pm$std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative
 to the attack-free arm. Counts exclude round~1, which every arm
 classifies critical by construction, and so report post-warmup
@@ -805,41 +800,45 @@ detections only.}
 \textbf{Arm} & \textbf{CLP rnds} & \textbf{Drain} & \textbf{Peak scale}
 & \textbf{Acc (\%)} \\
 \midrule
-No attacker            & 0.7$\pm$0.5  & 1.000$\times$ & 1.0
-                       & \textbf{68.9$\pm$0.3} \\
-Fixed scale            & 0.3$\pm$0.5  & 0.998$\times$ & 2.0
-                       & 73.1$\pm$0.4 \\
-Ramped scale           & 31.3$\pm$0.5 & 1.211$\times$ & 115
-                       & 9.7$\pm$0.0 \\
-\textbf{Adaptive}      & \textbf{20.3$\pm$4.1} & \textbf{1.151}$\times$
-                       & \textbf{9.1$\pm$0.3} & 42.1$\pm$12.6 \\
-Adaptive + median-clip & 5.3$\pm$3.1  & 1.028$\times$ & 1.0
-                       & 69.1$\pm$0.8 \\
+No attacker            & 0.0          & 1.000$\times$ & 1.0
+                       & 69.7$\pm$0.3 \\
+Fixed scale            & 0.0          & 1.000$\times$ & 2.0
+                       & 73.0$\pm$0.7 \\
+Ramped scale           & 28.7$\pm$1.2 & 1.191$\times$ & 115
+                       & 9.5$\pm$0.3 \\
+\textbf{Adaptive}      & \textbf{39.0 of 39} & \textbf{1.286}$\times$
+                       & \textbf{12.8$\pm$0.2} & 9.9$\pm$0.3 \\
+Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
+                       & 69.8$\pm$0.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Three observations follow. First, the \emph{fixed} arm is a control and
-behaves as predicted: a constant inflation shifts FGN once and then leaves
-the relative change unaffected, so it yields fewer post-warmup critical rounds
-than the attack-free arm. The effect therefore comes from ramping rather
-than from inflation as such. Second, the adaptive attacker extends the
-window from $0.7$ post-warmup rounds to $20.3$ and inflates the bonus
-budget by $15.1\%$ at a peak inflation of only $9.1\times$. Third,
-median-clip normalisation, the same correction that bounds
-GradScale in Section~\ref{subsec:adversarial}, cuts the window to $5.3$
-rounds and the drain to $2.8\%$, and restores accuracy.
+behaves as predicted: a constant inflation scales FGN by a constant and
+leaves the relative change unchanged, so it triggers no post-warmup
+critical round. The effect therefore comes from ramping rather than from
+inflation as such. Second, the adaptive attacker holds the window open in
+\emph{every} post-warmup round of \emph{every} seed and inflates the bonus
+budget by $28.6\%$, at a peak inflation of $12.8\times$; because it solves
+each round for the minimum sufficient scale, that figure is the attack's
+cost rather than a tuned value. Third, median-clip normalisation, the same
+correction that bounds GradScale in Section~\ref{subsec:adversarial},
+removes the extension entirely: no post-warmup critical round, no
+measurable drain, and accuracy within noise of the attack-free arm.
 
-Four limitations bound these results. The attack is not stealthy: it
-costs $26.8$ accuracy points on average (15.0 to 44.0 across seeds),
-which an operator would notice. The attacker gains no \emph{share}
+Four limitations bound these results. The attack is conspicuous:
+holding the window open costs $59.8$ accuracy points, taking the global
+model from $69.7\%$ to $9.9\%$, which any operator monitoring validation
+accuracy would detect. The claim is therefore that the bonus channel can
+be drained by an adversary indifferent to detection, not that it can be
+drained covertly. The attacker gains no \emph{share}
 advantage, since its bonus weight is fixed by data volume; it inflates
 the pool for everyone, so this is budget drain against the operator
 rather than theft from peers. We do not model R3T's budget feasibility
 constraint, under which the effect would be early budget exhaustion or
 diluted rewards rather than overspend. Finally, this is one heterogeneity
-level on one dataset, and the seed spread shows the window extension is
-consistent while the accuracy damage is not.
+level on one dataset.
 
 \subsection{Ablations}
 \label{subsec:ablation_beta}
