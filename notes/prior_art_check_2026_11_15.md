@@ -65,8 +65,14 @@ Vehicles":
 - **states the attack**: "a malicious client may attempt to inflate its
   contribution metric by scaling its gradient (e.g. g' = alpha g,
   alpha > 1)", and tests alpha = 2
-- **defends with a norm bound** plus reputation-based outlier detection
-  on each client's norm history
+- **defends with a logarithmic reward transform** (reward grows as
+  log of the squared norm, so inflation pays sub-linearly) plus
+  reputation-based outlier detection on each client's norm history.
+  NOTE: an earlier version of this line said "norm bound". That was a
+  search-summary artifact, corrected against the PMC full text. FLARE
+  bounds the *payout curve*, not the norm, and this matters: a payout
+  transform does nothing to a detector that tests a round-over-round
+  ratio, because the test sits upstream of payout.
 - a public MDPI reviewer report on it makes essentially our critique:
   a client can amplify gradients to inflate rewards while harming
   convergence, and a norm-inflation robustness analysis is missing
