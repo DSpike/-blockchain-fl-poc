@@ -28,30 +28,15 @@ B.~McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag{\"u}era~y Arcas,
   Artificial Intelligence and Statistics (AISTATS)}.\hskip 1em plus 0.5em minus
   0.4em\relax PMLR, 2017, pp. 1273--1282.
 
-\bibitem{nguyen2021federated}
-D.~C. Nguyen, M.~Ding, P.~N. Pathirana, A.~Seneviratne, J.~Li, and H.~V. Poor,
-  ``Federated learning for internet of things: A comprehensive survey,''
-  \emph{IEEE Communications Surveys \& Tutorials}, vol.~23, no.~3, pp.
-  1622--1658, 2021.
-
 \bibitem{ziaeinejad2026context}
 S.~Ziaeinejad and S.~Samet, ``Federated learning with context-aware client
   collaboration: Challenges, advances, and open problems,'' \emph{Information
   Fusion}, vol. 136, p. 104446, 2026.
 
-\bibitem{zhu2023blockchain}
-J.~Zhu, J.~Cao, D.~Saxena, S.~Jiang, and H.~Ferradi, ``Blockchain-empowered
-  federated learning: Challenges, solutions, and future directions,'' \emph{ACM
-  Computing Surveys}, vol.~55, no.~11, pp. 1--31, 2023.
-
 \bibitem{zhan2021incentive}
 Y.~Zhan, J.~Zhang, Z.~Hong, L.~Wu, P.~Li, and S.~Guo, ``A survey of incentive
   mechanism design for federated learning,'' \emph{IEEE Transactions on
   Emerging Topics in Computing}, vol.~10, no.~2, pp. 1035--1044, 2022.
-
-\bibitem{zhao2018federated}
-Y.~Zhao, M.~Li, L.~Lai, N.~Saber, S.~Seraphin, and P.~Chowdhury, ``Federated
-  learning with non-iid data,'' \emph{arXiv preprint arXiv:1806.00582}, 2018.
 
 \bibitem{song2019profit}
 T.~Song, Y.~Tong, and S.~Wei, ``Profit allocation for federated learning,'' in
@@ -67,10 +52,6 @@ G.~Wang, C.~Z. Dang, and Z.~Zhou, ``Measure contribution of participants in
 X.~Xu, L.~Lyu, X.~Ma, C.~Miao, C.~S. Foo, and B.~K.~H. Low, ``Gradient-driven
   rewards to guarantee fairness in collaborative machine learning,'' in
   \emph{Advances in Neural Information Processing Systems}, vol.~34, 2021.
-
-\bibitem{buterin2014ethereum}
-V.~Buterin, ``A next-generation smart contract and decentralized application
-  platform,'' \emph{Ethereum White Paper}, 2014.
 
 \bibitem{behera2021federated}
 M.~R. Behera, S.~Upadhyay, S.~Sahu, S.~Swain, P.~Bhattacharya, and A.~K. Verma,
@@ -128,18 +109,6 @@ A.~Sokhankhosh and S.~Rouhani, ``Proof-of-collaborative-learning: A
   multi-winner federated learning consensus algorithm,'' \emph{arXiv preprint
   arXiv:2407.13018}, 2024.
 
-\bibitem{dong2024flock}
-N.~Dong, Z.~Wang, J.~Sun, M.~Kampffmeyer, W.~Knottenbelt, and E.~Xing,
-  ``Defending against poisoning attacks in federated learning with
-  blockchain,'' \emph{IEEE Transactions on Artificial Intelligence}, 2024,
-  arXiv:2307.00543.
-
-\bibitem{huang2024bcontrib}
-L.~Huang, Y.~Wang, and J.~Hou, ``Blockchain-based contribution evaluation in
-  federated learning,'' in \emph{2024 9th International Conference on
-  Intelligent Computing and Signal Processing (ICSP)}.\hskip 1em plus 0.5em
-  minus 0.4em\relax IEEE, 2024, pp. 1155--1160.
-
 \bibitem{rashid2026tafl}
 M.~M. Rashid, M.~P. Uddin, Y.~Xiang, K.~Sood, Y.~Zhang, and L.~Gao, ``{TAFL}:
   Trust-aware federated learning for anomalous client detection, isolation, and
@@ -160,6 +129,11 @@ A.~Geimer, B.~Fiz, and R.~State, ``On the volatility of {Shapley}-based
 \bibitem{erc20}
 F.~Vogelsteller and V.~Buterin, ``{EIP-20}: Token standard,'' Ethereum
   Improvement Proposals, 2015, \url{https://eips.ethereum.org/EIPS/eip-20}.
+
+\bibitem{chai2026flare}
+J.~Chai, M.~Chen, W.~Zhang, X.~Wang, and J.~Song, ``Federated learning with
+  assured privacy and reputation-driven incentives for internet of vehicles,''
+  \emph{Sensors}, vol.~26, no.~5, p. 1720, 2026.
 
 \bibitem{krizhevsky2009learning}
 A.~Krizhevsky, ``Learning multiple layers of features from tiny images,''
