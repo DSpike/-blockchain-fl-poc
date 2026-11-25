@@ -557,11 +557,13 @@ Tables~\ref{tab:cifar10} and~\ref{tab:fashionmnist} report final
 accuracy and average Jain's fairness.
 
 \begin{table}[t]
-\caption{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm$std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).}
+\caption{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm$std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).
+$^\dagger$TMC-Shapley was measured at $\alpha_D \in \{0.1, 1.0\}$ on a single
+seed; dashes mark levels it was not run at.}
 \label{tab:cifar10}
 \centering
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.6pt}
 \scriptsize
 \begin{tabular}{lcccc}
 \toprule
@@ -570,6 +572,7 @@ accuracy and average Jain's fairness.
 FedAVG             & 73.0$\pm$0.2 / .904 & 82.2$\pm$0.1 / .981 & 84.2$\pm$0.3 / .993 & 85.7$\pm$0.2 / \textbf{1.000} \\
 PoCL               & 73.0$\pm$1.3 / .929 & 82.5$\pm$0.1 / .987 & 84.2$\pm$0.3 / .973 & 85.5$\pm$0.1 / .965 \\
 BLADE-FL           & 72.8$\pm$0.4 / .904 & 82.1$\pm$0.3 / .981 & 84.1$\pm$0.3 / .993 & \textbf{85.8}$\pm$0.2 / .997 \\
+TMC-Shapley$^\dagger$ & 69.2 / .404 & -- & 83.1 / .465 & -- \\
 FLTrust            & 59.9$\pm$6.4 / .533 & 76.3$\pm$1.5 / .552 & 80.9$\pm$0.1 / .598 & 85.5$\pm$0.2 / .783 \\
 Multi-Krum         & 62.3$\pm$0.1 / .842 & 79.4$\pm$0.3 / .888 & 83.7$\pm$0.2 / .893 & 85.2$\pm$0.3 / .900 \\
 \textbf{FairPoC}   & \textbf{74.9}$\pm$0.5 / \textbf{.973} & \textbf{82.9}$\pm$0.2 / \textbf{.994} & \textbf{84.3}$\pm$0.2 / \textbf{.995} & 85.7$\pm$0.3 / .972 \\
@@ -601,7 +604,12 @@ Multi-Krum         & 86.6$\pm$0.1 / .601 & 92.0$\pm$0.1 / .883 & 92.7$\pm$0.1 / 
 On CIFAR-10, FairPoC achieves the highest GT-Fairness at
 $\alpha_D \in \{0.1, 0.5, 1.0\}$, with the largest gap at $\alpha_D = 0.1$
 (0.973 vs.\ FedAVG 0.904); PoCL reaches 0.929, below FairPoC because
-accuracy-only weighting ignores contribution diversity. At $\alpha_D = 10.0$
+accuracy-only weighting ignores contribution diversity. TMC-Shapley is
+weakest on this axis, 0.404 at $\alpha_D{=}0.1$ and 0.465 at
+$\alpha_D{=}1.0$, less than half FairPoC's at both levels: marginal
+contributions collapse toward one another as the model saturates, so the
+allocation stops tracking data quality even where accuracy stays within
+1.1 points of FedAVG. At $\alpha_D = 10.0$
 (near-IID), FedAVG attains the maximum of 1.000 because uniform rewards
 are trivially optimal when all clients hold balanced data; FairPoC reaches
 0.972 in this regime. The two Byzantine-robust baselines trade fairness
@@ -892,14 +900,11 @@ gives:
 G(n) = 77{,}344 + 24{,}609\,n ,
 \label{eq:gas}
 \end{equation}
-with $R^2 = 0.9998$, where $77{,}344$ is the fixed per-round overhead
-(EVM base cost, threshold computation and reward-pool accounting) and
-$24{,}609$ is the per-client marginal cost of classification, slashing
-and reward transfer. Deployment costs $1{,}403{,}789$ gas once, and
-\texttt{stake()} costs $52{,}656$ gas per client per round.
-Table~\ref{tab:gas} reports costs; at 30 Gwei, ETH = \$3{,}000,
-a 10-client round costs \$32.15 on Ethereum mainnet, or about
-\$0.32 on an L2 rollup.
+with $R^2 = 0.9998$, where the intercept is the fixed per-round overhead
+and the slope is the per-client marginal cost of classification,
+slashing and reward transfer. Deployment costs $1{,}403{,}789$ gas once.
+At 30 Gwei and ETH = \$3{,}000, a 10-client round costs \$32.15 on
+Ethereum mainnet, or about \$0.32 on an L2 rollup.
 
 \begin{table}[t]
 \caption{Measured on-chain gas cost of \texttt{FairPoC.sol}
