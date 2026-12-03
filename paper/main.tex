@@ -85,8 +85,8 @@ with all remaining margins inside one standard deviation, and the best
 GT-Fairness in 4 of 8, leading every baseline on CIFAR-10 at
 $\alpha_D \leq 1.0$. Under adversarial evaluation, free-rider
 attacks incur a net loss of $1.67\times$ the staked amount and
-gradient-inflation is capped below equal share by median-clip
-normalisation. Settlement costs \$32.15 per round for 10 clients on
+gradient-inflation is capped below equal share by a median-clip
+variant of the normalisation. Settlement costs \$32.15 per round for 10 clients on
 Ethereum mainnet and about \$0.32 on an L2 rollup, requiring no custom
 consensus and deploying on any EVM-compatible chain.
 \end{abstract}
@@ -635,9 +635,10 @@ scoring method.
 
 \subsection{Main Results}
 
-FairPoC leads on GT-Fairness wherever the metric leaves room to
-separate methods, and matches the best accuracy elsewhere
-(Tables~\ref{tab:cifar10} and~\ref{tab:fashionmnist}).
+Across the two datasets reported here, FairPoC leads on GT-Fairness
+wherever the metric leaves room to separate methods, and matches the
+best accuracy elsewhere (Tables~\ref{tab:cifar10}
+and~\ref{tab:fashionmnist}).
 
 \begin{table}[t]
 \caption{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm$std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).}
