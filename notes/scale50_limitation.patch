@@ -1,0 +1,51 @@
+diff --git a/paper/main.tex b/paper/main.tex
+index f03747e..7af7e4f 100644
+--- a/paper/main.tex
++++ b/paper/main.tex
+@@ -522,14 +522,7 @@ FashionMNIST~\cite{xiao2017fashion} (3-layer CNN), partitioned across
+ 10 clients via Dirichlet($\alpha_D$) with
+ $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$; lower values indicate more
+ extreme heterogeneity (Fig.~\ref{fig:data_dist}, $\alpha_D{=}0.1$).
+-Ten clients is a deliberate choice rather than a computational limit.
+-Stake-and-slash presupposes an enrolled, accountable participant with
+-capital at risk, which describes a cross-silo federation of organisations
+-rather than a cross-device deployment of thousands of anonymous handsets.
+-Comparable systems do evaluate larger federations~\cite{rashid2025tffl,
+-he2026blockflmd2c}; accuracy at that scale is not studied here, while
+-on-chain cost is linear in $n$ and measured to 200 clients in
+-\S\ref{subsec:gas}.
++Ten clients is a deliberate choice rather than a computational limit: stake-and-slash presupposes an enrolled participant with capital at risk, which describes a cross-silo federation of organisations rather than thousands of anonymous handsets. Comparable systems do evaluate larger federations~\cite{rashid2025tffl, he2026blockflmd2c}; on-chain cost is linear in $n$ and measured to 200 clients in \S\ref{subsec:gas}.
+ Training runs for 50 rounds, 3 local epochs, batch size 32,
+ learning rate $10^{-3}$; results are means over seeds \{42, 123, 456\},
+ which vary model initialisation and mini-batch ordering while the
+@@ -953,25 +946,11 @@ $52{,}656$ gas per client per round.}
+ All experiments run on a local Ganache testnet; gas price variability
+ and public-chain latency are not captured. Score computation stays at
+ the aggregator; on-chain gradient verification for fully trustless
+-scoring is left to future work. The cross-silo scale argued for in
+-\S\ref{subsec:setup} bounds what the accuracy results establish: gas cost
+-is measured to 200 clients and projected to 500, but whether the fairness
+-advantage holds at 100 or more clients is untested, and the comparison set
+-reports results at that scale.
+-
+-At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
+-falls below FedAVG (0.649). Under near-single-class concentration,
+-gradient norms reflect the dominant class's magnitude rather than data
+-volume (Proposition~\ref{prop:gradnorm_limit}), so scores misalign with
+-the volume-weighted GT.
+-
+-Stake-and-slash deters rational attackers but does not cryptographically
+-exclude them: a patient adversary can build honest history until staking
+-costs are recovered, then attack. An attacker who knows the median-clip
+-rule cannot reliably exploit it, since norms are posted before the
+-round's median is published, and any GradScale factor $k{>}1$ degrades
+-validation accuracy, further lowering the attacker's PoC score.
+-Zero-knowledge gradient proofs would close this gap and are future work.
++scoring is left to future work. The cross-silo scale argued for in \S\ref{subsec:setup} bounds what these results establish: gas cost is measured to 200 clients and projected to 500, while accuracy beyond 50 clients is untested and the comparison set reports results at that scale.
++
++Two settings expose the same limit. At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602) falls below FedAVG (0.649). On CIFAR-10 at the same $\alpha_D$ with 50 clients, where uniform allocation scores 0.343 rather than 0.904 and far more of the range is attainable, FairPoC reaches 0.371$\pm$0.001 against 0.604$\pm$0.010 for PoCL, though it keeps the accuracy lead (58.9$\pm$0.6\% against 57.3$\pm$0.6\%). Both partitions hold near-single-class clients whose gradient norms reflect the dominant class's magnitude rather than data volume (Proposition~\ref{prop:gradnorm_limit}), so the diversity term over-rewards them as Corollary~\ref{cor:degrade} predicts, and PoCL is closer because it scores on validation accuracy alone.
++
++Stake-and-slash deters rational attackers but does not cryptographically exclude them: a patient adversary can build honest history until staking costs are recovered, then attack. The median-clip rule itself is not readily gamed, since norms are posted before the round's median is published, but zero-knowledge gradient proofs would be needed to close the gap and are future work.
+ 
+ %----------------------------------------------------------------------
+ \section{Conclusion}

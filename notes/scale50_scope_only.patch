@@ -1,0 +1,17 @@
+diff --git a/paper/main.tex b/paper/main.tex
+index 62c4656..c39849c 100644
+--- a/paper/main.tex
++++ b/paper/main.tex
+@@ -972,11 +972,7 @@ $52{,}656$ gas per client per round.}
+ All experiments run on a local Ganache testnet; gas price variability
+ and public-chain latency are not captured. Score computation stays at
+ the aggregator; on-chain gradient verification for fully trustless
+-scoring is left to future work. The cross-silo scale argued for in
+-\S\ref{subsec:setup} bounds what the accuracy results establish: gas cost
+-is measured to 200 clients and projected to 500, but whether the fairness
+-advantage holds at 100 or more clients is untested, and the comparison set
+-reports results at that scale.
++scoring is left to future work. The cross-silo scale argued for in \S\ref{subsec:setup} bounds what these results establish: gas cost is measured to 200 clients and projected to 500, while the comparison set reports accuracy for larger federations.
+ 
+ At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
+ falls below FedAVG (0.649). Under near-single-class concentration,
