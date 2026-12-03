@@ -17,37 +17,37 @@ Database file #1: refs.bib
 Done.
 You've used 29 entries,
             4087 wiz_defined-function locations,
-            988 strings with 13648 characters,
-and the built_in function-call counts, 22655 in all, are:
-= -- 1778
-> -- 625
-< -- 167
-+ -- 341
+            988 strings with 13654 characters,
+and the built_in function-call counts, 22919 in all, are:
+= -- 1799
+> -- 631
+< -- 173
++ -- 345
 - -- 123
-* -- 1082
-:= -- 3292
+* -- 1094
+:= -- 3315
 add.period$ -- 64
 call.type$ -- 29
 change.case$ -- 33
-chr.to.int$ -- 393
+chr.to.int$ -- 411
 cite$ -- 29
-duplicate$ -- 1654
-empty$ -- 1835
+duplicate$ -- 1666
+empty$ -- 1850
 format.name$ -- 143
-if$ -- 5294
+if$ -- 5360
 int.to.chr$ -- 0
 int.to.str$ -- 29
 missing$ -- 311
 newline$ -- 110
 num.names$ -- 29
-pop$ -- 753
+pop$ -- 755
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 1742
+skip$ -- 1761
 stack$ -- 0
-substring$ -- 995
-swap$ -- 1316
+substring$ -- 1037
+swap$ -- 1334
 text.length$ -- 36
 text.prefix$ -- 0
 top$ -- 5
