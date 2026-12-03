@@ -16,13 +16,33 @@
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 
+% hyperref loads last so it can patch the packages above. Makes citations,
+% cross-references, equation and section numbers, and URLs clickable.
+% pdfauthor is deliberately empty: ICBC is double-blind, and PDF metadata
+% deanonymises a submission just as effectively as the title page does.
+% Set it at camera-ready if wanted.
+\definecolor{ieeelink}{rgb}{0.00,0.20,0.60}
+\usepackage[
+  colorlinks=true,
+  linkcolor=ieeelink,
+  citecolor=ieeelink,
+  urlcolor=ieeelink,
+  breaklinks=true,
+  pdfauthor={},
+  pdftitle={FairPoC: On-Chain Proof of Contribution for Federated Learning
+            and the Limits of Magnitude-Based Incentives},
+  pdfkeywords={federated learning, blockchain, proof of contribution,
+               non-IID, gradient norm, incentive mechanisms, fairness}
+]{hyperref}
+
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
 
-\title{FairPoC: Gradient-Norm Proof of Contribution and the\\
-Limits of Magnitude-Based Incentives}
+\title{FairPoC: On-Chain Proof of Contribution for\\
+Federated Learning and the Limits of\\
+Magnitude-Based Incentives}
 
 % ====================================================================
 % AUTHOR SWITCH. One file, no duplicate copies.
@@ -32,7 +52,7 @@ Limits of Magnitude-Based Incentives}
 % must be anonymous. Set this back to \anontrue before you submit.
 % ====================================================================
 \newif\ifanon
-\anonfalse
+\anontrue
 \ifanon
   \author{\IEEEauthorblockN{Anonymous Submission}
   \IEEEauthorblockA{Paper ID: \textit{(assigned at submission)}}}
@@ -57,7 +77,7 @@ training, and settles rewards through ERC-20 smart contracts with
 stake-and-slash enforcement: clients whose Proof-of-Contribution score
 falls below 30\% of equal share are automatically slashed and
 blacklisted, with no trusted intermediary required for settlement.
-Across four non-IID regimes on CIFAR-10 and FashionMNIST and five
+Across four non-IID regimes on CIFAR-10 and FashionMNIST and six
 baselines, FairPoC attains the best accuracy in 5 of 8 configurations,
 with all remaining margins inside one standard deviation, and the best
 GT-Fairness in 4 of 8, leading every baseline on CIFAR-10 at
@@ -112,94 +132,97 @@ contracts can encode FL incentivization rules based on a scalar
 contribution derived from weight updates. BLADE-FL~\cite{bladefl2022}
 integrates blockchain consensus into a decentralised FL aggregation
 framework. PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution into blockchain consensus. However, these works share a
-common limitation: Shapley values and leave-one-out (LOO) contributions
-collapse toward zero as the global model converges, making contribution
-measurement unreliable in late training stages~\cite{poshapley2023}.
-Furthermore, existing scalar contribution
-metrics~\cite{behera2021federated} are based solely on weight-update
-magnitude and do not account for distributional diversity, a key
-dimension of value under non-IID conditions.
-
-Recent work proposes multidimensional contribution scores combining
-reputation, data size, gradient diversity (Jensen-Shannon divergence),
-and model performance, demonstrating improved fairness on heterogeneous
-FL tasks~\cite{wang2020measure, gradient_driven_fairness2021}.
-However, such approaches do not integrate with blockchain for
-tamper-evident enforcement and do not address convergence-stability of
-diversity signals.
+contribution into blockchain consensus. Three gaps remain.
+First, the marginal-utility signals these systems rely on track
+ground-truth data quality weakly and unstably once the model saturates:
+PoShapley-BCFL~\cite{poshapley2023} acknowledges the degradation,
+GTG-Shapley~\cite{gtgshapley2022} returns zero for every participant in
+any round whose total marginal gain falls below a threshold, and Geimer
+et al.~\cite{geimer2025volatility} report that Shapley allocations are
+unstable across aggregation rules.
+Second, the scalar metrics that avoid that cost, in Behera et
+al.~\cite{behera2021federated} and in TFFL~\cite{rashid2025tffl}, reward
+weight-update magnitude directly, a primitive that is unbounded under
+inflation (Proposition~\ref{prop:tffl}) and that also feeds the
+critical-period detector of R3T~\cite{nguyen2026carpediem}.
+Third, multidimensional scores combining reputation, data size,
+gradient diversity and model performance~\cite{wang2020measure,
+gradient_driven_fairness2021} improve fairness under heterogeneity but
+assume a trusted coordinator and are not enforced on chain.
 
 We address these gaps with \textbf{FairPoC}:
 \begin{enumerate}
-  \item \textbf{A contribution signal that stays discriminative at
-        convergence.} We score clients by normalised gradient norm, a
+  \item We score clients by normalised gradient norm, a
         heterogeneity-driven quantity that does not vanish once the
-        global model saturates. Marginal-utility metrics (Shapley,
-        leave-one-out) lose the ability to separate clients at
-        precisely the point where reward allocation must still be
-        enforced.
-  \item \textbf{A non-circular protocol for evaluating contribution
-        fairness.} GT-Fairness measures alignment between
-        \emph{ground-truth} data quality and reward, rather than
-        between reward and the system's own score. It is therefore
-        distinct from dispersion measures such as the Gini coefficient
-        of payouts~\cite{he2026blockflmd2c}, which are minimised by
-        paying every client equally regardless of contribution.
-  \item \textbf{Gradient-magnitude scoring is a manipulable primitive,
-        and median-clip normalisation corrects it.} We characterise the
-        self-amplifying failure mode of max-norm scoring under gradient
-        inflation, demonstrate the same failure in a published
-        critical-period detector~\cite{nguyen2026carpediem} that gates
-        bonus payment on gradient norms, and show that median-clip
-        bounds both. The same primitive is load-bearing in a published
-        reward function: TFFL~\cite{rashid2025tffl} pays in proportion to
-        the norm of the submitted update, which we show is unbounded
-        under inflation (Proposition~\ref{prop:tffl}).
-  \item \textbf{Practical on-chain enforcement.} Stake-and-slash
-        through standard ERC-20 interfaces, requiring no custom
-        consensus, with measured gas costs. We claim deployment
-        practicality here rather than novelty: on-chain reward
-        enforcement is already established~\cite{rashid2025tffl,
-        dong2022flock}.
+        global model saturates and that tracks ground-truth data
+        quality more closely, and far more stably, than Shapley or
+        leave-one-out margins (Fig.~\ref{fig:stability}).
+  \item Allocations are judged by GT-Fairness, which measures
+        agreement between reward and \emph{ground-truth} data quality
+        rather than between reward and the system's own score, and so
+        differs from dispersion measures such as the Gini coefficient
+        of payouts~\cite{he2026blockflmd2c}, minimised by paying every
+        client equally regardless of contribution
+        (Section~\ref{subsec:setup}).
+  \item We characterise the self-amplifying failure mode of max-norm
+        scoring under gradient inflation, find the same weakness in a
+        published critical-period detector~\cite{nguyen2026carpediem}
+        that gates bonus payment on gradient norms and in
+        TFFL~\cite{rashid2025tffl}, whose payment is unbounded in the
+        submitted norm (Proposition~\ref{prop:tffl}), and show that
+        median-clip normalisation bounds both
+        (Section~\ref{subsec:clp}).
+  \item Enforcement runs through standard ERC-20 interfaces with no
+        custom consensus and measured gas costs
+        (Section~\ref{subsec:gas}); we claim deployment practicality
+        here rather than novelty, since on-chain reward enforcement is
+        already established~\cite{rashid2025tffl, dong2022flock}.
 \end{enumerate}
 
 %----------------------------------------------------------------------
 \section{Related Work}
 
+FairPoC draws on work in contribution measurement, on blockchain
+systems built to enforce whatever a contribution measure returns, and
+on reputation schemes that score trustworthiness in its place.
+
 \subsection{Contribution Measurement in FL}
+\label{subsec:contrib}
 
 Shapley-value approximation~\cite{shapley1953value, song2019profit,
-wang2020measure} is the standard for FL contribution scoring but has two
-practical problems: $O(2^n)$ exact computational complexity and
-convergence instability (marginal contributions collapse as the model
-saturates).
-Xu et al.~\cite{gradient_driven_fairness2021} propose gradient-driven
-reward allocation: each client is rewarded proportionally to the inner
-product of its gradient with the collaborative model's final gradient,
-guaranteeing equitable distribution by construction.
-Their approach targets centralised collaborative ML with no blockchain
-component and relies on gradient direction rather than scale.
-FairPoC uses normalised gradient \emph{norm} (scale), a simpler
-closed-form signal that is independent of the consensus gradient
-direction and therefore stable throughout training, whereas
-inner-product-based methods converge toward the mean gradient and
-can lose client differentiation at convergence.
-Unlike these approaches, which assume a trusted central coordinator for
-distribution, FairPoC encodes rewards in an ERC-20 contract, enabling
-auditable, tamper-evident distribution with no custom consensus.
+wang2020measure} is the standard for FL contribution scoring, at
+$O(2^n)$ exact cost and with a known instability: marginal
+contributions converge toward one another as the global model
+saturates. The Shapley literature works around this rather than
+resolving it. GTG-Shapley~\cite{gtgshapley2022} discards any round
+whose total marginal gain falls below a threshold, returning
+zero for every participant in it, and Geimer et
+al.~\cite{geimer2025volatility} report that Shapley-based allocations
+are unstable across aggregation rules.
+Xu et al.~\cite{gradient_driven_fairness2021} avoid the cost
+differently, rewarding each client in proportion to the inner product
+of its gradient with the collaborative model's final gradient, which
+is equitable by construction but targets centralised collaborative ML
+and keys on gradient direction rather than scale.
+FairPoC uses normalised gradient \emph{norm}, a closed-form signal
+independent of the consensus direction, and settles the resulting
+rewards in an ERC-20 contract rather than through the trusted
+coordinator all of these approaches assume.
 
 \subsection{Blockchain-Assisted FL}
 
-Kim et al.~\cite{kim2019blockchained} first proposed recording FL model
-updates on blockchain for auditability. BLADE-FL~\cite{bladefl2022}
-replaces the central aggregator with a blockchain-based consensus
-mechanism where clients compete to generate blocks containing verified
-model updates. PoCL~\cite{pocl2024} proposes a multi-winner blockchain
-consensus algorithm that redistributes proof-of-work computation toward
-FL training. PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution scores into a custom blockchain consensus. Behera et
-al.~\cite{behera2021federated} use Ethereum smart contracts with a
-scalar contribution metric derived from weight-update magnitude.
+Blockchain entered FL first as an audit log: Kim et
+al.~\cite{kim2019blockchained} record model updates on chain for
+traceability, leaving aggregation where it was. Later systems move the
+aggregation itself into consensus. BLADE-FL~\cite{bladefl2022} has
+clients compete to generate blocks of verified updates,
+PoCL~\cite{pocl2024} redirects proof-of-work computation toward FL
+training through a multi-winner rule, and
+PoShapley-BCFL~\cite{poshapley2023} folds Shapley-based scores into the
+consensus itself. Each therefore needs a bespoke chain. Behera et
+al.~\cite{behera2021federated} stay on standard Ethereum but reduce
+contribution to a scalar read off weight-update magnitude. BLADE-FL and
+PoCL serve as baselines here (\S\ref{subsec:setup}).
 
 FLock~\cite{dong2022flock} proposes on-chain
 stake-and-slash for FL defence via smart contracts, where validators
@@ -228,28 +251,17 @@ FairPoC does not claim novelty from that combination.
 
 The distinction lies in what the score measures. Reputation in TFFL
 accumulates from whether an update was \emph{flagged} by an attack
-detector, which answers whether a client is trustworthy, whereas
-contribution-proportional reward requires how much each client added.
-TFFL answers that question twice over, allocating the coalition value by
-Shapley value and scaling each round's payment by the norm of the
-submitted update (Eq.~20 of~\cite{rashid2025tffl}), and both halves are
-informative here for opposite reasons. Marginal-contribution scores are
-driven by the improvement a client makes to global accuracy, and that
-improvement vanishes for every client simultaneously as the model
-saturates, so the scores lose their ability to discriminate exactly when
-the model is most valuable; the degeneracy is already acknowledged in the
-Shapley literature without being named, since
-GTG-Shapley~\cite{gtgshapley2022} discards any round whose total marginal
-gain falls below a threshold and returns \emph{zero} for every participant
-in it, and Geimer et al.~\cite{geimer2025volatility} report that
-Shapley-based allocations are unstable across aggregation rules.
-Figure~\ref{fig:stability} quantifies the effect over training time: by
-round 30 of 50 the leave-one-out signal has collapsed to near zero for
-every client, while the normalised gradient norm remains discriminative
-throughout. The norm-scaled half matters in the other direction, since
-the primitive this paper calls manipulable is already load-bearing in a
-published reward function, and there without the normalisation that
-bounds it (\S\ref{subsec:tffl}).
+detector, which answers whether a client is trustworthy; a
+contribution-proportional reward instead needs to know how much each
+client added. TFFL answers that second question twice over, allocating
+coalition value by Shapley value and scaling each round's payment by
+the norm of the submitted update (Eq.~20 of~\cite{rashid2025tffl}).
+Both halves are informative here, for opposite reasons. The Shapley
+half inherits the degeneracy described in \S\ref{subsec:contrib}. The norm-scaled
+half matters in the other direction, since the primitive this paper
+calls manipulable is already load-bearing in a published reward
+function, and there without the normalisation that bounds it
+(\S\ref{subsec:tffl}).
 
 In our work the contribution is therefore not the pairing of
 non-IID-aware scoring with on-chain enforcement, which TFFL already
@@ -258,6 +270,9 @@ reward allocation and slashing must still be enforceable.
 
 %----------------------------------------------------------------------
 \section{System Design}
+
+The design separates scoring from settlement: the aggregator computes
+scores off-chain, and the contract alone turns them into transfers.
 
 \subsection{Architecture Overview}
 
@@ -284,8 +299,8 @@ The aggregator computes contribution scores and writes them to the
 contract via \texttt{submitAndSettle()}. The smart contract then executes reward
 distribution deterministically and immutably: once scores are posted,
 no party, including the aggregator, can alter the resulting token
-transfer. This makes the distribution step \emph{auditable and
-tamper-evident}: any participant can verify every reward on-chain. Note
+transfer. This makes the distribution step auditable and
+tamper-evident: any participant can verify every reward on-chain. Note
 that score computation itself remains at the aggregator; full
 trustlessness of scoring would require on-chain gradient verification,
 which we identify as future work.
@@ -311,6 +326,10 @@ Using ERC-20 as the base makes tokens compatible with any EVM wallet.
 %----------------------------------------------------------------------
 \section{Non-IID-Aware Proof of Contribution}
 
+Scoring under non-IID data must reward both model quality and
+distributional coverage, from signals computable without seeing any
+client's data.
+
 \subsection{PoC Score}
 
 Under non-IID data, a client's value has two components: how accurate
@@ -331,8 +350,8 @@ defined in Section~\ref{subsec:gradnorm}.
 \subsection{Gradient Norm Diversity Signal}
 \label{subsec:gradnorm}
 
-$\mathrm{GradNorm}_i$ measures the magnitude of client $i$'s parameter
-update relative to the other clients in the same round:
+Distributional diversity is read off the size of a client's update,
+normalised within the round so that the score is scale-free:
 
 \begin{equation}
   \mathrm{GradNorm}_i
@@ -369,10 +388,17 @@ $\sigma_s$ are the round-level mean and standard deviation of scores.
 \section{Analysis}
 \label{sec:theory}
 
+The design rests on properties that can be settled without experiment:
+the contract cannot deviate from the scores it is given, the
+gradient-norm signal stays non-degenerate as the model converges, and
+that signal decouples from data volume once clients hold almost a
+single class.
+
 \subsection{Smart Contract Distribution Integrity}
 
-Let $s_i > 0$ be client $i$'s PoC score, $S = \sum_i s_i$, and $R$ the
-per-round token pool.
+The first claim is that settlement is faithful by construction rather
+than by trust. Let $s_i > 0$ be client $i$'s PoC score,
+$S = \sum_i s_i$, and $R$ the per-round token pool.
 
 \begin{remark}[Contract Integrity Property]
 \label{rem:integrity}
@@ -380,19 +406,23 @@ The immutable \texttt{FairPoC} contract executes $r_i = (s_i/S) R$
 on-chain, so $r_i / s_i = R/S$ for every $i$. The function cannot be
 modified after deployment, making each distribution auditable and
 tamper-evident. Score computation itself remains off-chain at the
-aggregator: the contract enforces faithfulness to \emph{whatever scores
-are submitted}, which supports retrospective dispute resolution from
+aggregator: the contract enforces faithfulness to whatever scores
+are submitted, which supports retrospective dispute resolution from
 on-chain logs.
 \end{remark}
 
 \subsection{Gradient Norm Stability}
 
+Stability here is empirical rather than proved, so we state it as an
+observation over the measured runs.
+
 \begin{remark}[Gradient Norm Stability (empirical)]
 \label{rem:stability}
 Per-client gradient norms remain client-ordered and bounded away from
 zero throughout all 50 rounds at $\alpha_D = 0.1$
-(Fig.~\ref{fig:stability}), while LOO margins collapse after round~30
-as global accuracy saturates. Since $\|\Delta w_i\|$ depends on
+and track $\mathrm{gt}_i$ at $r\approx0.85$ throughout
+(Fig.~\ref{fig:stability}), while LOO tracks it at $r\approx0.70$ with a
+markedly less stable rank correlation. Since $\|\Delta w_i\|$ depends on
 client $i$'s local loss landscape and not on other clients' gradients,
 it remains non-degenerate as long as any local distribution differs
 from the global model.
@@ -455,6 +485,9 @@ outright.
 \subsection{Gradient Norm Decoupling at Extreme Non-IID}
 \label{subsec:decoupling}
 
+The signal has a limit: as a client's data concentrates into one class,
+update size stops tracking how much data it holds.
+
 \begin{proposition}[Gradient Norm Decouples from Data Volume]
 \label{prop:gradnorm_limit}
 Let $\rho_i = \max_k p_{i,k}$ be client $i$'s class concentration.
@@ -495,6 +528,10 @@ regime and at $\alpha_D = 0.5$ on FashionMNIST.
 %----------------------------------------------------------------------
 \section{Experiments}
 
+The evaluation asks whether FairPoC allocates more nearly in proportion
+to data quality than existing scoring rules, whether stake-and-slash
+leaves attack unprofitable, and what enforcing either costs on chain.
+
 \subsection{Setup}
 \label{subsec:setup}
 
@@ -507,13 +544,15 @@ Ten clients is a deliberate choice rather than a computational limit.
 Stake-and-slash presupposes an enrolled, accountable participant with
 capital at risk, which describes a cross-silo federation of organisations
 rather than a cross-device deployment of thousands of anonymous handsets.
-Comparable blockchain FL systems do evaluate at larger scale, 50 and 100
-clients in TFFL~\cite{rashid2025tffl} and up to 500 in
-BlockFL-MD$^2$C~\cite{he2026blockflmd2c}; accuracy at that scale is not
-studied here, while on-chain cost is linear in $n$ and measured to 200
-clients in \S\ref{subsec:gas}.
+Comparable systems do evaluate larger federations~\cite{rashid2025tffl,
+he2026blockflmd2c}; accuracy at that scale is not studied here, while
+on-chain cost is linear in $n$ and measured to 200 clients in
+\S\ref{subsec:gas}.
 Training runs for 50 rounds, 3 local epochs, batch size 32,
-learning rate $10^{-3}$; results are means over seeds \{42, 123, 456\}.
+learning rate $10^{-3}$; results are means over seeds \{42, 123, 456\},
+which vary model initialisation and mini-batch ordering while the
+Dirichlet partition is drawn once and reused, so the reported spread
+excludes partition variance.
 Baselines are:
 \begin{itemize}
   \item \textbf{FedAVG}~\cite{mcmahan2017communication}: uniform aggregation.
@@ -521,6 +560,8 @@ Baselines are:
         low-accuracy clients filtered at $\mu - 2\sigma$, no blockchain.
   \item \textbf{BLADE-FL}~\cite{bladefl2022}: cosine-similarity Byzantine
         filter at $\mu - 2\sigma$; retained clients get uniform weights.
+  \item \textbf{TMC-Shapley}~\cite{ghorbani2019data}: truncated Monte-Carlo
+        Shapley, $T{=}20$ permutations per round, run on CIFAR-10 only.
   \item \textbf{FLTrust}~\cite{cao2020fltrust}: server-side trust
         bootstrapping from a clean root dataset; updates reweighted by
         cosine similarity to the server update.
@@ -553,13 +594,12 @@ metric is non-circular and independent of any scoring method.
 
 \subsection{Main Results}
 
-Tables~\ref{tab:cifar10} and~\ref{tab:fashionmnist} report final
-accuracy and average Jain's fairness.
+FairPoC leads on GT-Fairness wherever the metric leaves room to
+separate methods, and matches the best accuracy elsewhere
+(Tables~\ref{tab:cifar10} and~\ref{tab:fashionmnist}).
 
 \begin{table}[t]
-\caption{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm$std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).
-$^\dagger$TMC-Shapley was measured at $\alpha_D \in \{0.1, 1.0\}$ on a single
-seed; dashes mark levels it was not run at.}
+\caption{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm$std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).}
 \label{tab:cifar10}
 \centering
 \renewcommand{\arraystretch}{1.1}
@@ -572,7 +612,7 @@ seed; dashes mark levels it was not run at.}
 FedAVG             & 73.0$\pm$0.2 / .904 & 82.2$\pm$0.1 / .981 & 84.2$\pm$0.3 / .993 & 85.7$\pm$0.2 / \textbf{1.000} \\
 PoCL               & 73.0$\pm$1.3 / .929 & 82.5$\pm$0.1 / .987 & 84.2$\pm$0.3 / .973 & 85.5$\pm$0.1 / .965 \\
 BLADE-FL           & 72.8$\pm$0.4 / .904 & 82.1$\pm$0.3 / .981 & 84.1$\pm$0.3 / .993 & \textbf{85.8}$\pm$0.2 / .997 \\
-TMC-Shapley$^\dagger$ & 69.2 / .404 & -- & 83.1 / .465 & -- \\
+TMC-Shapley        & 67.4$\pm$1.2 / .406 & 81.3$\pm$1.4 / .449 & 82.8$\pm$0.4 / .448 & 84.8$\pm$0.4 / .436 \\
 FLTrust            & 59.9$\pm$6.4 / .533 & 76.3$\pm$1.5 / .552 & 80.9$\pm$0.1 / .598 & 85.5$\pm$0.2 / .783 \\
 Multi-Krum         & 62.3$\pm$0.1 / .842 & 79.4$\pm$0.3 / .888 & 83.7$\pm$0.2 / .893 & 85.2$\pm$0.3 / .900 \\
 \textbf{FairPoC}   & \textbf{74.9}$\pm$0.5 / \textbf{.973} & \textbf{82.9}$\pm$0.2 / \textbf{.994} & \textbf{84.3}$\pm$0.2 / \textbf{.995} & 85.7$\pm$0.3 / .972 \\
@@ -605,22 +645,22 @@ On CIFAR-10, FairPoC achieves the highest GT-Fairness at
 $\alpha_D \in \{0.1, 0.5, 1.0\}$, with the largest gap at $\alpha_D = 0.1$
 (0.973 vs.\ FedAVG 0.904); PoCL reaches 0.929, below FairPoC because
 accuracy-only weighting ignores contribution diversity. TMC-Shapley is
-weakest on this axis, 0.404 at $\alpha_D{=}0.1$ and 0.465 at
-$\alpha_D{=}1.0$, less than half FairPoC's at both levels: marginal
-contributions collapse toward one another as the model saturates, so the
-allocation stops tracking data quality even where accuracy stays within
-1.1 points of FedAVG. At $\alpha_D = 10.0$
+weakest on this axis, between 0.406 and 0.449 at every level, less than
+half FairPoC's and below what uniform allocation attains in each case:
+marginal contributions collapse
+toward one another as the model saturates, so the allocation stops
+tracking data quality even where accuracy stays within 1.4 points of
+FedAVG. At $\alpha_D = 10.0$
 (near-IID), FedAVG attains the maximum of 1.000 because uniform rewards
 are trivially optimal when all clients hold balanced data; FairPoC reaches
 0.972 in this regime. The two Byzantine-robust baselines trade fairness
 for robustness: FLTrust falls to 0.533 at $\alpha_D = 0.1$ and Multi-Krum
 is capped near 0.9 at every setting, since both discard or equalise
 updates rather than scoring them.
-On FashionMNIST, FairPoC leads at $\alpha_D = 0.5$ (0.992 vs.\ FedAVG 0.976),
-but trails at the other three settings: 0.602 vs.\ 0.649 at
-$\alpha_D = 0.1$, 0.989 vs.\ 0.994 at $\alpha_D = 1.0$, and 0.999 vs.\ 1.000
-at $\alpha_D = 10.0$. The last two gaps are within one standard deviation;
-the first is not, and is analysed in \S\ref{sec:limitations}.
+On FashionMNIST FairPoC leads only at $\alpha_D = 0.5$ (0.992 vs.\ 0.976)
+and trails elsewhere by at most $0.047$. Only the $\alpha_D = 0.1$ gap
+falls outside one standard deviation, and it is analysed in
+\S\ref{sec:limitations}.
 The $\alpha_D = 0.1$ shortfall arises because near-single-class clients
 produce similarly scaled gradient norms regardless of data volume, causing
 the PoC score to misalign with the volume-weighted GT (see \S\ref{sec:limitations}).
@@ -635,20 +675,26 @@ read as comparable across methods rather than as a ranking.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figs/stability_grad_div_vs_loo_alpha0.1.png}
-  \caption{Gradient norm (left) vs.\ LOO (right) over 50
-    rounds at $\alpha_D=0.1$. Gradient norm remains stable and
-    client-differentiated throughout; LOO collapses toward zero after
-    round 30, consistent with the limitation acknowledged by
-    PoShapley-BCFL~\cite{poshapley2023}.}
+  \includegraphics[width=\columnwidth]{figs/signal_vs_gt_alpha01.png}
+  \caption{Correlation of each contribution signal with the data-quality
+    ground truth $\mathrm{gt}_i$ over training (CIFAR-10,
+    $\alpha_D{=}0.1$). GradNorm holds Pearson $r\approx0.85$ and Spearman
+    $\rho\approx0.71$ throughout; LOO, sampled every tenth round, sits at
+    $r\approx0.70$ with $\rho$ fluctuating between $0.38$ and $0.64$.}
   \label{fig:stability}
 \end{figure}
 
-Fig.~\ref{fig:stability} compares gradient norm and LOO over 50 rounds
-at $\alpha_D = 0.1$. LOO collapses after round~30 as accuracy saturates,
-confirming the instability acknowledged by PoShapley-BCFL~\cite{poshapley2023}.
-Gradient norm remains stable and client-ordered throughout, which is a
-necessary condition for reliable long-run contribution scoring.
+Gradient norm tracks the ground truth that GT-Fairness is measured
+against more closely than LOO, and holds that advantage as the model
+converges (Fig.~\ref{fig:stability}). GradNorm correlates
+with $\mathrm{gt}_i$ at $r=0.94$ in round~1 and settles at $0.85$ by
+round~50, with $\rho$ between $0.70$ and $0.83$. LOO sits lower and less
+steadily, $r$ falling from $0.75$ to $0.70$ and $\rho$ ranging from
+$0.38$ to $0.64$ across the five rounds at which it was sampled. The
+difference is one of alignment rather than magnitude: both signals
+separate clients, but GradNorm separates them more nearly in proportion
+to the quantity the reward rule must track, at $O(n)$ cost against the
+$n$ extra evaluations LOO requires each round.
 
 \subsection{Adversarial Robustness}
 \label{subsec:adversarial}
@@ -661,7 +707,7 @@ via a \emph{stake-and-slash} mechanism encoded in the smart contract
 round, and the contract autonomously slashes and blacklists any client
 whose on-chain PoC score falls below $30\%$ of the equal-share
 baseline, redistributing the forfeited stake to honest clients in the
-same round. No trusted third party \emph{executes the slashing decision}: the
+same round. No trusted third party executes the slashing decision: the
 contract code enforces the rule immutably and transparently.
 
 We evaluate three representative attacks at $\alpha_D = 0.1$
@@ -706,9 +752,11 @@ Bold = best per attack. FairPoC-MC uses median-clip.}
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:adversarial} reports accuracy, GT-Fairness, and
-net-gain (reward earned minus stake lost relative to fair share; values
-below $1.0\times$ make attacking economically irrational).
+Median-clip normalisation leaves all three attacks unprofitable, at
+net-gain $0.78\times$, $-1.67\times$ and $0.88\times$, where net-gain is
+reward earned minus stake lost relative to a fair share and any value
+below $1.0\times$ makes attacking economically irrational. Without it,
+GradScale pays the attacker $1.42\times$.
 
 Manipulating a contribution metric in order to inflate one's own share
 of the reward pool is an established attack
@@ -819,7 +867,7 @@ behaves as predicted: a constant inflation scales FGN by a constant and
 leaves the relative change unchanged, so it triggers no post-warmup
 critical round. The effect therefore comes from ramping rather than from
 inflation as such. Second, the adaptive attacker holds the window open in
-\emph{every} post-warmup round of \emph{every} seed and inflates the bonus
+every post-warmup round of every seed and inflates the bonus
 budget by $28.6\%$, at a peak inflation of $12.8\times$; because it solves
 each round for the minimum sufficient scale, that figure is the attack's
 cost rather than a tuned value. Third, median-clip normalisation, the same
@@ -827,17 +875,16 @@ correction that bounds GradScale in Section~\ref{subsec:adversarial},
 removes the extension entirely: no post-warmup critical round, no
 measurable drain, and accuracy within noise of the attack-free arm.
 
-Four limitations bound these results. The attack is conspicuous:
+These results have limits. The attack is conspicuous:
 holding the window open costs $59.8$ accuracy points, taking the global
-model from $69.7\%$ to $9.9\%$, which any operator monitoring validation
-accuracy would detect. The claim is therefore that the bonus channel can
-be drained by an adversary indifferent to detection, not that it can be
-drained covertly. The attacker gains no \emph{share}
-advantage, since its bonus weight is fixed by data volume; it inflates
-the pool for everyone, so this is budget drain against the operator
-rather than theft from peers. We do not model R3T's budget feasibility
-constraint, under which the effect would be early budget exhaustion or
-diluted rewards rather than overspend. Finally, this is one heterogeneity
+model from $69.7\%$ to $9.9\%$, which any operator watching validation
+accuracy would notice, so the claim is that the bonus channel can be
+drained by an adversary indifferent to detection, not that it can be
+drained covertly. The attacker gains no \emph{share} advantage either,
+since its bonus weight is fixed by data volume: this is budget drain
+against the operator rather than theft from peers, and we do not model
+R3T's feasibility constraint, under which it would surface as early
+exhaustion instead of overspend. Finally, this is one heterogeneity
 level on one dataset.
 
 \subsection{Ablations}
@@ -854,9 +901,10 @@ level on one dataset.
 
 \textbf{Norm weight.} Fig.~\ref{fig:ablation_beta} sweeps
 $\beta_p \in \{0.0, 0.1, \ldots, 1.0\}$ on CIFAR-10. At
-$\alpha_D \geq 0.5$ fairness peaks at $\beta_p \approx 0.3$ while accuracy is
-flat; at $\alpha_D = 0.1$ accuracy rises monotonically, but $\beta_p = 0.3$
-captures most of the fairness gain for under $1\%$ accuracy. Higher
+$\alpha_D \in \{0.5, 1.0\}$ fairness peaks at $\beta_p \approx 0.3$ while
+accuracy is flat; at $\alpha_D = 0.1$ the peak is $0.5$, which
+$\beta_p = 0.3$ trails by $0.003$. At $\alpha_D = 10.0$ fairness rises
+with $\beta_p$ (Prop.~\ref{prop:gradnorm_limit}). Higher
 $\beta_p$ also weakens label-flip protection, since divergent updates earn
 larger norm reward, so $\beta_p = 0.3$ balances all three.
 
@@ -867,7 +915,7 @@ uniform aggregation separates them: PoC weighting gives $+1.7$ and $+0.9$
 accuracy points at $\alpha_D = 0.1$ and $0.5$, outside the seed spread,
 but $+0.2$ and $+0.04$ at $\alpha_D = 1.0$ and $10.0$, inside it.
 GT-Fairness moves by at most $0.005$, and at $\alpha_D = 0.1$ is slightly
-\emph{better} under uniform aggregation. The fairness result is thus a
+better under uniform aggregation. The fairness result is thus a
 property of the reward rule; part of the accuracy advantage at severe
 skew is not.
 
@@ -881,16 +929,6 @@ choice $\gamma = 0.5$ is not load-bearing.
 
 \subsection{Blockchain Overhead}
 \label{subsec:gas}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figs/gas_per_function.png}
-  \caption{Gas cost per smart contract call (Ganache testnet, single-client
-    batch). \texttt{submitAndSettle([1 client])}: 145,407 gas (base scoring
-    + reward); stake-and-slash adds ${\approx}8{,}000$ gas per client
-    for the threshold check and slash accounting.}
-  \label{fig:gas}
-\end{figure}
 
 We deploy \texttt{FairPoC.sol} to a Ganache testnet and measure gas
 directly. The batched \texttt{submitAndSettle()} accepts all $n$ scores in
@@ -935,11 +973,7 @@ $52{,}656$ gas per client per round.}
 All experiments run on a local Ganache testnet; gas price variability
 and public-chain latency are not captured. Score computation stays at
 the aggregator; on-chain gradient verification for fully trustless
-scoring is left to future work. The cross-silo scale argued for in
-\S\ref{subsec:setup} bounds what the accuracy results establish: gas cost
-is measured to 200 clients and projected to 500, but whether the fairness
-advantage holds at 100 or more clients is untested, and the comparison set
-reports results at that scale.
+scoring is left to future work. The cross-silo scale argued for in \S\ref{subsec:setup} bounds what these results establish: gas cost is measured to 200 clients and projected to 500, while the comparison set reports accuracy for larger federations.
 
 At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
 falls below FedAVG (0.649). Under near-single-class concentration,
@@ -960,10 +994,10 @@ Zero-knowledge gradient proofs would close this gap and are future work.
 
 We presented FairPoC, a blockchain-assisted FL framework that enforces
 non-IID-aware contribution rewards via ERC-20 smart contracts.
-Normalised gradient norm replaces Shapley/LOO signals that collapse at
-convergence; stake-and-slash provides empirically demonstrated economic deterrence for
+Normalised gradient norm replaces Shapley and LOO signals that track
+ground-truth data quality less closely and less stably; stake-and-slash provides empirically demonstrated economic deterrence for
 rational attackers, extending the enforcement principle of FLock to the
-contribution-fairness setting. Evaluation on CIFAR-10 and FashionMNIST against five baselines
+contribution-fairness setting. Evaluation on CIFAR-10 and FashionMNIST against six baselines
 gives the best accuracy in 5 of 8 configurations and the best
 GT-Fairness in 4 of 8, with consistent fairness gains across the
 non-IID regimes on CIFAR-10, deployable on any EVM-compatible chain

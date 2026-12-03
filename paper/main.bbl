@@ -72,10 +72,22 @@ Z.~Cheng, Y.~Liu, C.~Wu, Y.~Pan, L.~Zhao, and C.~Zhu, ``{PoShapley-BCFL}: A
   Computer Science, vol. 14448.\hskip 1em plus 0.5em minus 0.4em\relax
   Springer, 2023, pp. 527--540.
 
-\bibitem{he2026blockflmd2c}
-L.~He, ``Blockchain-enabled verifiable federated learning with
-  multi-dimensional incentive and dynamic consensus for privacy-sensitive
-  domains,'' \emph{Discover Computing}, vol.~29, p. 383, 2026.
+\bibitem{gtgshapley2022}
+Z.~Liu, Y.~Chen, H.~Yu, Y.~Liu, and L.~Cui, ``{GTG-Shapley}: Efficient and
+  accurate participant contribution evaluation in federated learning,''
+  \emph{ACM Transactions on Intelligent Systems and Technology}, vol.~13,
+  no.~4, pp. 1--21, 2022.
+
+\bibitem{geimer2025volatility}
+A.~Geimer, B.~Fiz, and R.~State, ``On the volatility of {Shapley}-based
+  contribution metrics in federated learning,'' in \emph{International Joint
+  Conference on Neural Networks (IJCNN)}, 2025, arXiv:2405.08044.
+
+\bibitem{rashid2025tffl}
+M.~M. Rashid, Y.~Xiang, M.~P. Uddin, J.~Tang, K.~Sood, and L.~Gao,
+  ``Trustworthy and fair federated learning via reputation-based consensus and
+  adaptive incentives,'' \emph{IEEE Transactions on Information Forensics and
+  Security}, vol.~20, pp. 2868--2882, 2025.
 
 \bibitem{nguyen2026carpediem}
 T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
@@ -83,11 +95,10 @@ T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
   \emph{IEEE Transactions on Network Science and Engineering}, vol.~13, pp.
   10\,863--10\,881, 2026.
 
-\bibitem{rashid2025tffl}
-M.~M. Rashid, Y.~Xiang, M.~P. Uddin, J.~Tang, K.~Sood, and L.~Gao,
-  ``Trustworthy and fair federated learning via reputation-based consensus and
-  adaptive incentives,'' \emph{IEEE Transactions on Information Forensics and
-  Security}, vol.~20, pp. 2868--2882, 2025.
+\bibitem{he2026blockflmd2c}
+L.~He, ``Blockchain-enabled verifiable federated learning with
+  multi-dimensional incentive and dynamic consensus for privacy-sensitive
+  domains,'' \emph{Discover Computing}, vol.~29, p. 383, 2026.
 
 \bibitem{dong2022flock}
 N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
@@ -115,17 +126,6 @@ M.~M. Rashid, M.~P. Uddin, Y.~Xiang, K.~Sood, Y.~Zhang, and L.~Gao, ``{TAFL}:
   recovery,'' \emph{IEEE Transactions on Information Forensics and Security},
   2026, early access.
 
-\bibitem{gtgshapley2022}
-Z.~Liu, Y.~Chen, H.~Yu, Y.~Liu, and L.~Cui, ``{GTG-Shapley}: Efficient and
-  accurate participant contribution evaluation in federated learning,''
-  \emph{ACM Transactions on Intelligent Systems and Technology}, vol.~13,
-  no.~4, pp. 1--21, 2022.
-
-\bibitem{geimer2025volatility}
-A.~Geimer, B.~Fiz, and R.~State, ``On the volatility of {Shapley}-based
-  contribution metrics in federated learning,'' in \emph{International Joint
-  Conference on Neural Networks (IJCNN)}, 2025, arXiv:2405.08044.
-
 \bibitem{erc20}
 F.~Vogelsteller and V.~Buterin, ``{EIP-20}: Token standard,'' Ethereum
   Improvement Proposals, 2015, \url{https://eips.ethereum.org/EIPS/eip-20}.
@@ -144,6 +144,12 @@ H.~Xiao, K.~Rasul, and R.~Vollgraf, ``{Fashion-MNIST}: A novel image dataset
   for benchmarking machine learning algorithms,'' \emph{arXiv preprint
   arXiv:1708.07747}, 2017.
 
+\bibitem{ghorbani2019data}
+A.~Ghorbani and J.~Zou, ``Data shapley: Equitable valuation of data for machine
+  learning,'' in \emph{Proceedings of the 36th International Conference on
+  Machine Learning (ICML)}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2019,
+  pp. 2242--2251.
+
 \bibitem{cao2020fltrust}
 X.~Cao, M.~Fang, J.~Liu, and N.~Z. Gong, ``{FLTrust}: Byzantine-robust
   federated learning via trust bootstrapping,'' in \emph{Network and
@@ -157,8 +163,8 @@ P.~Blanchard, E.~M. El~Mhamdi, R.~Guerraoui, and J.~Stainer, ``Machine learning
 
 \bibitem{jain1984quantitative}
 R.~Jain, D.-M. Chiu, and W.~Hawe, ``A quantitative measure of fairness and
-  discrimination for resource allocation in shared computer systems,'' 1984,
-  technical Report DEC-TR-301, Digital Equipment Corporation.
+  discrimination for resource allocation in shared computer systems,'' Digital
+  Equipment Corporation, Tech. Rep. DEC-TR-301, 1984.
 
 \bibitem{ace2024attack}
 Z.~Xu, F.~Jiang, L.~Niu, J.~Jia, B.~Li, and R.~Poovendran, ``{ACE}: A model
