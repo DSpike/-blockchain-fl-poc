@@ -132,23 +132,24 @@ contracts can encode FL incentivization rules based on a scalar
 contribution derived from weight updates. BLADE-FL~\cite{bladefl2022}
 integrates blockchain consensus into a decentralised FL aggregation
 framework. PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution into blockchain consensus. Three gaps remain.
-First, the marginal-utility signals these systems rely on track
+contribution into blockchain consensus. In each case the enforcement is
+sound and the measurement is not.
+The marginal-utility signals these systems rely on track
 ground-truth data quality weakly and unstably once the model saturates:
 PoShapley-BCFL~\cite{poshapley2023} acknowledges the degradation,
 GTG-Shapley~\cite{gtgshapley2022} returns zero for every participant in
 any round whose total marginal gain falls below a threshold, and Geimer
 et al.~\cite{geimer2025volatility} report that Shapley allocations are
 unstable across aggregation rules.
-Second, the scalar metrics that avoid that cost, in Behera et
+The scalar metrics that avoid that cost, in Behera et
 al.~\cite{behera2021federated} and in TFFL~\cite{rashid2025tffl}, reward
 weight-update magnitude directly, a primitive that is unbounded under
 inflation (Proposition~\ref{prop:tffl}) and that also feeds the
 critical-period detector of R3T~\cite{nguyen2026carpediem}.
-Third, multidimensional scores combining reputation, data size,
-gradient diversity and model performance~\cite{wang2020measure,
-gradient_driven_fairness2021} improve fairness under heterogeneity but
-assume a trusted coordinator and are not enforced on chain.
+Multidimensional scores combining reputation, data size, gradient
+diversity and model performance~\cite{wang2020measure,
+gradient_driven_fairness2021} do improve fairness under heterogeneity,
+but they assume a trusted coordinator and are not enforced on chain.
 
 We address these gaps with \textbf{FairPoC}:
 \begin{enumerate}
@@ -862,15 +863,15 @@ Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
 \end{tabular}
 \end{table}
 
-Three observations follow. First, the \emph{fixed} arm is a control and
+The \emph{fixed} arm is a control and
 behaves as predicted: a constant inflation scales FGN by a constant and
 leaves the relative change unchanged, so it triggers no post-warmup
 critical round. The effect therefore comes from ramping rather than from
-inflation as such. Second, the adaptive attacker holds the window open in
+inflation as such. The adaptive attacker, by contrast, holds the window open in
 every post-warmup round of every seed and inflates the bonus
 budget by $28.6\%$, at a peak inflation of $12.8\times$; because it solves
 each round for the minimum sufficient scale, that figure is the attack's
-cost rather than a tuned value. Third, median-clip normalisation, the same
+cost rather than a tuned value. Median-clip normalisation, the same
 correction that bounds GradScale in Section~\ref{subsec:adversarial},
 removes the extension entirely: no post-warmup critical round, no
 measurable drain, and accuracy within noise of the attack-free arm.
