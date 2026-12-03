@@ -73,6 +73,7 @@
 \citation{ghorbani2019data}
 \citation{cao2020fltrust}
 \citation{blanchard2017krum}
+\citation{rashid2025tffl}
 \citation{jain1984quantitative}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Magnitude-Linear Rewards Are Unbounded}{4}{subsection.5.3}\protected@file@percent }
 \newlabel{subsec:tffl}{{\mbox  {V-C}}{4}{Magnitude-Linear Rewards Are Unbounded}{subsection.5.3}{}}
@@ -85,18 +86,18 @@
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Experiments}{4}{section.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Setup}{4}{subsection.6.1}\protected@file@percent }
 \newlabel{subsec:setup}{{\mbox  {VI-A}}{4}{Setup}{subsection.6.1}{}}
-\newlabel{eq:gt}{{4}{4}{Setup}{equation.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Class distribution across 10 clients at $\alpha _D=0.1$. Rows are clients; columns are classes.}}{5}{figure.1}\protected@file@percent }
 \newlabel{fig:data_dist}{{1}{5}{Class distribution across 10 clients at $\alpha _D=0.1$. Rows are clients; columns are classes}{figure.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069).}}{5}{table.1}\protected@file@percent }
 \newlabel{tab:cifar10}{{I}{5}{CIFAR-10: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column; differences under 0.3 points in accuracy are within one standard deviation. GT-Fairness std is below 0.035 for all methods except FLTrust (max 0.069)}{table.1}{}}
+\newlabel{eq:gt}{{4}{5}{Setup}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Main Results}{5}{subsection.6.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces FashionMNIST: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column. GT-Fairness std is below 0.035 except FLTrust (max 0.098).}}{5}{table.2}\protected@file@percent }
 \newlabel{tab:fashionmnist}{{II}{5}{FashionMNIST: final accuracy (\%) / GT-Fairness averaged over rounds. Mean$\pm $std over seeds \{42, 123, 456\}. Bold = best per column. GT-Fairness std is below 0.035 except FLTrust (max 0.098)}{table.2}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Correlation of each contribution signal with the data-quality ground truth $\mathrm  {gt}_i$ over training (CIFAR-10, $\alpha _D{=}0.1$). GradNorm holds Pearson $r\approx 0.85$ and Spearman $\rho \approx 0.71$ throughout; LOO, sampled every tenth round, sits at $r\approx 0.70$ with $\rho $ fluctuating between $0.38$ and $0.64$.}}{5}{figure.2}\protected@file@percent }
 \newlabel{fig:stability}{{2}{5}{Correlation of each contribution signal with the data-quality ground truth $\mathrm {gt}_i$ over training (CIFAR-10, $\alpha _D{=}0.1$). GradNorm holds Pearson $r\approx 0.85$ and Spearman $\rho \approx 0.71$ throughout; LOO, sampled every tenth round, sits at $r\approx 0.70$ with $\rho $ fluctuating between $0.38$ and $0.64$}{figure.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Convergence Stability of the Gradient Norm Signal}{5}{subsection.6.3}\protected@file@percent }
-\citation{ace2024attack,fragility2025contrib}
+\citation{fragility2025contrib}
 \citation{nguyen2026carpediem}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip.}}{6}{table.3}\protected@file@percent }
 \newlabel{tab:adversarial}{{III}{6}{Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip}{table.3}{}}
@@ -107,10 +108,10 @@
 \newlabel{eq:fgn}{{5}{6}{Beyond FairPoC: Manipulating a Published CLP Detector}{equation.5}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Manipulating the R3T critical-period detector (CIFAR-10, $\alpha _D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau {=}0.05$), mean$\pm $std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction, and so report post-warmup detections only.}}{7}{table.4}\protected@file@percent }
 \newlabel{tab:clp}{{IV}{7}{Manipulating the R3T critical-period detector (CIFAR-10, $\alpha _D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau {=}0.05$), mean$\pm $std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction, and so report post-warmup detections only}{table.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Accuracy and GT-Fairness as $\beta _p$ (gradient norm weight) varies from 0 (accuracy-only) to 1 (gradient-norm-only) on CIFAR-10. Dashed line: paper default $\beta _p=0.3$.}}{7}{figure.3}\protected@file@percent }
-\newlabel{fig:ablation_beta}{{3}{7}{Accuracy and GT-Fairness as $\beta _p$ (gradient norm weight) varies from 0 (accuracy-only) to 1 (gradient-norm-only) on CIFAR-10. Dashed line: paper default $\beta _p=0.3$}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Ablations}{7}{subsection.6.6}\protected@file@percent }
 \newlabel{subsec:ablation_beta}{{\mbox  {VI-F}}{7}{Ablations}{subsection.6.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Accuracy and GT-Fairness as $\beta _p$ (gradient norm weight) varies from 0 (accuracy-only) to 1 (gradient-norm-only) on CIFAR-10. Dashed line: paper default $\beta _p=0.3$.}}{7}{figure.3}\protected@file@percent }
+\newlabel{fig:ablation_beta}{{3}{7}{Accuracy and GT-Fairness as $\beta _p$ (gradient norm weight) varies from 0 (accuracy-only) to 1 (gradient-norm-only) on CIFAR-10. Dashed line: paper default $\beta _p=0.3$}{figure.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Measured on-chain gas cost of \texttt  {FairPoC.sol} \texttt  {submitAndSettle()} on a Ganache testnet vs.\ number of FL clients. $^\ast $projected from Eq.~\ref {eq:gas}. \texttt  {stake()} adds $52{,}656$ gas per client per round.}}{7}{table.5}\protected@file@percent }
 \newlabel{tab:gas}{{V}{7}{Measured on-chain gas cost of \texttt {FairPoC.sol} \texttt {submitAndSettle()} on a Ganache testnet vs.\ number of FL clients. $^\ast $projected from Eq.~\ref {eq:gas}. \texttt {stake()} adds $52{,}656$ gas per client per round}{table.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-G}}Blockchain Overhead}{7}{subsection.6.7}\protected@file@percent }
@@ -147,8 +148,7 @@
 \bibcite{cao2020fltrust}{25}
 \bibcite{blanchard2017krum}{26}
 \bibcite{jain1984quantitative}{27}
-\bibcite{ace2024attack}{28}
-\bibcite{fragility2025contrib}{29}
+\bibcite{fragility2025contrib}{28}
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{8}{section.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{References}{8}{section*.1}\protected@file@percent }
 \gdef \@abspage@last{8}

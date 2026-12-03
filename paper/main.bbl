@@ -166,12 +166,6 @@ R.~Jain, D.-M. Chiu, and W.~Hawe, ``A quantitative measure of fairness and
   discrimination for resource allocation in shared computer systems,'' Digital
   Equipment Corporation, Tech. Rep. DEC-TR-301, 1984.
 
-\bibitem{ace2024attack}
-Z.~Xu, F.~Jiang, L.~Niu, J.~Jia, B.~Li, and R.~Poovendran, ``{ACE}: A model
-  poisoning attack on contribution evaluation methods in federated learning,''
-  in \emph{33rd USENIX Security Symposium (USENIX Security 24)}.\hskip 1em plus
-  0.5em minus 0.4em\relax USENIX Association, 2024, pp. 4175--4192.
-
 \bibitem{fragility2025contrib}
 B.~Pej{\'o}, M.~Frank, K.~Varga, P.~Veliczky, and G.~Biczok, ``On the fragility
   of contribution score computation in federated learning,'' \emph{arXiv

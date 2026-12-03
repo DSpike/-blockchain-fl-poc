@@ -555,10 +555,8 @@ Ten clients is a deliberate choice rather than a computational limit.
 Stake-and-slash presupposes an enrolled, accountable participant with
 capital at risk, which describes a cross-silo federation of organisations
 rather than a cross-device deployment of thousands of anonymous handsets.
-Comparable systems do evaluate larger federations~\cite{rashid2025tffl,
-he2026blockflmd2c}; accuracy at that scale is not studied here, while
-on-chain cost is linear in $n$ and measured to 200 clients in
-\S\ref{subsec:gas}.
+Comparable systems do evaluate larger
+federations~\cite{rashid2025tffl, he2026blockflmd2c}.
 Training runs for 50 rounds, 3 local epochs, batch size 32,
 learning rate $10^{-3}$; results are means over seeds \{42, 123, 456\},
 which vary model initialisation and mini-batch ordering while the
@@ -576,24 +574,34 @@ Baselines are:
   \item \textbf{FLTrust}~\cite{cao2020fltrust}: server-side trust
         bootstrapping from a clean root dataset; updates reweighted by
         cosine similarity to the server update.
-  \item \textbf{Multi-Krum}~\cite{blanchard2017krum}: selects the
+    \item \textbf{Multi-Krum}~\cite{blanchard2017krum}: selects the
         $n-f-2$ updates closest to their nearest neighbours and averages
         them uniformly.
 \end{itemize}
+
+TFFL~\cite{rashid2025tffl} is not re-implemented: its six-contract stack
+and reputation state would make any reproduction a test of our reading
+rather than of the system. Its two reward components are compared
+separately instead, TMC-Shapley standing in for the Shapley allocation
+and Proposition~\ref{prop:tffl} for the norm-scaled payment.
 
 We report two metrics. Accuracy is the final-round top-1 on the full
 test set. GT-Fairness is Jain's index~\cite{jain1984quantitative} of
 reward-to-ground-truth ratios averaged over all rounds, where the
 ground truth for client $i$ is
 \begin{equation}
-  \mathrm{gt}_i = 0.5\,\tfrac{n_i}{N} \;+\; 0.5\,H_i,
+  \mathrm{gt}_i = \gamma\,\tfrac{n_i}{N} \;+\; (1-\gamma)\,H_i,
+  \qquad \gamma = 0.5,
   \label{eq:gt}
 \end{equation}
 with $H_i$ the normalised Shannon entropy of client $i$'s class
 proportions and $r_i$ its share of the round reward pool:
-$\mathrm{GT\text{-}Fairness} = \mathcal{J}(r_i/\mathrm{gt}_i)$.
-Because $\mathrm{gt}_i$ is derived solely from the data partition, the
-metric is non-circular and independent of any scoring method.
+$\mathrm{GT\text{-}Fairness} = \mathcal{J}(r_i/\mathrm{gt}_i)$. Jain's
+index is $1$ when every ratio is equal, that is when reward is exactly
+proportional to data quality rather than equal across clients, and falls
+toward $1/n$ as the ratios spread. Because $\mathrm{gt}_i$ is derived
+solely from the data partition, the metric is independent of any
+scoring method.
 
 \begin{figure}[t]
   \centering
@@ -712,17 +720,14 @@ $n$ extra evaluations LOO requires each round.
 
 A key limitation of purely off-chain FL defences is that they rely on
 a trusted aggregator: a colluding aggregator can override filtering and
-over-reward an attacker. FairPoC addresses this at the protocol level
-via a \emph{stake-and-slash} mechanism encoded in the smart contract
-(\texttt{FairPoC.sol}): each client locks a fixed stake before each
-round, and the contract autonomously slashes and blacklists any client
-whose on-chain PoC score falls below $30\%$ of the equal-share
-baseline, redistributing the forfeited stake to honest clients in the
-same round. No trusted third party executes the slashing decision: the
-contract code enforces the rule immutably and transparently.
+over-reward an attacker. FairPoC removes that discretion by encoding
+\emph{stake-and-slash} in the contract itself
+(Algorithm~\ref{alg:contract}), so no third party executes the slashing
+decision.
 
-We evaluate three representative attacks at $\alpha_D = 0.1$
-(CIFAR-10, one attacker out of 10 clients):
+We evaluate three representative attacks on both datasets at
+$\alpha_D = 0.1$, one attacker out of 10 clients, single seed;
+Table~\ref{tab:adversarial} reports CIFAR-10:
 \begin{itemize}
   \item \textbf{GradScale}: update scaled by $10\times$ to inflate GradNorm.
   \item \textbf{FreeRider}: submits global model unchanged (zero update).
@@ -771,7 +776,7 @@ GradScale pays the attacker $1.42\times$.
 
 Manipulating a contribution metric in order to inflate one's own share
 of the reward pool is an established attack
-class~\cite{ace2024attack, fragility2025contrib}. Our concern is
+class~\cite{fragility2025contrib}. Our concern is
 narrower: the specific form this takes when the metric is a gradient
 magnitude, and what removes it.
 
@@ -789,12 +794,14 @@ counting in Jain's denominator) and does not reflect honest-client
 fairness. Under LabelFlip, near-chance ValAcc triggers blacklisting;
 both FairPoC variants under-reward the attacker ($0.88\times$) while
 achieving the highest accuracy (74.6\%).
-FashionMNIST results are consistent: free-riders are slashed on both
-variants (net-gain $-1.67\times$) and FairPoC-MC leads on GradScale
-accuracy (89.1\%). LabelFlip shows mild over-reward ($1.12\times$)
-because at $\alpha_D = 0.1$ honest clients also score low on the shared
-validation set, a known limitation of accuracy-based scoring under
-severe data skew.
+On FashionMNIST free-riders are slashed on both variants (net-gain
+$-1.67\times$) and median-clip bites harder than on CIFAR-10, cutting the
+GradScale attacker to $0.054\times$ a fair share at the highest accuracy
+of any arm (89.1\%); plain FairPoC already holds at $0.91\times$ there,
+where on CIFAR-10 it fails at $1.42\times$. LabelFlip shows mild
+over-reward ($1.12\times$) because at $\alpha_D = 0.1$ honest clients also
+score low on the shared validation set, a known limitation of
+accuracy-based scoring under severe data skew.
 
 \subsection{Beyond FairPoC: Manipulating a Published CLP Detector}
 \label{subsec:clp}
@@ -893,9 +900,7 @@ accuracy would notice, so the claim is that the bonus channel can be
 drained by an adversary indifferent to detection, not that it can be
 drained covertly. The attacker gains no \emph{share} advantage either,
 since its bonus weight is fixed by data volume: this is budget drain
-against the operator rather than theft from peers, and we do not model
-R3T's feasibility constraint, under which it would surface as early
-exhaustion instead of overspend. Finally, this is one heterogeneity
+against the operator rather than theft from peers. Finally, this is one heterogeneity
 level on one dataset.
 
 \subsection{Ablations}
