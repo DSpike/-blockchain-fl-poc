@@ -9,6 +9,8 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage[ruled,vlined]{algorithm2e}
 \usepackage{amsthm}
 \newtheorem{proposition}{Proposition}
@@ -256,12 +258,11 @@ contribution-proportional reward instead needs to know how much each
 client added. TFFL answers that second question twice over, allocating
 coalition value by Shapley value and scaling each round's payment by
 the norm of the submitted update (Eq.~20 of~\cite{rashid2025tffl}).
-Both halves are informative here, for opposite reasons. The Shapley
-half inherits the degeneracy described in \S\ref{subsec:contrib}. The norm-scaled
-half matters in the other direction, since the primitive this paper
-calls manipulable is already load-bearing in a published reward
-function, and there without the normalisation that bounds it
-(\S\ref{subsec:tffl}).
+The Shapley half inherits the degeneracy described in
+\S\ref{subsec:contrib}, while the norm-scaled half matters in the
+opposite direction: the primitive this paper calls manipulable is
+already load-bearing in a published reward function, and there without
+the normalisation that bounds it (\S\ref{subsec:tffl}).
 
 In our work the contribution is therefore not the pairing of
 non-IID-aware scoring with on-chain enforcement, which TFFL already
@@ -277,23 +278,57 @@ scores off-chain, and the contract alone turns them into transfers.
 \subsection{Architecture Overview}
 
 FairPoC has three roles: \emph{clients}, an \emph{aggregator}, and the
-\emph{FairPoC smart contract}. Algorithm~\ref{alg:fairpoc} summarises
-the per-round protocol.
+\emph{FairPoC smart contract}. Fig.~\ref{fig:system} summarises the
+per-round protocol.
 
-\begin{algorithm}[t]
-\caption{FairPoC Training Protocol}
-\label{alg:fairpoc}
-\KwIn{Global model $\theta^{(0)}$, rounds $T$, clients $\{1\ldots n\}$}
-\For{$t = 1$ \KwTo $T$}{
-  Aggregator broadcasts $\theta^{(t)}$ to all clients\;
-  Each client $i$ trains locally, produces $\Delta w_i$\;
-  Clients send $\Delta w_i$ to aggregator\;
-  Aggregator computes PoC scores $s_i$ (Eq.~\ref{eq:poc})\;
-    Aggregator calls \texttt{submitAndSettle($s_i$)} on-chain
-  (Algorithm~\ref{alg:contract})\;
-  $\theta^{(t+1)} \leftarrow \sum_i \frac{s_i}{\sum_j s_j} \theta_i^{(t)}$\;
-}
-\end{algorithm}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cl/.style={draw, rounded corners=1.5pt, fill=black!6, align=center,
+             inner sep=2pt, minimum width=12.5mm, minimum height=4.4mm},
+  off/.style={draw, rounded corners=1.5pt, fill=black!3, align=left,
+              inner sep=3pt, text width=66mm},
+  on/.style={draw, very thick, rounded corners=1.5pt, fill=black!10,
+             align=left, inner sep=3pt, text width=66mm},
+  ar/.style={-{Latex[length=1.4mm]}, semithick},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+\node[cl] (c1) {Client 1};
+\node[cl, right=2.5mm of c1] (c2) {Client 2};
+\node[right=1.8mm of c2] (cd) {$\cdots$};
+\node[cl, right=1.8mm of cd] (cn) {Client $n$};
+
+\node[off, below=6.5mm of c2.south east, anchor=north] (agg)
+  {\textbf{Aggregator} \;\; scoring, off-chain\\[1.5pt]
+   $s_i = \alpha_{\mathrm{p}}\mathrm{ValAcc}_i + \beta_{\mathrm{p}}\mathrm{GradNorm}_i$
+   \hfill (Eq.~\ref{eq:poc})\\[1pt]
+   $\theta^{(t+1)} \leftarrow \sum_i \big(s_i/\textstyle\sum_j s_j\big)\,\theta^{(t)}_i$};
+
+\node[on, below=8mm of agg] (sc)
+  {\textbf{\texttt{FairPoC.sol}} \;\; settlement, on-chain\\[1.5pt]
+   slash $s_i < \theta$ and blacklist; pay $R\,+$ slash pool
+   $\propto s_i$ \hfill (Alg.~\ref{alg:contract})};
+
+\draw[dashed, black!55]
+  ([yshift=4mm,xshift=-2mm]sc.north west) --
+  ([yshift=4mm,xshift=2mm]sc.north east);
+\node[font=\tiny, black!55, fill=white, inner sep=1pt, anchor=west]
+  at ([yshift=4mm]sc.north west) {trust boundary};
+
+\draw[ar] (c2.south) -- node[lbl, right, pos=0.4] {$\Delta w_i$}
+  (c2.south |- agg.north);
+\draw[ar] (agg.south) -- node[lbl, right, pos=0.28] {scores $s_i$} (sc.north);
+\draw[ar] (agg.west) -- ++(-5mm,0)
+  |- node[lbl, pos=0.9, above] {$\theta^{(t)}$} (c1.west);
+\draw[ar] (sc.east) -- ++(5mm,0)
+  |- node[lbl, pos=0.9, above] {tokens} (cn.east);
+\end{tikzpicture}
+\caption{FairPoC separates scoring from settlement. The aggregator
+computes PoC scores off-chain; the contract alone turns them into
+transfers, so no party can override a slashing decision.}
+\label{fig:system}
+\end{figure}
 
 Once scores are posted, no party, including the aggregator, can alter
 the resulting token transfer.
@@ -342,7 +377,8 @@ client's data.
 
 Under non-IID data, a client's value has two components: how accurate
 its local model is, and how much distributional diversity it contributes.
-We define:
+Writing the first as $\mathrm{ValAcc}_i$ and the second as
+$\mathrm{GradNorm}_i$, the PoC score combines them as
 
 \begin{equation}
   s_i = \alpha_{\mathrm{p}} \cdot \mathrm{ValAcc}_i
@@ -396,16 +432,14 @@ $\sigma_s$ are the round-level mean and standard deviation of scores.
 \section{Analysis}
 \label{sec:theory}
 
-The design rests on properties that can be settled without experiment:
-the contract cannot deviate from the scores it is given, the
-gradient-norm signal stays non-degenerate as the model converges, and
-that signal decouples from data volume once clients hold almost a
-single class.
+Settlement integrity, the stability of the gradient-norm signal, and
+the point at which that signal breaks down can each be established by
+argument rather than by measurement.
 
 \subsection{Smart Contract Distribution Integrity}
 
-The first claim is that settlement is faithful by construction rather
-than by trust. Let $s_i > 0$ be client $i$'s PoC score,
+Settlement is faithful by construction rather than by trust. Let
+$s_i > 0$ be client $i$'s PoC score,
 $S = \sum_i s_i$, and $R$ the per-round token pool.
 
 \begin{remark}[Contract Integrity Property]
@@ -421,8 +455,7 @@ on-chain logs.
 
 \subsection{Gradient Norm Stability}
 
-Stability here is empirical rather than proved, so we state it as an
-observation over the measured runs.
+Stability here is empirical rather than proved.
 
 \begin{remark}[Gradient Norm Stability (empirical)]
 \label{rem:stability}
@@ -882,15 +915,15 @@ correction that bounds GradScale in Section~\ref{subsec:adversarial},
 removes the extension entirely: no post-warmup critical round, no
 measurable drain, and accuracy within noise of the attack-free arm.
 
-These results have limits. The attack is conspicuous:
-holding the window open costs $59.8$ accuracy points, taking the global
-model from $69.7\%$ to $9.9\%$, which any operator watching validation
-accuracy would notice, so the claim is that the bonus channel can be
-drained by an adversary indifferent to detection, not that it can be
-drained covertly. The attacker gains no \emph{share} advantage either,
-since its bonus weight is fixed by data volume: this is budget drain
-against the operator rather than theft from peers. Finally, this is one heterogeneity
-level on one dataset.
+The attack is conspicuous, however. Holding the window open costs
+$59.8$ accuracy points, taking the global model from $69.7\%$ to
+$9.9\%$, which any operator watching validation accuracy would notice,
+so the claim is that the bonus channel can be drained by an adversary
+indifferent to detection rather than drained covertly. Nor does the
+attacker gain any \emph{share} advantage, since its bonus weight is
+fixed by data volume, which makes this budget drain against the
+operator rather than theft from peers. The demonstration also covers
+one heterogeneity level on one dataset.
 
 \subsection{Ablations}
 \label{subsec:ablation_beta}
@@ -914,7 +947,7 @@ $\beta_p$ also weakens label-flip protection, since divergent updates earn
 larger norm reward, so $\beta_p = 0.3$ balances all three.
 
 \textbf{Aggregation confound.} The PoC score sets the aggregation weights
-as well as the payouts (Algorithm~\ref{alg:fairpoc}), so the accuracy
+as well as the payouts (Fig.~\ref{fig:system}), so the accuracy
 column mixes reward and model effects. Rerunning the reward rule with
 uniform aggregation separates them: PoC weighting gives $+1.7$ and $+0.9$
 accuracy points at $\alpha_D = 0.1$ and $0.5$, outside the seed spread,
@@ -988,10 +1021,14 @@ $52{,}656$ gas per client per round.}
 \section{Limitations}
 \label{sec:limitations}
 
-All experiments run on a local Ganache testnet; gas price variability
-and public-chain latency are not captured. Score computation stays at
-the aggregator; on-chain gradient verification for fully trustless
-scoring is left to future work. The cross-silo scale argued for in \S\ref{subsec:setup} bounds what these results establish: gas cost is measured to 200 clients and projected to 500, while the comparison set reports accuracy for larger federations.
+All experiments run on a local Ganache testnet, so gas price
+variability and public-chain latency are not captured. Score
+computation stays at the aggregator, and on-chain gradient
+verification for fully trustless scoring is left to future work. The
+cross-silo scale argued for in \S\ref{subsec:setup} bounds what these
+results establish, since gas cost is measured to 200 clients and
+projected to 500 while the comparison set reports accuracy for larger
+federations.
 
 At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness (0.602)
 falls below FedAVG (0.649). Under near-single-class concentration,
