@@ -11,9 +11,16 @@ Reports final accuracy, GT-Fairness, and per-round wall-clock time
 Usage:
     cd blockchain-fl-poc
     python simulation/run_shapley_comparison.py
+    python simulation/run_shapley_comparison.py --seed 123         --alphas 0.1,1.0 --out results/shapley_3seed/seed123.csv
+
+Note on the CSV schema: the column is named final_gt_fairness for
+backward compatibility, but run_comparison returns the MEAN of the
+per-round fairness series (run_comparison.py, final_fair assignment),
+not the last round's value. Table II's caption is correct in saying
+"averaged over rounds"; the column name is the misnomer.
 """
 
-import sys, os
+import sys, os, argparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import csv, copy, time
@@ -22,8 +29,8 @@ from simulation.run_comparison import run_comparison
 from config import (NUM_CLIENTS, NUM_ROUNDS, LOCAL_EPOCHS,
                     LOCAL_BATCH_SIZE, LEARNING_RATE, ALPHA_ACC, BETA_DIV)
 
-SEED     = 42
-ALPHAS   = [0.1, 1.0]
+SEED     = 42                  # default; override with --seed
+ALPHAS   = [0.1, 1.0]          # default; override with --alphas
 METHODS  = ["fedavg", "ours", "shapley"]   # focused comparison
 
 BASE_CFG = {
@@ -45,6 +52,22 @@ BASE_CFG = {
 os.makedirs("results", exist_ok=True)
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--alphas", default=",".join(str(a) for a in ALPHAS),
+                    help="comma-separated Dirichlet levels, in run order")
+    ap.add_argument("--out", default="results/shapley_comparison.csv")
+    ap.add_argument("--rounds", type=int, default=None,
+                    help="override NUM_ROUNDS; for smoke tests only")
+    a = ap.parse_args()
+    if a.rounds:
+        BASE_CFG["num_rounds"] = a.rounds
+    SEED = a.seed
+    ALPHAS = [float(x) for x in a.alphas.split(",") if x.strip()]
+    BASE_CFG["seed"] = SEED
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    print("seed: %d   alphas: %s   out: %s" % (SEED, ALPHAS, a.out))
+
     rows = []  # (alpha, method, final_acc, final_fair, round_time)
 
     for alpha in ALPHAS:
@@ -58,7 +81,7 @@ if __name__ == "__main__":
         t0 = time.time()
         trackers, final_acc, final_fair = run_comparison(cfg, save_csv=False)
         elapsed = time.time() - t0
-        round_time = elapsed / NUM_ROUNDS  # average seconds per round
+        round_time = elapsed / BASE_CFG["num_rounds"]  # avg s per round
 
         print(f"\n  Wall-clock: {elapsed:.1f}s  ({round_time:.2f}s/round avg)")
         for m in METHODS:
@@ -67,7 +90,7 @@ if __name__ == "__main__":
             rows.append((alpha, m, final_acc[m], final_fair[m], round_time))
 
     # save summary
-    out_path = "results/shapley_comparison.csv"
+    out_path = a.out
     with open(out_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["alpha_D", "method", "final_acc", "final_gt_fairness",

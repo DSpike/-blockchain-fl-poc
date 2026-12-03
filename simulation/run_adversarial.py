@@ -245,6 +245,15 @@ def run_one_method(method, attack_type, cfg, client_loaders, val_loader,
         "overreward":      attacker_share / expected_share,
         "stake_slashed":   cumulative_slashed[ATTACKER_IDX],
         "net_gain_ratio":  net_gain_ratio,   # <1 = net loss for attacker
+        # Theorem 1 assumes Pr[slash | honest] = 0; measure it rather
+        # than assume it. Honest = every client except ATTACKER_IDX.
+        "honest_slashed_n":    int(sum(1 for i in range(n)
+                                       if i != ATTACKER_IDX
+                                       and cumulative_slashed[i] > 0)),
+        "honest_slash_rate":   (sum(1 for i in range(n)
+                                    if i != ATTACKER_IDX
+                                    and cumulative_slashed[i] > 0)
+                                / float(n - 1)),
     }
 
 
@@ -290,9 +299,17 @@ def run_dataset(dataset, cfg, device, attacks):
 
 
 def main():
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", default="results/adversarial_results.csv",
+                    help="output CSV; use a new path so prior runs are kept")
+    a = ap.parse_args()
+    seed = a.seed
+    torch.manual_seed(seed)
+    np.random.seed(seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    print("seed: %d   out: %s" % (seed, a.out), flush=True)
 
     cfg = {
         "num_clients":      NUM_CLIENTS,
@@ -302,7 +319,7 @@ def main():
         "lr":               LEARNING_RATE,
         "alpha_poc":        ALPHA_ACC,
         "beta_poc":         BETA_DIV,
-        "seed":             SEED,
+        "seed":             seed,
         "alpha_dirichlet":  ALPHA_D,
     }
 
@@ -314,12 +331,13 @@ def main():
 
     # save combined CSV
     os.makedirs("results", exist_ok=True)
-    out_path = "results/adversarial_results.csv"
+    out_path = a.out
     with open(out_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["dataset", "attack", "method", "final_acc_%",
                          "gt_fairness", "attacker_share", "expected_share",
-                         "overreward", "stake_slashed", "net_gain_ratio"])
+                         "overreward", "stake_slashed", "net_gain_ratio",
+                         "honest_slashed_n", "honest_slash_rate"])
         for ds in datasets:
             for attack in attacks + ["clean"]:
                 methods_in = METHODS if attack != "clean" else ["ours", "ours_mc"]
@@ -330,7 +348,9 @@ def main():
                                      v["attacker_share"], 1.0/NUM_CLIENTS,
                                      v["overreward"],
                                      v.get("stake_slashed", 0),
-                                     v.get("net_gain_ratio", "N/A")])
+                                     v.get("net_gain_ratio", "N/A"),
+                                     v.get("honest_slashed_n", ""),
+                                     v.get("honest_slash_rate", "")])
 
     print(f"\nSaved: {out_path}")
     print("\n--- Summary ---")

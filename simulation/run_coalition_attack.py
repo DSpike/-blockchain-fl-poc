@@ -207,13 +207,30 @@ def run_one(method, attack_type, coalition_idxs, cfg,
         "overreward":           coalition_share / fair_share,
         "rounds_all_detected":  rounds_all_detected or cfg["num_rounds"],
         "any_slashed":          int(rounds_all_detected is not None),
+        # Theorem 1 assumes Pr[slash | honest] = 0; measure it.
+        # Honest = every client outside the coalition.
+        "honest_slashed_n":     int(sum(1 for i in range(n)
+                                        if i not in coalition_idxs
+                                        and cumulative_slashed[i] > 0)),
+        "honest_slash_rate":    (sum(1 for i in range(n)
+                                     if i not in coalition_idxs
+                                     and cumulative_slashed[i] > 0)
+                                 / float(max(1, n - len(coalition_idxs)))),
     }
 
 
 def main():
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", default="results/coalition_results.csv",
+                    help="output CSV; use a new path so prior runs are kept")
+    a = ap.parse_args()
+    seed = a.seed
+    torch.manual_seed(seed)
+    np.random.seed(seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"seed: {seed}   out: {a.out}", flush=True)
     print(f"Device: {device}", flush=True)
 
     cfg = {
@@ -224,7 +241,7 @@ def main():
         "lr":               LEARNING_RATE,
         "alpha_poc":        ALPHA_ACC,
         "beta_poc":         BETA_DIV,
-        "seed":             SEED,
+        "seed":             seed,
         "alpha_dirichlet":  ALPHA_D,
     }
 
@@ -253,8 +270,8 @@ def main():
                       f"over={r['overreward']:.2f}x  "
                       f"detected_round={r['rounds_all_detected']}", flush=True)
 
-    os.makedirs("results", exist_ok=True)
-    out = "results/coalition_results.csv"
+    os.makedirs(os.path.dirname(a.out) or "results", exist_ok=True)
+    out = a.out
     with open(out, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
         writer.writeheader()
