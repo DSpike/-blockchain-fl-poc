@@ -104,7 +104,7 @@ attractive for privacy-sensitive domains such as healthcare, finance
 and IoT. However, FL introduces a fundamental
 economic problem: clients contribute heterogeneous amounts of value, yet
 standard aggregation schemes reward all participants uniformly.
-Recent surveys place this first among the unresolved problems in FL,
+A recent survey places this first among the unresolved problems in FL,
 describing incentive design as a foundational requirement for FL to
 operate at scale and one that must jointly address client
 heterogeneity, contribution quality, and
@@ -132,8 +132,7 @@ contracts can encode FL incentivization rules based on a scalar
 contribution derived from weight updates. BLADE-FL~\cite{bladefl2022}
 integrates blockchain consensus into a decentralised FL aggregation
 framework. PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution into blockchain consensus. In each case the enforcement is
-sound and the measurement is not.
+contribution into blockchain consensus.
 The marginal-utility signals these systems rely on track
 ground-truth data quality weakly and unstably once the model saturates:
 PoShapley-BCFL~\cite{poshapley2023} acknowledges the degradation,
@@ -668,9 +667,9 @@ the PoC score to misalign with the volume-weighted GT (see \S\ref{sec:limitation
 On accuracy FairPoC is best in 5 of 8 configurations. In the other
 three it is beaten by 0.1 points, by BLADE-FL on CIFAR-10 at
 $\alpha_D = 10.0$ and on FashionMNIST at $\alpha_D = 1.0$, and by FedAVG on
-FashionMNIST at $\alpha_D = 0.1$. All three margins are an order of
-magnitude below the seed-to-seed standard deviation, so accuracy is best
-read as comparable across methods rather than as a ranking.
+FashionMNIST at $\alpha_D = 0.1$. No margin exceeds one seed-to-seed
+standard deviation, so accuracy is best read as comparable across
+methods rather than as a ranking.
 
 \subsection{Convergence Stability of the Gradient Norm Signal}
 
@@ -921,8 +920,8 @@ property of the reward rule; part of the accuracy advantage at severe
 skew is not.
 
 \textbf{Ground-truth sensitivity.} Sweeping $\gamma$ in Eq.~\ref{eq:gt}
-over $\{0, 0.25, 0.5, 0.75, 1\}$ leaves every comparative conclusion
-unchanged for $\gamma \leq 0.75$. At $\gamma = 1$, which discards volume
+over $\{0, 0.25, 0.5, 0.75, 1\}$ leaves FairPoC's standing against
+FedAVG unchanged at every $\alpha_D$ for $\gamma \leq 0.75$. At $\gamma = 1$, which discards volume
 entirely, absolute values fall sharply (FedAVG to $0.256$ at
 $\alpha_D = 0.1$) because clients holding one or two classes receive
 near-zero ground truth, but the ranking holds (FairPoC $0.285$). The
@@ -984,10 +983,11 @@ the volume-weighted GT.
 
 Stake-and-slash deters rational attackers but does not cryptographically
 exclude them: a patient adversary can build honest history until staking
-costs are recovered, then attack. An attacker who knows the median-clip
-rule cannot reliably exploit it, since norms are posted before the
-round's median is published, and any GradScale factor $k{>}1$ degrades
-validation accuracy, further lowering the attacker's PoC score.
+costs are recovered, then attack. The median-clip rule is not trivially
+gamed, since norms are posted before the round's median is published,
+and at the inflation factor tested the attacker's own validation
+accuracy falls, lowering its PoC score. An attacker tuned against the
+rule itself is untested.
 Zero-knowledge gradient proofs would close this gap and are future work.
 
 %----------------------------------------------------------------------
