@@ -330,8 +330,12 @@ transfers, so no party can override a slashing decision.}
 \label{fig:system}
 \end{figure}
 
-Once scores are posted, no party, including the aggregator, can alter
-the resulting token transfer.
+Once scores are posted, no party can alter the resulting transfer.
+Nothing on chain attests that those scores were computed correctly,
+however: the contract enforces faithful settlement of what it is
+given, not the integrity of the measurement behind it. The adversary
+of Section~\ref{subsec:adversarial} is therefore a malicious client
+rather than a malicious aggregator.
 
 \subsection{Smart Contract Design}
 
@@ -341,10 +345,8 @@ adversarial defence in the same atomic call.
 The $30\%$ of equal share threshold tolerates mild underperformance
 while decisively penalising near-zero free-rider scores; a sensitivity
 sweep is future work.
-Because settlement executes atomically on-chain, no trusted party can
-override a slashing decision, and using ERC-20 as the base makes the
-tokens compatible with any EVM wallet; \texttt{isBlacklisted()}
-exposes a public audit hook.
+Using ERC-20 as the base makes the tokens compatible with any EVM
+wallet, and \texttt{isBlacklisted()} exposes a public audit hook.
 
 \begin{algorithm}[t]
 \caption{\texttt{FairPoC.sol} settlement interface}
