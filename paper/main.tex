@@ -513,8 +513,8 @@ standing. Because $A(t)$ is coalition-level, a single client's inflation
 does not move the coefficient multiplying it, so the payout scales with
 $s$ without any self-limiting term. TFFL does screen updates, by KL
 divergence and a Mahalanobis test against peers (Algorithm~1,
-lines 22--23), but only once a client is flagged at line~20, whose trigger
-is a drop in that client's reputation; inflation raises payment without
+lines 22--23), but only once the reputation-drop test at line~20 has
+flagged the client; inflation raises payment without
 lowering reputation, so the screen is not reached. The gap is known:
 FLARE~\cite{chai2026flare} states the same gradient-scaling attack against
 a squared-norm contribution metric and blunts it with a logarithmic

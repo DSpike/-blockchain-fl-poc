@@ -86,13 +86,27 @@ the supplied PDF.
 ("inflating by s adds only log s") was corrected against the PMC full text;
 see `notes/prior_art_check_2026_11_15.md`.
 
+**TFFL Algorithm 1 line numbers** (checked 2026-12-03 against
+`refs/Trustworthy_and_Fair_Federated_Learning_via_Reputation-Based_Consensus_and_Adaptive_Incentives.pdf`). Paper claims the
+KL-divergence and Mahalanobis screen sits at lines 22--23 and fires only
+after a reputation-drop test. Their Algorithm 1 reads:
+
+> 20: if |theta^t_ij - theta^(t-1)_ij| / |theta^(t-1)_ij| >= delta_drop
+>     or ... >= delta_rel then
+> 21:     Flag client j:
+> 22:     Compute divergence of Delta M_i using KL divergence.
+> 23:     Validate Delta M_i against peer updates using Mahalanobis...
+
+Confirmed. One correction applied: the paper said the client is
+"flagged at line 20"; line 20 is the trigger and line 21 is the flag,
+so the sentence now reads "only once the reputation-drop test at
+line~20 has flagged the client".
+
 ## Not checked against a source
 
 - `behera2021federated`: characterised as encoding FL incentivisation rules
   on Ethereum from a scalar contribution derived from weight updates. Low
   risk, matches the title and abstract, but not read.
-- TFFL "Algorithm 1, lines 22--23" and "line 20": the equations were
-  verified, the algorithm line numbers were not.
 - `ace2024attack`: co-cited with Pejo for the attack-class framing, which
   Pejo alone already supports.
 
