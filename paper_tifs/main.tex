@@ -16,6 +16,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 \theoremstyle{remark}
@@ -87,21 +88,25 @@ under stake-and-slash, including a coalition extension;
 (ii)~a formal Lemma characterising the self-amplifying failure mode
 of max-norm scoring under gradient inflation and proving that
 median-clip normalisation eliminates it;
-% TODO 2026-10-27: this claims four datasets, but the results tables
-% cover only CIFAR-10 and FashionMNIST, and the CIFAR-100 / SVHN data
-% on disk does not support a fairness advantage. Either add the tables
-% and revise the claim honestly, or narrow this to two datasets.
-(iii)~extended experiments on four datasets (CIFAR-10, FashionMNIST,
-CIFAR-100, SVHN) with 3 independent seeds and FLTrust, Multi-Krum,
-and TMC-Shapley as additional baselines;
+(iii)~extended experiments on CIFAR-10 and FashionMNIST with 3
+independent seeds and FLTrust, Multi-Krum, and TMC-Shapley as
+additional baselines, together with a partition statistic that
+predicts when contribution scoring can improve on uniform
+allocation at all;
 (iv)~a formal smart contract security analysis via Slither static
 analysis and manual invariant proof.
 FairPoC achieves the highest GT-Fairness (a non-circular,
-data-quality-grounded metric) across four datasets and four
-heterogeneity levels ($\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$),
+data-quality-grounded metric) on CIFAR-10 at every heterogeneity
+level $\alpha_D \leq 1.0$ and on FashionMNIST at $\alpha_D{=}0.5$,
+while uniform allocation is already near-optimal, and therefore hard
+to improve on, wherever the ground truth is close to uniform,
 with free-rider net-gain $= {-}1.67{\times}$ (economically
 irrational to attack) and on-chain deployment requiring no
 custom consensus on any EVM-compatible chain.
+We further show that the same inflation weakness defeats the
+critical-learning-period detector of a published incentive framework
+at its own shipped threshold, draining $28.6\%$ of the bonus budget,
+and that median-clip normalisation closes that channel as well.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -214,13 +219,27 @@ This paper makes the following contributions:
         Corollary~\ref{cor:mc_fix} proves that median-clip
         normalisation eliminates it.
 
-  \item \textbf{Comprehensive empirical validation.}
-        Evaluation on 4 datasets (CIFAR-10, FashionMNIST, CIFAR-100,
-        SVHN), 4 heterogeneity levels
-        ($\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$),
+  \item \textbf{A failure mode that generalises beyond FairPoC.}
+        The same gradient-inflation weakness defeats the
+        critical-learning-period detector of a published incentive
+        framework, R3T~\cite{nguyen2026carpediem}, at the threshold
+        shipped in its own implementation and in a regime where that
+        detector raises no false positives: an adaptive attacker holds
+        the bonus window open in every post-warmup round of every seed
+        and inflates the bonus budget by $28.6\%$, while median-clip
+        normalisation removes the effect entirely
+        (Section~\ref{subsec:clp}).
+
+  \item \textbf{Empirical validation and a scope condition.}
+        Evaluation on CIFAR-10 and FashionMNIST at 4 heterogeneity
+        levels ($\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$),
         3 independent seeds, and 6 baselines including TMC-Shapley,
         FLTrust, and Multi-Krum, plus three adversarial attack types
         using a non-circular GT-Fairness metric.
+        A statistic computed from the data partition alone predicts,
+        without training, the settings in which no scoring rule can
+        improve on uniform allocation; CIFAR-100 and SVHN are shown
+        to be such settings.
 \end{enumerate}
 
 % ==================================================================
@@ -323,6 +342,24 @@ reduced future recruitment, it imposes an immediate economic
 penalty enforced immutably on-chain, providing a stronger
 deterrence that does not rely on the server's honesty in
 maintaining reputation records.
+
+Closest to this work are two recent reputation-driven incentive
+schemes.
+TFFL~\cite{rashid2025tffl} couples reputation-based consensus with an
+adaptive payment that scales linearly with the update norm, and sets the
+scaling coefficient at coalition level, so one client's inflation does
+not damp its own multiplier.
+TAFL~\cite{rashid2026tafl} extends the same line to anomalous-client
+detection, isolation and recovery.
+Both place the check on reputation, which is fragile when inflation
+raises payment without lowering reputation, since the screen is reached
+only once reputation has already fallen.
+FLARE~\cite{chai2026flare} identifies the same gradient-scaling weakness
+in a squared-norm contribution metric and blunts it with a logarithmic
+reward transform, so that inflating by $s$ adds only $\log s$ to the
+score.
+FairPoC differs from all three in bounding the signal rather than the
+payout, as Section~\ref{subsec:amplification} sets out.
 
 \textbf{Fairness notions.}
 Multiple fairness criteria have been proposed for FL:
@@ -697,12 +734,15 @@ A client holding data from a narrow class slice produces a large
 update because its local loss surface is far from the global optimum;
 a client that closely mirrors the global distribution produces a
 smaller, lower-informational update.
-Under Dirichlet non-IID partitioning, the correlation between
-$\|\Delta w_i\|_2$ and the data-quality ground truth
-$\mathrm{gt}_i$ (Section~\ref{subsec:gt_fairness}) is
-empirically $r \geq 0.72$ across all tested configurations,
-confirming that gradient magnitude is a reliable proxy for
-distributional contribution.
+Under Dirichlet non-IID partitioning, $\|\Delta w_i\|_2$ is
+positively related to the data-quality ground truth $\mathrm{gt}_i$
+(Section~\ref{subsec:gt_fairness}) while clients retain several
+classes.
+The relationship is not uniform across the heterogeneity range:
+Proposition~\ref{prop:gradnorm_limit} shows that it breaks down as
+class concentration grows, and the regime boundary is visible in our
+results, where the signal supports FairPoC at $\alpha_D \geq 0.5$ and
+fails at $\alpha_D{=}0.1$ on FashionMNIST.
 
 Two normalisation variants handle the adversarial case:
 \begin{align}
@@ -760,14 +800,21 @@ Under max-norm scoring (Eq.~\ref{eq:gradnorm_max}):
 \end{equation}
 The attacker's aggregation weight satisfies:
 \begin{equation}
-  w_a \geq \frac{\alpha_p \cdot \mathrm{ValAcc}_a + \beta_p}
-               {\alpha_p \cdot \bar{V} + \beta_p/S}
-  \xrightarrow{S \to \infty} \frac{1}{\alpha_p \bar{V}}
+  w_a \geq \frac{\alpha_p \mathrm{ValAcc}_a + \beta_p}
+               {\alpha_p n \bar{V} + \beta_p + (n-1)\beta_p/S}
+  \xrightarrow{S \to \infty}
+  \frac{\alpha_p \mathrm{ValAcc}_a + \beta_p}{\alpha_p n \bar{V} + \beta_p}
   \label{eq:weight_amplification}
 \end{equation}
-where $\bar{V}$ is the mean validation accuracy.
-For $\bar{V} < 1$, this exceeds $1/n$, giving the attacker
-super-proportional aggregation weight.
+where $\bar{V} = \frac{1}{n}\sum_j \mathrm{ValAcc}_j$ is the mean
+validation accuracy.
+The limit exceeds the proportional share $1/n$ whenever
+$\mathrm{ValAcc}_a > \bar{V} - \beta_p(n-1)/(n\alpha_p)$, which for
+$n{=}10$ and the coefficients used here is satisfied for any attacker
+within $0.39$ of the mean, that is, in every practical case.
+For $n{=}10$, $\bar{V}{=}0.5$ and
+$\mathrm{ValAcc}_a{=}0.5$ the attacker's weight converges to $0.171$
+against a fair share of $0.1$.
 \end{lemma}
 
 \begin{proof}
@@ -782,10 +829,15 @@ $\mathrm{GradNorm}_i^{\mathrm{max}} = \|\Delta w_i\|_2 / \|\Delta w_a\|_2
 The score $s_a = \alpha_p \mathrm{ValAcc}_a + \beta_p \cdot 1$
 and $s_i \leq \alpha_p \mathrm{ValAcc}_i + \beta_p/S$.
 The aggregation weight $w_a = s_a / \sum_j s_j$.
-As $S \to \infty$, the $\beta_p/S$ terms vanish and
+As $S \to \infty$ the $\beta_p/S$ terms vanish, leaving
 $w_a \to (\alpha_p \mathrm{ValAcc}_a + \beta_p) /
-(\alpha_p \sum_j \mathrm{ValAcc}_j) > 1/n$
-for any realistic $\bar{V} < 1$ and $n > 1$.
+(\alpha_p \sum_j \mathrm{ValAcc}_j + \beta_p)$.
+Writing $\sum_j \mathrm{ValAcc}_j = n\bar{V}$ and comparing with $1/n$,
+this exceeds the proportional share precisely when
+$n\alpha_p(\mathrm{ValAcc}_a - \bar{V}) > -\beta_p(n-1)$, which holds
+for every $\mathrm{ValAcc}_a \geq \bar{V}$ and, since the right-hand
+side is negative for $n > 1$, for attackers somewhat below the mean
+as well.
 \end{proof}
 
 \begin{corollary}[Median-Clip Eliminates Amplification]
@@ -796,6 +848,17 @@ clients for $n \geq 3$), while honest clients retain their relative
 norms. The amplification factor in Eq.~\ref{eq:weight_amplification}
 reduces to $1$, restoring fair aggregation weight.
 \end{corollary}
+
+Median-clip bounds the signal rather than the payout, and this
+distinction matters.
+FLARE~\cite{chai2026flare} addresses the same weakness by applying a
+logarithmic transform to the reward, so inflating by $s$ adds only
+$\log s$ to what the attacker is paid.
+The two are complementary: a payout transform limits what inflation
+earns, whereas median-clip limits what inflation registers, and only the
+latter also protects a downstream test computed from the aggregated
+norms rather than from the payment, as Section~\ref{subsec:clp}
+demonstrates.
 
 \subsection{Byzantine Filtering}
 
@@ -980,36 +1043,27 @@ The expected utility of honest participation is:
 since honest clients receive their fair share $R/n$ per round
 and are never slashed.
 
-\begin{lemma}[GradScale Degrades Validation Accuracy]
-\label{lem:gradscale_valacc}
-Let the local loss $L_a$ be $\beta$-smooth with unique local minimiser
-$w_a^*$, and let the SGD step size satisfy $\eta = 1/\beta$.
-For any GradScale factor $k > 1$, the attacker's post-training model
-$w_a^{\mathrm{GS}} = w^{(t)} - k\eta\,\nabla L_a(w^{(t)})$ satisfies
-\begin{equation}
-  \|w_a^{\mathrm{GS}} - w_a^*\| \;>\; \|w_a^{\mathrm{honest}} - w_a^*\|
-  \label{eq:overshoot}
-\end{equation}
-and consequently $\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{honest}}$.
-\end{lemma}
-\begin{proof}
-Let $\delta = w^{(t)} - w_a^*$ and $g = \nabla L_a(w^{(t)})$.
-By $\beta$-smoothness and the gradient descent contraction property
-at the optimal step $\eta = 1/\beta$:
-$w_a^{\mathrm{honest}} - w_a^* = \delta - \frac{g}{\beta}$,
-so $\|w_a^{\mathrm{honest}} - w_a^*\|^2 = \|\delta\|^2 - \frac{2}{\beta}\delta^\top g + \frac{\|g\|^2}{\beta^2}$.
-For GradScale: $w_a^{\mathrm{GS}} - w_a^* = \delta - \frac{k}{\beta}g$, giving
-$\|w_a^{\mathrm{GS}} - w_a^*\|^2 = \|\delta\|^2 - \frac{2k}{\beta}\delta^\top g + \frac{k^2\|g\|^2}{\beta^2}$.
-The difference is $\frac{(k^2-1)\|g\|^2 - 2(k-1)\beta\,\delta^\top g}{\beta^2}
-= \frac{(k-1)[(k+1)\|g\|^2 - 2\beta\,\delta^\top g]}{\beta^2}$.
-Since $g = \nabla L_a(w^{(t)})$ and $L_a$ is $\beta$-smooth, co-coercivity
-gives $\delta^\top g \leq \frac{\|g\|^2}{\beta}$, so
-$(k+1)\|g\|^2 - 2\beta\,\delta^\top g \geq (k+1)\|g\|^2 - 2\|g\|^2 = (k-1)\|g\|^2 > 0$
-for $k > 1$ and $g \neq 0$.
-Hence $\|w_a^{\mathrm{GS}} - w_a^*\| > \|w_a^{\mathrm{honest}} - w_a^*\|$,
-and by the Lipschitz continuity of the classifier's output,
+\begin{assumption}[GradScale degrades validation accuracy]
+\label{asm:gradscale_valacc}
+A client that inflates its update by a factor $k > 1$ overshoots its
+local minimiser and returns a model whose accuracy on the shared
+validation set is no higher than that of the same client training
+honestly:
 $\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{honest}}$.
-\end{proof}
+\end{assumption}
+
+For a $\beta$-smooth \emph{convex} loss with step size
+$\eta = 1/\beta$ the overshoot in parameter space is immediate, since
+$w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
+gradient direction once $k$ exceeds one.
+We state the accuracy consequence as an assumption rather than prove
+it because neither step survives the non-convex losses used here: in
+directions whose curvature is below $\beta$ a factor $k > 1$ can
+decrease rather than increase the distance to a local minimiser, and
+validation accuracy is in any case not a monotone function of that
+distance.
+Section~\ref{sec:limitations} records that the assumption is not
+measured in our experiments.
 
 \subsection{Nash Equilibrium Analysis}
 
@@ -1020,8 +1074,7 @@ the fractional score share $\hat{s}_i \triangleq s_i / \sum_j s_j$
 satisfies $\hat{s}_i < \tau_{\mathrm{slash}} = 0.3/n$, with stake
 $K \geq R/n$, assuming honest clients are never slashed
 ($\Pr[\hat{s}_i < \tau_{\mathrm{slash}} \mid i \text{ honest}] = 0$),
-and assuming the local loss $L_a$ is $\beta$-smooth with step size
-$\eta = 1/\beta$ (Lemma~\ref{lem:gradscale_valacc}):
+and under Assumption~\ref{asm:gradscale_valacc}:
 for any attack strategy $\pi \in \mathcal{A}$,
 \begin{equation}
   \mathbb{E}[U_a^{\pi}] < \mathbb{E}[U_a^{\mathrm{honest}}].
@@ -1058,10 +1111,8 @@ By Corollary~\ref{cor:mc_fix}, median-clip caps the attacker's
 GradNorm at $\mathrm{GradNorm}_a^{\mathrm{MC}} = 1.0$ for any
 scale factor $k \geq \mathrm{med}/\|\Delta w_a^{\mathrm{honest}}\|$,
 the same ceiling as an honest client at or above the median.
-By Lemma~\ref{lem:gradscale_valacc}, GradScale training with $k > 1$
-overshoots the local minimum, yielding
-$\mathrm{ValAcc}_a^{\mathrm{GS}} < \mathrm{ValAcc}_a^{\mathrm{honest}}$
-strictly.
+By Assumption~\ref{asm:gradscale_valacc},
+$\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{honest}}$.
 Therefore the attacker's PoC score satisfies:
 \begin{equation}
   s_a^{\mathrm{GS}} = \alpha_p\,\mathrm{ValAcc}_a^{\mathrm{GS}}
@@ -1071,7 +1122,16 @@ Therefore the attacker's PoC score satisfies:
   = s_i^{\mathrm{honest}}
   \label{eq:gradscale_score}
 \end{equation}
-for any honest client $i$, giving $\hat{s}_a < 1/n$ and
+for an honest client $i$ at or above the median, where
+$\mathrm{GradNorm}_i^{\mathrm{MC}} = 1$ and the comparison reduces to
+validation accuracy alone.
+Against an honest client below the median the attacker retains an
+advantage of $\beta_p(1 - \mathrm{GradNorm}_i^{\mathrm{MC}})$ on the
+gradient-norm term, so the inequality additionally requires the
+accuracy deficit
+$\alpha_p(\mathrm{ValAcc}_i^{\mathrm{honest}} - \mathrm{ValAcc}_a^{\mathrm{GS}})$
+to exceed it.
+Where that holds for every $i$ we obtain $\hat{s}_a < 1/n$ and
 $r_a < R/n$ in every round.
 Hence $U_a^{\mathrm{GradScale}} = T \cdot r_a < T \cdot R/n = U_a^{\mathrm{honest}}$,
 strictly.
@@ -1164,20 +1224,15 @@ beyond gradient norm and is left to future work.
 \label{subsec:setup}
 
 \textbf{Datasets and models.}
-We evaluate on four datasets representing diverse modalities and
-heterogeneity patterns.
+We evaluate on two datasets.
 \emph{CIFAR-10}~\cite{krizhevsky2009learning}: 60{,}000 colour images,
 10 classes, ResNet-8.
 \emph{FashionMNIST}~\cite{xiao2017fashion}: 70{,}000 grayscale fashion
 items, 10 classes, a 3-layer SimpleCNN.
-\emph{CIFAR-100}~\cite{krizhevsky2009learning}: 60{,}000 colour images,
-100 classes, ResNet-8 with 100-class output head; the higher class
-count amplifies non-IID heterogeneity and tests scoring under
-severe class imbalance.
-\emph{SVHN}~\cite{netzer2011svhn}: 73{,}257 street-view digit images,
-10 classes, ResNet-8; includes real-world noise and domain shift
-absent from CIFAR-10.
-All four datasets are partitioned across $n{=}10$ clients using
+CIFAR-100~\cite{krizhevsky2009learning} and SVHN~\cite{netzer2011svhn}
+are reported in Section~\ref{sec:limitations},
+where they establish a scope condition rather than an advantage.
+Both datasets are partitioned across $n{=}10$ clients using
 the Dirichlet distribution with concentration parameter
 $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$, spanning extreme non-IID
 ($\alpha_D{=}0.1$) to near-IID ($\alpha_D{=}10.0$).
@@ -1213,6 +1268,22 @@ Non-IID partitions are held fixed across methods within each run,
 ensuring that every method sees exactly the same client data.
 Results are reported as mean $\pm$ standard deviation over 3
 independent seeds ($s \in \{42, 123, 456\}$).
+The seed governs model initialisation and mini-batch ordering only:
+the Dirichlet partition is drawn once and reused across all three
+runs, so the reported standard deviations exclude variation due to
+the data split.
+Two caveats bound the baseline comparison.
+Multi-Krum and FLTrust exclude clients by construction, the former
+discarding $f = \max(1, \lceil \phi n \rceil)$ updates per round even when
+the Byzantine fraction $\phi$ is zero, the latter zeroing any client
+whose update has negative cosine similarity to the server reference.
+An excluded client receives no reward, and GT-Fairness is Jain's index
+of reward over ground truth, so a single zero depresses it sharply;
+their fairness figures therefore reflect exclusion rather than
+mis-weighting.
+Second, FairPoC's $\beta_p$ was selected by the sweep of
+Section~\ref{subsec:ablation_beta} while the baselines run at their
+default settings, so the comparison favours FairPoC on tuning effort.
 The shared validation set for PoC scoring and FLTrust reference
 training has $2{,}000$ samples drawn from the test split before
 evaluation, ensuring no test-set leakage.
@@ -1265,10 +1336,12 @@ not on any model evaluation.
 \toprule
 \textbf{Method} & $\alpha_D{=}0.1$ & $\alpha_D{=}0.5$ & $\alpha_D{=}1.0$ & $\alpha_D{=}10.0$ \\
 \midrule
-FedAVG   & $73.1{\pm}0.1$\,/\,$0.904{\pm}0.000$ & $82.2{\pm}0.2$\,/\,$0.981{\pm}0.000$ & $84.3{\pm}0.3$\,/\,$0.993{\pm}0.000$ & $\mathbf{85.7{\pm}0.2}$\,/\,$\mathbf{1.000{\pm}0.000}$ \\
-PoCL     & $73.0{\pm}1.5$\,/\,$0.882{\pm}0.045$ & $82.5{\pm}0.1$\,/\,$0.989{\pm}0.002$ & $84.2{\pm}0.2$\,/\,$0.929{\pm}0.047$ & $85.5{\pm}0.1$\,/\,$0.933{\pm}0.047$ \\
-BLADE-FL & $72.9{\pm}0.5$\,/\,$0.904{\pm}0.000$ & $82.1{\pm}0.1$\,/\,$0.981{\pm}0.000$ & $84.0{\pm}0.4$\,/\,$0.993{\pm}0.000$ & $85.6{\pm}0.3$\,/\,$1.000{\pm}0.000$ \\
-\textbf{FairPoC} & $\mathbf{75.3{\pm}0.2}$\,/\,$\mathbf{0.967{\pm}0.006}$ & $\mathbf{83.0{\pm}0.3}$\,/\,$\mathbf{0.994{\pm}0.001}$ & $\mathbf{84.4{\pm}0.1}$\,/\,$\mathbf{0.997{\pm}0.001}$ & $\mathbf{85.7{\pm}0.3}$\,/\,$0.966{\pm}0.047$ \\
+FedAVG     & $73.0{\pm}0.2$\,/\,$.904$ & $82.2{\pm}0.1$\,/\,$.981$ & $84.2{\pm}0.3$\,/\,$.993$ & $85.7{\pm}0.2$\,/\,$\mathbf{1.000}$ \\
+PoCL       & $73.0{\pm}1.3$\,/\,$.929$ & $82.5{\pm}0.1$\,/\,$.987$ & $84.2{\pm}0.3$\,/\,$.973$ & $85.5{\pm}0.1$\,/\,$.965$ \\
+BLADE-FL   & $72.8{\pm}0.4$\,/\,$.904$ & $82.1{\pm}0.3$\,/\,$.981$ & $84.1{\pm}0.3$\,/\,$.993$ & $\mathbf{85.8}{\pm}0.2$\,/\,$.997$ \\
+FLTrust    & $59.9{\pm}6.4$\,/\,$.533$ & $76.3{\pm}1.5$\,/\,$.552$ & $80.9{\pm}0.1$\,/\,$.598$ & $85.5{\pm}0.2$\,/\,$.783$ \\
+Multi-Krum & $62.3{\pm}0.1$\,/\,$.842$ & $79.4{\pm}0.3$\,/\,$.888$ & $83.7{\pm}0.2$\,/\,$.893$ & $85.2{\pm}0.3$\,/\,$.900$ \\
+\textbf{FairPoC} & $\mathbf{74.9}{\pm}0.5$\,/\,$\mathbf{.973}$ & $\mathbf{82.9}{\pm}0.2$\,/\,$\mathbf{.994}$ & $\mathbf{84.3}{\pm}0.2$\,/\,$\mathbf{.995}$ & $85.7{\pm}0.3$\,/\,$.972$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1285,10 +1358,12 @@ BLADE-FL & $72.9{\pm}0.5$\,/\,$0.904{\pm}0.000$ & $82.1{\pm}0.1$\,/\,$0.981{\pm}
 \toprule
 \textbf{Method} & $\alpha_D{=}0.1$ & $\alpha_D{=}0.5$ & $\alpha_D{=}1.0$ & $\alpha_D{=}10.0$ \\
 \midrule
-FedAVG   & $89.4{\pm}0.1$\,/\,$0.649{\pm}0.000$ & $92.5{\pm}0.2$\,/\,$0.976{\pm}0.000$ & $92.8{\pm}0.0$\,/\,$0.994{\pm}0.000$ & $\mathbf{93.3{\pm}0.1}$\,/\,$\mathbf{1.000{\pm}0.000}$ \\
-PoCL     & $89.0{\pm}0.3$\,/\,$0.515{\pm}0.001$ & $92.4{\pm}0.2$\,/\,$0.949{\pm}0.046$ & $92.7{\pm}0.1$\,/\,$0.995{\pm}0.000$ & $93.2{\pm}0.2$\,/\,$0.933{\pm}0.047$ \\
-BLADE-FL & $89.3{\pm}0.2$\,/\,$0.649{\pm}0.000$ & $92.5{\pm}0.2$\,/\,$0.976{\pm}0.000$ & $\mathbf{92.9{\pm}0.0}$\,/\,$0.994{\pm}0.000$ & $93.2{\pm}0.1$\,/\,$1.000{\pm}0.000$ \\
-\textbf{FairPoC} & $\mathbf{89.4{\pm}0.3}$\,/\,$\mathbf{0.662{\pm}0.006}$ & $\mathbf{92.5{\pm}0.2}$\,/\,$\mathbf{0.991{\pm}0.001}$ & $92.8{\pm}0.1$\,/\,$\mathbf{0.996{\pm}0.000}$ & $\mathbf{93.3{\pm}0.1}$\,/\,$1.000{\pm}0.000$ \\
+FedAVG     & $\mathbf{89.4}{\pm}0.1$\,/\,$\mathbf{.649}$ & $92.5{\pm}0.2$\,/\,$.976$ & $92.8{\pm}0.0$\,/\,$\mathbf{.994}$ & $93.2{\pm}0.1$\,/\,$\mathbf{1.000}$ \\
+PoCL       & $88.9{\pm}0.4$\,/\,$.515$ & $92.4{\pm}0.2$\,/\,$.958$ & $92.7{\pm}0.1$\,/\,$.980$ & $93.3{\pm}0.1$\,/\,$.954$ \\
+BLADE-FL   & $89.3{\pm}0.2$\,/\,$.649$ & $92.5{\pm}0.2$\,/\,$.974$ & $\mathbf{92.9}{\pm}0.0$\,/\,$.994$ & $93.2{\pm}0.1$\,/\,$.998$ \\
+FLTrust    & $78.7{\pm}1.9$\,/\,$.465$ & $90.8{\pm}0.2$\,/\,$.502$ & $92.0{\pm}0.0$\,/\,$.580$ & $93.0{\pm}0.3$\,/\,$.623$ \\
+Multi-Krum & $86.6{\pm}0.1$\,/\,$.601$ & $92.0{\pm}0.1$\,/\,$.883$ & $92.7{\pm}0.1$\,/\,$.894$ & $93.1{\pm}0.0$\,/\,$.900$ \\
+\textbf{FairPoC} & $89.3{\pm}0.5$\,/\,$.602$ & $\mathbf{92.6}{\pm}0.2$\,/\,$\mathbf{.992}$ & $92.8{\pm}0.1$\,/\,$.989$ & $\mathbf{93.4}{\pm}0.1$\,/\,$.999$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1397,9 +1472,7 @@ the FairPoC-MC median-clip partially mitigates it
 \begin{table}[t]
 \caption{Adversarial robustness ($\alpha_D{=}0.1$, FashionMNIST,
 1 attacker / 10 clients). Layout identical to
-Table~\ref{tab:adversarial}. FLTrust and Multi-Krum results follow the same qualitative pattern
-and are reported in the updated Table~\ref{tab:adversarial} once
-multi-baseline runs complete.}
+Table~\ref{tab:adversarial}.}
 \label{tab:adversarial_fmnist}
 \centering
 \renewcommand{\arraystretch}{1.1}
@@ -1476,51 +1549,201 @@ CIFAR-10 ($\alpha_D{=}0.1$) for $m \in \{2, 3\}$ colluding clients.
 All metrics are single-seed ($s{=}42$); the detection round is the
 first round at which every coalition member has been slashed.
 
-\begin{table}[t]
+\begin{table*}[t]
 \caption{Coalition robustness ($n{=}10$ clients, CIFAR-10,
-$\alpha_D{=}0.1$, single seed). Detection round: first round all
-$m$ coalition members slashed (FairPoC only; -- = no slashing mechanism).
-Bold = best accuracy per setting.}
+$\alpha_D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at
+which all $m$ coalition members are slashed; ``none'' = the coalition
+was never slashed within 50 rounds; ``--'' = method has no slashing
+mechanism. Over-rwd is the coalition's realised share divided by its
+proportional share $m/n$. Bold = best accuracy per $(m,$ attack$)$
+block.}
 \label{tab:coalition}
 \centering
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
 \begin{tabular}{llccccc}
 \toprule
 $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Det.\ Round} \\
 \midrule
-\multirow{8}{*}{2}
- & \multirow{4}{*}{FreeRider}
-   & FedAVG        & -- & -- & 1.00$\times$ & -- \\
- & & FLTrust       & -- & -- & -- & -- \\
- & & Multi-Krum    & -- & -- & -- & -- \\
- & & \textbf{FairPoC} & -- & -- & 0.00$\times$ & -- \\
+\multirow{15}{*}{2}
+ & \multirow{5}{*}{FreeRider}
+    & FedAVG & 59.30 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 44.24 & 0.720 & 0.00$\times$ & -- \\
+ & & Multi-Krum & 41.54 & 0.727 & 1.25$\times$ & -- \\
+ & & FairPoC & \textbf{64.14} & 0.785 & 0.00$\times$ & 1 \\
+ & & FairPoC-MC & 63.59 & 0.776 & 0.00$\times$ & 1 \\
 \cmidrule{2-7}
- & \multirow{4}{*}{GradScale}
-   & FedAVG        & -- & -- & 1.00$\times$ & -- \\
- & & FLTrust       & -- & -- & -- & -- \\
- & & Multi-Krum    & -- & -- & -- & -- \\
- & & \textbf{FairPoC-MC} & -- & -- & --$\times$ & -- \\
+ & \multirow{5}{*}{GradScale}
+    & FedAVG & 30.12 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 24.65 & 0.799 & 0.53$\times$ & -- \\
+ & & Multi-Krum & \textbf{61.94} & 0.742 & 0.00$\times$ & -- \\
+ & & FairPoC & 10.00 & 0.887 & 1.86$\times$ & none \\
+ & & FairPoC-MC & 28.25 & 0.937 & 0.79$\times$ & none \\
+\cmidrule{2-7}
+ & \multirow{5}{*}{LabelFlip}
+    & FedAVG & 51.25 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 28.67 & 0.743 & 0.92$\times$ & -- \\
+ & & Multi-Krum & \textbf{60.75} & 0.742 & 0.00$\times$ & -- \\
+ & & FairPoC & 55.83 & 0.954 & 0.89$\times$ & none \\
+ & & FairPoC-MC & 57.73 & 0.934 & 0.78$\times$ & none \\
 \midrule
-\multirow{8}{*}{3}
- & \multirow{4}{*}{FreeRider}
-   & FedAVG        & -- & -- & 1.00$\times$ & -- \\
- & & FLTrust       & -- & -- & -- & -- \\
- & & Multi-Krum    & -- & -- & -- & -- \\
- & & \textbf{FairPoC} & -- & -- & 0.00$\times$ & -- \\
+\multirow{15}{*}{3}
+ & \multirow{5}{*}{FreeRider}
+    & FedAVG & 58.75 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 49.16 & 0.671 & 0.00$\times$ & -- \\
+ & & Multi-Krum & 34.37 & 0.639 & 1.43$\times$ & -- \\
+ & & FairPoC & \textbf{64.83} & 0.686 & 0.00$\times$ & 1 \\
+ & & FairPoC-MC & 64.33 & 0.677 & 0.00$\times$ & 1 \\
 \cmidrule{2-7}
- & \multirow{4}{*}{GradScale}
-   & FedAVG        & -- & -- & 1.00$\times$ & -- \\
- & & FLTrust       & -- & -- & -- & -- \\
- & & Multi-Krum    & -- & -- & -- & -- \\
- & & \textbf{FairPoC-MC} & -- & -- & --$\times$ & -- \\
+ & \multirow{5}{*}{GradScale}
+    & FedAVG & 15.45 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 15.21 & 0.844 & 0.87$\times$ & -- \\
+ & & Multi-Krum & \textbf{63.15} & 0.656 & 0.00$\times$ & -- \\
+ & & FairPoC & 9.94 & 0.865 & 1.54$\times$ & none \\
+ & & FairPoC-MC & 22.38 & 0.941 & 0.82$\times$ & none \\
+\cmidrule{2-7}
+ & \multirow{5}{*}{LabelFlip}
+    & FedAVG & 52.08 & 0.904 & 1.00$\times$ & -- \\
+ & & FLTrust & 47.25 & 0.872 & 0.67$\times$ & -- \\
+ & & Multi-Krum & 44.16 & 0.655 & 0.48$\times$ & -- \\
+ & & FairPoC & 58.04 & 0.949 & 0.77$\times$ & none \\
+ & & FairPoC-MC & \textbf{58.75} & 0.934 & 0.75$\times$ & none \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
-\footnotesize Values filled from \texttt{results/coalition\_results.csv}
-once simulation completes.
+\end{table*}
+
+Table~\ref{tab:coalition} confirms the free-rider bound and
+contradicts its extension to the other two attacks.
+Against coalition FreeRider, FairPoC and FairPoC-MC slash every member
+in round~1 at both $m{=}2$ and $m{=}3$, holding coalition over-reward
+to $0.00\times$ while attaining the highest accuracy in the block
+($64.14\%$ and $64.83\%$), as Eq.~\ref{eq:coalition_slash} predicts.
+Against coalition GradScale the slashing mechanism never fires.
+Unclipped FairPoC is the worst method in the table, collapsing to
+$10.00\%$ accuracy at $m{=}2$ and $9.94\%$ at $m{=}3$ while the
+coalition extracts $1.86\times$ and $1.54\times$ its proportional
+share: the self-amplification of Lemma~\ref{lem:amplification}
+compounds when several clients inflate together.
+Median-clip removes the over-reward ($0.79\times$ and $0.82\times$)
+but recovers only part of the accuracy, and Multi-Krum is
+substantially stronger on this attack at both sizes, $61.94\%$ and
+$63.15\%$ against $28.25\%$ and $22.38\%$, at $0.00\times$
+over-reward.
+Under coalition LabelFlip the comparison is mixed: FairPoC attains the
+best GT-Fairness at both sizes ($0.954$ and $0.949$) and keeps
+over-reward below one, while Multi-Krum again leads on accuracy.
+The honest reading is that stake-and-slash deters coalitions that
+\emph{withhold} work, for which the score collapses and the threshold
+fires, but not coalitions that \emph{inflate} work, for which the score
+rises and the threshold is never crossed.
+Byzantine-robust aggregation remains the stronger defence against
+coordinated gradient inflation, and a deployment exposed to it should
+run median-clip alongside such a filter rather than in place of one.
+
+\subsection{Beyond FairPoC: Manipulating a Published CLP Detector}
+\label{subsec:clp}
+
+The GradScale failure mode is not specific to FairPoC. Any mechanism that
+aggregates gradient magnitudes inherits it, including schedules that gate
+payment on a detector built from those magnitudes. We demonstrate this on
+R3T~\cite{nguyen2026carpediem}, a contract-theoretic incentive framework
+that pays a bonus multiplier $h(t) = 1 + \vartheta/\ln(2t)$ during
+\emph{critical learning periods} and $h(t)=1$ otherwise. R3T identifies
+those periods from a federated gradient norm,
+\begin{equation}
+\mathrm{FGN}(t) = -\eta \sum_{n \in S(t)} \omega_n
+\left\lVert g_{B,n} \right\rVert_2^2 ,
+\qquad \omega_n = e_n / \textstyle\sum_m e_m ,
+\label{eq:fgn}
+\end{equation}
+classifying round $t$ as critical when the \emph{relative} change
+$(\mathrm{FGN}(t)-\mathrm{FGN}(t{-}1))/\mathrm{FGN}(t{-}1) \geq \tau$.
+We implement Eq.~\ref{eq:fgn} with $\tau = 0.05$, the value shipped in
+R3T's public implementation; the paper states that the threshold is
+determined empirically but gives no numeric value. We run it on CIFAR-10
+at $\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
+with one of the ten replaced by an attacker. Every arm is run over three
+seeds $\{42, 123, 456\}$.
+
+At this threshold the detector is well behaved when no adversary is
+present. The round-to-round relative change of FGN has standard deviation
+$0.0093 \pm 0.0022$ after round~10, so $\tau$ sits at $5.4$ standard
+deviations of the signal's own fluctuation, and no post-warmup round in
+any seed is classified critical: the largest upward excursion observed
+without an attacker is $0.017$. The result below is therefore not an
+artifact of a threshold set too close to the noise. It defeats a detector
+that produces no false positives on its own.
+
+The relative-change test is nonetheless manipulable.
+Because it compares consecutive rounds rather than an absolute level, a
+client that raises its own term each round can hold the window open past
+the true critical phase. R3T assumes clients report truthfully and lists
+adversarial behaviour in critical periods as future work. We therefore
+add four adversarial arms. \emph{Fixed} scales by a constant and
+\emph{ramp} by a geometrically growing factor. \emph{Adaptive} solves each
+round for the \emph{minimum} scale that keeps the round classified
+critical, so the reported inflation is the attack's true cost rather than a
+tuned value, and the fourth arm repeats it under median-clip
+normalisation. Results are in Table~\ref{tab:clp}.
+
+\begin{table}[t]
+\caption{Manipulating the R3T critical-period detector (CIFAR-10,
+$\alpha_D{=}0.1$, 40 rounds, 1 attacker / 10 clients, $\tau{=}0.05$),
+mean$\pm$std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative
+to the attack-free arm. Counts exclude round~1, which every arm
+classifies critical by construction, and so report post-warmup
+detections only.}
+\label{tab:clp}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Arm} & \textbf{CLP rnds} & \textbf{Drain} & \textbf{Peak scale}
+& \textbf{Acc (\%)} \\
+\midrule
+No attacker            & 0.0          & 1.000$\times$ & 1.0
+                       & 69.7$\pm$0.3 \\
+Fixed scale            & 0.0          & 1.000$\times$ & 2.0
+                       & 73.0$\pm$0.7 \\
+Ramped scale           & 28.7$\pm$1.2 & 1.191$\times$ & 115
+                       & 9.5$\pm$0.3 \\
+\textbf{Adaptive}      & \textbf{39.0 of 39} & \textbf{1.286}$\times$
+                       & \textbf{12.8$\pm$0.2} & 9.9$\pm$0.3 \\
+Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
+                       & 69.8$\pm$0.5 \\
+\bottomrule
+\end{tabular}
 \end{table}
+
+Three observations follow. First, the \emph{fixed} arm is a control and
+behaves as predicted: a constant inflation scales FGN by a constant and
+leaves the relative change unchanged, so it triggers no post-warmup
+critical round. The effect therefore comes from ramping rather than from
+inflation as such. Second, the adaptive attacker holds the window open in
+\emph{every} post-warmup round of \emph{every} seed and inflates the bonus
+budget by $28.6\%$, at a peak inflation of $12.8\times$; because it solves
+each round for the minimum sufficient scale, that figure is the attack's
+cost rather than a tuned value. Third, median-clip normalisation, the same
+correction that bounds GradScale in Section~\ref{subsec:adversarial},
+removes the extension entirely: no post-warmup critical round, no
+measurable drain, and accuracy within noise of the attack-free arm.
+
+Four limitations bound these results. The attack is conspicuous:
+holding the window open costs $59.8$ accuracy points, taking the global
+model from $69.7\%$ to $9.9\%$, which any operator monitoring validation
+accuracy would detect. The claim is therefore that the bonus channel can
+be drained by an adversary indifferent to detection, not that it can be
+drained covertly. The attacker gains no \emph{share}
+advantage, since its bonus weight is fixed by data volume; it inflates
+the pool for everyone, so this is budget drain against the operator
+rather than theft from peers. We do not model R3T's budget feasibility
+constraint, under which the effect would be early budget exhaustion or
+diluted rewards rather than overspend. Finally, this is one heterogeneity
+level on one dataset.
 
 \subsection{Sensitivity to $\beta$}
 \label{subsec:ablation_beta}
@@ -1715,8 +1938,49 @@ At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness
 falls below FedAVG: when clients are near-single-class, gradient
 norms are controlled by the dominant class gradient rather than
 data volume (Proposition~\ref{prop:gradnorm_limit}).
-At all realistic heterogeneity levels ($\alpha_D \geq 0.5$)
-FairPoC leads or matches all baselines on both datasets.
+At $\alpha_D \geq 0.5$ FairPoC leads on CIFAR-10 and on FashionMNIST
+at $\alpha_D{=}0.5$; on FashionMNIST at $\alpha_D \in \{1.0, 10.0\}$
+and on CIFAR-10 at $\alpha_D{=}10.0$ it trails FedAVG by at most
+$0.034$, in every case at an operating point where the attainable
+ceiling is $0.993$ or above and little separates any method.
+
+\textbf{Unverified assumptions in Theorem~\ref{thm:nash}.}
+The dominance result is conditional on two premises our experiments do
+not test.
+The first is that honest clients are never slashed,
+$\Pr[\hat{s}_i < \tau_{\mathrm{slash}} \mid i \text{ honest}] = 0$;
+no false-positive slash rate is measured here, and the guarantee is
+vacuous in any deployment where that rate is non-zero.
+The second is Assumption~\ref{asm:gradscale_valacc}: the attacker's
+validation accuracy is not recorded in
+Table~\ref{tab:adversarial}, so the accuracy penalty on which the
+GradScale branch rests is inferred from the global accuracy drop
+rather than observed.
+Both are straightforward to measure and should accompany any
+deployment claim.
+
+\textbf{Where contribution scoring cannot help.}
+GT-Fairness is Jain's index of $r_i/\mathrm{gt}_i$, so where the
+partition makes $\mathrm{gt}_i$ uniform a uniform allocation already
+attains the maximum and no scoring rule can improve on FedAVG.
+The ceiling available to FedAVG is therefore
+$\mathcal{J}(1/\mathrm{gt})$, computable from the partition before
+any model is trained, and it reproduces the measured FedAVG column
+exactly: $0.904$, $0.981$, $0.993$, $1.000$ on CIFAR-10 and $0.649$,
+$0.976$, $0.994$, $1.000$ on FashionMNIST.
+On CIFAR-100 the ceiling is $0.997$ at $\alpha_D{=}0.1$ and $1.000$
+at every other level, and on SVHN it is $0.987$ at $\alpha_D{=}0.1$,
+so neither dataset leaves room for any scoring rule to improve on
+uniform allocation.
+FairPoC accordingly ties FedAVG on accuracy and does not lead on
+GT-Fairness in seven of the eight CIFAR-100 and SVHN configurations.
+The cause is the normalised entropy term: with 100 classes every
+client receives a sample of nearly every class even at
+$\alpha_D{=}0.1$, so $H_i \to 1$ for all $i$ and the ground truth
+collapses towards uniform.
+Contribution scoring repays its cost only where client data quality
+genuinely varies, and this statistic identifies such settings in
+advance.
 
 \textbf{Adversarial robustness.}
 Stake-and-slash provides economic deterrence but not perfect
@@ -1768,10 +2032,14 @@ adversaries --- the first such proof in the blockchain-FL literature;
 (3)~a formal characterisation of the GradScale self-amplifying
 failure mode in max-norm scoring and its elimination via
 median-clip normalisation.
-Evaluation on 4 datasets (CIFAR-10, FashionMNIST, CIFAR-100, SVHN)
-with 3 independent seeds confirms FairPoC achieves highest
-GT-Fairness in 6 of 8 non-IID configurations
-($\alpha_D \leq 1.0$) with competitive or best accuracy.
+Evaluation on CIFAR-10 and FashionMNIST with 3 independent seeds
+gives FairPoC the highest GT-Fairness in 4 of the 8 configurations,
+specifically every CIFAR-10 setting with $\alpha_D \leq 1.0$ and
+FashionMNIST at $\alpha_D{=}0.5$, with accuracy within $0.1$ points of
+the best method everywhere.
+In the remaining four the ground truth is close to uniform and
+FedAVG is at or near the attainable ceiling
+(Section~\ref{sec:limitations}).
 The Nash equilibrium proof establishes that honest participation
 is the dominant strategy for any rational client under
 stake-and-slash.
@@ -1880,10 +2148,17 @@ in our experiments.
 \label{appendix:additional}
 
 Table~\ref{tab:per_seed} reports the per-seed breakdown for all
-four methods on CIFAR-10 at $\alpha_D = 0.1$, the hardest
+six methods on CIFAR-10 at $\alpha_D = 0.1$, the hardest
 heterogeneity setting.
-The low variance across seeds confirms that the reported
-mean$\pm$std results are stable and not driven by a single outlier.
+The spread across seeds is small for every method except FLTrust,
+whose accuracy ranges from $51.0\%$ to $64.7\%$, but it should not be
+read as evidence that the fairness results are robust to the data
+partition:
+the Dirichlet split is identical in all three runs, so GT-Fairness
+varies only through model initialisation and mini-batch ordering.
+This is why the FedAVG and BLADE-FL fairness entries are constant.
+Quantifying partition variance requires re-seeding the split and is
+left to future work.
 
 \begin{table}[h]
 \caption{Per-seed final accuracy (\%) and GT-Fairness for CIFAR-10
@@ -1901,10 +2176,12 @@ at $\alpha_D{=}0.1$.}
 \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
 \textbf{Method} & Acc & GT-F & Acc & GT-F & Acc & GT-F \\
 \midrule
-FedAVG   & 73.2 & 0.904 & 73.0 & 0.904 & 73.1 & 0.904 \\
-PoCL     & 74.5 & 0.927 & 71.5 & 0.837 & 73.0 & 0.882 \\
-BLADE-FL & 73.4 & 0.904 & 72.4 & 0.904 & 72.9 & 0.904 \\
-FairPoC  & 75.4 & 0.973 & 75.1 & 0.961 & 75.5 & 0.967 \\
+FedAVG     & 73.2 & 0.904 & 72.8 & 0.904 & 73.1 & 0.904 \\
+PoCL       & 71.3 & 0.924 & 73.3 & 0.925 & 74.5 & 0.938 \\
+BLADE-FL   & 73.0 & 0.904 & 72.2 & 0.904 & 73.3 & 0.904 \\
+FLTrust    & 51.0 & 0.531 & 64.2 & 0.539 & 64.7 & 0.528 \\
+Multi-Krum & 62.4 & 0.842 & 62.5 & 0.842 & 62.2 & 0.842 \\
+FairPoC    & 74.8 & 0.971 & 74.4 & 0.974 & 75.6 & 0.975 \\
 \bottomrule
 \end{tabular}
 \end{table}

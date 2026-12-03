@@ -21,12 +21,6 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{fairpoc_icbc2027}
-D.~S. Shanka and P.~S. Wang, ``{FairPoC}: Non-{IID}-aware proof of contribution
-  for auditable federated learning via {ERC-20} smart contracts,'' in
-  \emph{Proceedings of the IEEE International Conference on Blockchain and
-  Cryptocurrency (ICBC)}, 2027, to appear.
-
 \bibitem{bagdasaryan2020backdoor}
 E.~Bagdasaryan, A.~Veit, Y.~Hua, D.~Estrin, and V.~Shmatikov, ``How to backdoor
   federated learning,'' in \emph{International Conference on Artificial
@@ -92,6 +86,12 @@ N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
   \emph{Distributed Machine Learning Workshop, NeurIPS}, 2022,
   arXiv:2211.04344.
 
+\bibitem{nguyen2026carpediem}
+T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
+  learning period-aware contract-based incentives for federated learning,''
+  \emph{IEEE Transactions on Network Science and Engineering}, vol.~13, pp.
+  10\,863--10\,881, 2026.
+
 \bibitem{shapley1953value}
 L.~S. Shapley, ``A value for $n$-person games,'' \emph{Contributions to the
   Theory of Games}, vol.~2, pp. 307--317, 1953.
@@ -118,6 +118,23 @@ J.~Kang, Z.~Xiong, D.~Niyato, S.~Xie, and J.~Zhang, ``Incentive mechanism for
   reliable federated learning: A joint optimization approach to combining
   reputation and contract theory,'' \emph{IEEE Internet of Things Journal},
   vol.~6, no.~6, pp. 10\,700--10\,714, 2019.
+
+\bibitem{rashid2025tffl}
+M.~M. Rashid, Y.~Xiang, M.~P. Uddin, J.~Tang, K.~Sood, and L.~Gao,
+  ``Trustworthy and fair federated learning via reputation-based consensus and
+  adaptive incentives,'' \emph{IEEE Transactions on Information Forensics and
+  Security}, vol.~20, pp. 2868--2882, 2025.
+
+\bibitem{rashid2026tafl}
+M.~M. Rashid, M.~P. Uddin, Y.~Xiang, K.~Sood, Y.~Zhang, and L.~Gao, ``{TAFL}:
+  Trust-aware federated learning for anomalous client detection, isolation, and
+  recovery,'' \emph{IEEE Transactions on Information Forensics and Security},
+  2026, early access.
+
+\bibitem{chai2026flare}
+J.~Chai, M.~Chen, W.~Zhang, X.~Wang, and J.~Song, ``Federated learning with
+  assured privacy and reputation-driven incentives for internet of vehicles,''
+  \emph{Sensors}, vol.~26, no.~5, p. 1720, 2026.
 
 \bibitem{pocl2024}
 A.~Sokhankhosh and S.~Rouhani, ``Proof-of-collaborative-learning: A
@@ -197,8 +214,8 @@ P.~Blanchard, E.~M. El~Mhamdi, R.~Guerraoui, and J.~Stainer, ``Machine learning
 
 \bibitem{jain1984fair}
 R.~K. Jain, D.-M.~W. Chiu, and W.~R. Hawe, ``A quantitative measure of fairness
-  and discrimination for resource allocation,'' 1984, dEC Technical Report
-  TR-301.
+  and discrimination for resource allocation,'' Digital Equipment Corporation,
+  Tech. Rep. DEC-TR-301, 1984.
 
 \bibitem{feist2019slither}
 J.~Feist, G.~Grieco, and A.~Groce, ``Slither: A static analysis framework for
