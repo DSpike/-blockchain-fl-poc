@@ -292,39 +292,47 @@ the per-round protocol.
   Each client $i$ trains locally, produces $\Delta w_i$\;
   Clients send $\Delta w_i$ to aggregator\;
   Aggregator computes PoC scores $s_i$ (Eq.~\ref{eq:poc})\;
-  Aggregator calls \texttt{submitAndSettle($s_i$)} on-chain\;
-  Contract mints and transfers tokens $\propto s_i$\;
+    Aggregator calls \texttt{submitAndSettle($s_i$)} on-chain
+  (Algorithm~\ref{alg:contract})\;
   $\theta^{(t+1)} \leftarrow \sum_i \frac{s_i}{\sum_j s_j} \theta_i^{(t)}$\;
 }
 \end{algorithm}
 
-The aggregator computes contribution scores and writes them to the
-contract via \texttt{submitAndSettle()}. The smart contract then executes reward
-distribution deterministically and immutably: once scores are posted,
-no party, including the aggregator, can alter the resulting token
-transfer. This makes the distribution step auditable and
-tamper-evident: any participant can verify every reward on-chain. Note
-that score computation itself remains at the aggregator; full
-trustlessness of scoring would require on-chain gradient verification,
-which we identify as future work.
+Once scores are posted, no party, including the aggregator, can alter
+the resulting token transfer.
 
 \subsection{Smart Contract Design}
 
-\texttt{FairPoC.sol} extends ERC-20~\cite{erc20} with three
-externally callable functions beyond the token interface, encoding both
-reward distribution and adversarial defence.
-\texttt{stake()} locks a per-round deposit before training begins.
-\texttt{submitAndSettle()} is called once per round by the aggregator:
-for each client it atomically checks whether the PoC score exceeds
-$30\%$ of equal share (a threshold that tolerates mild underperformance
-while decisively penalising near-zero free-rider scores; sensitivity
-sweep is future work). Clients above receive proportional reward
-plus any slashed tokens; clients below are blacklisted and their stake
-is forfeited to the slash pool.
+\texttt{FairPoC.sol} extends ERC-20~\cite{erc20} with the interface in
+Algorithm~\ref{alg:contract}, which encodes reward distribution and
+adversarial defence in the same atomic call.
+The $30\%$ of equal share threshold tolerates mild underperformance
+while decisively penalising near-zero free-rider scores; a sensitivity
+sweep is future work.
 Because settlement executes atomically on-chain, no trusted party can
-override the slashing decision.
-\texttt{isBlacklisted()} provides a public audit hook.
-Using ERC-20 as the base makes tokens compatible with any EVM wallet.
+override a slashing decision, and using ERC-20 as the base makes the
+tokens compatible with any EVM wallet; \texttt{isBlacklisted()}
+exposes a public audit hook.
+
+\begin{algorithm}[t]
+\caption{\texttt{FairPoC.sol} settlement interface}
+\label{alg:contract}
+\SetKwProg{Fn}{Function}{:}{}
+State: \texttt{balances}, \texttt{stakes}, \texttt{blacklisted}\;
+\Fn{\textnormal{\texttt{stake}}$(t)$}{
+  \textbf{require} \textnormal{sender not blacklisted and solvent}\;
+  move \textsc{Stake} from \texttt{balances} to \texttt{stakes}\;
+}
+\Fn{\textnormal{\texttt{submitAndSettle}}$(c, s, R, t)$}{
+  \textbf{require} \textnormal{sender $=$ aggregator}, $|c| = |s|$\;
+  $\theta \leftarrow 0.3/n$\tcp*{30\% of equal share}
+  \ForEach{$i$}{
+    \lIf{$s_i < \theta$}{\texttt{stakes}$[c_i] \rightarrow$ slash pool; blacklist $c_i$}
+    \lElse{mark $i$ honest}
+  }
+  pay $R + $ slash pool to honest $i$ in proportion to $s_i$\;
+}
+\end{algorithm}
 
 %----------------------------------------------------------------------
 \section{Non-IID-Aware Proof of Contribution}
