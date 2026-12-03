@@ -114,11 +114,11 @@ class subsets), uniform reward policy over-rewards low-contribution
 clients and under-rewards those with rare, high-value
 data~\cite{zhan2021incentive}.
 
-The consequences are practical. A rational client that observes its
+The consequences are practical: a rational client that observes its
 scarce data is rewarded identically to a low-quality contributor will
 reduce participation or withdraw, degrading the
-federation~\cite{song2019profit}. Incentive mechanisms for FL have been
-studied~\cite{wang2020measure, gradient_driven_fairness2021}, but
+federation~\cite{song2019profit}. Mechanisms to prevent this have been
+studied~\cite{wang2020measure, gradient_driven_fairness2021}, but they
 predominantly rely on a central server to distribute rewards with no
 externally verifiable record: participants must trust the server's
 claimed allocation, which is unauditable in cross-organisational
@@ -127,13 +127,13 @@ deployments.
 Blockchain technology offers \emph{auditable} enforcement: once a reward
 distribution rule is encoded in a smart contract, execution is publicly
 verifiable and tamper-evident.
-Behera et al.~\cite{behera2021federated} show that Ethereum smart
-contracts can encode FL incentivization rules based on a scalar
-contribution derived from weight updates. BLADE-FL~\cite{bladefl2022}
-integrates blockchain consensus into a decentralised FL aggregation
-framework. PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution into blockchain consensus.
-The marginal-utility signals these systems rely on track
+Behera et al.~\cite{behera2021federated} encode FL incentivisation rules
+in Ethereum contracts from a scalar contribution read off weight
+updates, while BLADE-FL~\cite{bladefl2022} and
+PoShapley-BCFL~\cite{poshapley2023} go further and move the aggregation
+itself into consensus, the latter folding Shapley-based scores into the
+consensus rule.
+The marginal-utility signals these systems rely on, however, track
 ground-truth data quality weakly and unstably once the model saturates:
 PoShapley-BCFL~\cite{poshapley2023} acknowledges the degradation,
 GTG-Shapley~\cite{gtgshapley2022} returns zero for every participant in
@@ -225,8 +225,7 @@ training through a multi-winner rule, and
 PoShapley-BCFL~\cite{poshapley2023} folds Shapley-based scores into the
 consensus itself. Each therefore needs a bespoke chain. Behera et
 al.~\cite{behera2021federated} stay on standard Ethereum but reduce
-contribution to a scalar read off weight-update magnitude. BLADE-FL and
-PoCL serve as baselines here (\S\ref{subsec:setup}).
+contribution to a scalar read off weight-update magnitude.
 
 FLock~\cite{dong2022flock} proposes on-chain
 stake-and-slash for FL defence via smart contracts, where validators
@@ -651,23 +650,23 @@ $\alpha_D \in \{0.1, 0.5, 1.0\}$, with the largest gap at $\alpha_D = 0.1$
 accuracy-only weighting ignores contribution diversity. TMC-Shapley is
 weakest on this axis, between 0.406 and 0.449 at every level, less than
 half FairPoC's and below what uniform allocation attains in each case:
-marginal contributions collapse
-toward one another as the model saturates, so the allocation stops
-tracking data quality even where accuracy stays within 1.4 points of
-FedAVG. At $\alpha_D = 10.0$
-(near-IID), FedAVG attains the maximum of 1.000 because uniform rewards
-are trivially optimal when all clients hold balanced data; FairPoC reaches
-0.972 in this regime. The two Byzantine-robust baselines trade fairness
-for robustness: FLTrust falls to 0.533 at $\alpha_D = 0.1$ and Multi-Krum
-is capped near 0.9 at every setting, since both discard or equalise
-updates rather than scoring them.
-On FashionMNIST FairPoC leads only at $\alpha_D = 0.5$ (0.992 vs.\ 0.976)
-and trails elsewhere by at most $0.047$. Only the $\alpha_D = 0.1$ gap
-falls outside one standard deviation, and it is analysed in
-\S\ref{sec:limitations}.
-The $\alpha_D = 0.1$ shortfall arises because near-single-class clients
-produce similarly scaled gradient norms regardless of data volume, causing
-the PoC score to misalign with the volume-weighted GT (see \S\ref{sec:limitations}).
+marginal contributions collapse toward one another as the model
+saturates, so the allocation stops tracking data quality even where
+accuracy stays within 1.4 points of FedAVG. The two Byzantine-robust
+baselines trade fairness for robustness instead, FLTrust falling to
+0.533 at $\alpha_D = 0.1$ and Multi-Krum capped near 0.9 at every
+setting, since both discard or equalise updates rather than scoring
+them. Only at $\alpha_D = 10.0$ does FedAVG take the column, reaching the
+maximum of 1.000 because uniform rewards are trivially optimal when all
+clients hold balanced data, against FairPoC's 0.972.
+
+FashionMNIST is harder for FairPoC. It leads only at $\alpha_D = 0.5$
+(0.992 vs.\ 0.976) and trails elsewhere by at most $0.047$, and only the
+$\alpha_D = 0.1$ gap falls outside one standard deviation. That shortfall
+arises because near-single-class clients produce similarly scaled
+gradient norms regardless of data volume, so the PoC score misaligns
+with the volume-weighted GT (\S\ref{sec:limitations}).
+
 On accuracy FairPoC is best in 5 of 8 configurations. In the other
 three it is beaten by 0.1 points, by BLADE-FL on CIFAR-10 at
 $\alpha_D = 10.0$ and on FashionMNIST at $\alpha_D = 1.0$, and by FedAVG on
