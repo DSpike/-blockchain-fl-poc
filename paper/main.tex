@@ -246,11 +246,8 @@ subjective-logic reputation from time-decayed counts of positive and
 negative interactions, weights it by data quality (Earth Mover's
 Distance), performance and reliability, and distributes rewards through
 six Solidity contracts using cooperative game theory with Nash, Pareto
-and core guarantees. TAFL~\cite{rashid2026tafl} extends the same
-reputation machinery into a detection, probationary-isolation and
-gated-reintegration lifecycle, committing reward tuples to an auditable
-ledger. Both are non-IID aware and both enforce rewards on chain, so
-FairPoC does not claim novelty from that combination.
+and core guarantees. It is non-IID aware and enforces rewards on
+chain, so FairPoC does not claim novelty from that combination.
 
 The distinction lies in what the score measures. Reputation in TFFL
 accumulates from whether an update was \emph{flagged} by an attack
@@ -550,7 +547,7 @@ We evaluate on CIFAR-10~\cite{krizhevsky2009learning} (ResNet-8) and
 FashionMNIST~\cite{xiao2017fashion} (3-layer CNN), partitioned across
 10 clients via Dirichlet($\alpha_D$) with
 $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$; lower values indicate more
-extreme heterogeneity (Fig.~\ref{fig:data_dist}, $\alpha_D{=}0.1$).
+extreme heterogeneity.
 Ten clients is a deliberate choice rather than a computational limit.
 Stake-and-slash presupposes an enrolled, accountable participant with
 capital at risk, which describes a cross-silo federation of organisations
@@ -602,14 +599,6 @@ proportional to data quality rather than equal across clients, and falls
 toward $1/n$ as the ratios spread. Because $\mathrm{gt}_i$ is derived
 solely from the data partition, the metric is independent of any
 scoring method.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figs/data_distribution_alpha01.png}
-  \caption{Class distribution across 10 clients at $\alpha_D=0.1$.
-    Rows are clients; columns are classes.}
-  \label{fig:data_dist}
-\end{figure}
 
 \subsection{Main Results}
 
@@ -776,7 +765,7 @@ GradScale pays the attacker $1.42\times$.
 
 Manipulating a contribution metric in order to inflate one's own share
 of the reward pool is an established attack
-class~\cite{fragility2025contrib}. Our concern is
+class~\cite{fragility2025contrib, ace2024attack}. Our concern is
 narrower: the specific form this takes when the metric is a gradient
 magnitude, and what removes it.
 
@@ -959,6 +948,19 @@ and the slope is the per-client marginal cost of classification,
 slashing and reward transfer. Deployment costs $1{,}403{,}789$ gas once.
 At 30 Gwei and ETH = \$3{,}000, a 10-client round costs \$32.15 on
 Ethereum mainnet, or about \$0.32 on an L2 rollup.
+
+The costs in Table~\ref{tab:gas} are quoted at Ethereum mainnet
+prices, an upper bound rather than the intended setting.
+Stake-and-slash presupposes an enrolled participant with capital at
+risk, so the deployment target is a permissioned EVM chain whose
+validators are the consortium members themselves, running a
+proof-of-authority protocol such as QBFT under Hyperledger Besu.
+\texttt{FairPoC.sol} is plain EVM bytecode over a standard ERC-20
+base, so the same contract runs there, and on an L2 rollup, without
+the gas market that sets the dollar figures above. Gas still bounds
+throughput where it carries no price, and a consortium chain sets its
+own block limit to accommodate the 5.0M that a 200-client round
+consumes.
 
 \begin{table}[t]
 \caption{Measured on-chain gas cost of \texttt{FairPoC.sol}
