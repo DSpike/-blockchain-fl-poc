@@ -16,13 +16,12 @@
 \citation{behera2021federated}
 \citation{rashid2025tffl}
 \citation{nguyen2026carpediem}
-\citation{wang2020measure,gradient_driven_fairness2021}
 \citation{he2026blockflmd2c}
 \citation{nguyen2026carpediem}
 \citation{rashid2025tffl}
-\citation{rashid2025tffl,dong2022flock}
 \providecommand \oddpage@label [2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\citation{rashid2025tffl,dong2022flock}
 \citation{shapley1953value,song2019profit,wang2020measure}
 \citation{gtgshapley2022}
 \citation{geimer2025volatility}
@@ -44,11 +43,11 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Reputation-Based Trust and Incentives in Blockchain FL}{2}{subsection.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}System Design}{2}{section.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Architecture Overview}{2}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Smart Contract Design}{2}{subsection.3.2}\protected@file@percent }
 \citation{poshapley2023}
 \citation{rashid2025tffl}
 \@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces FairPoC Training Protocol}}{3}{algocf.1}\protected@file@percent }
 \newlabel{alg:fairpoc}{{1}{3}{Architecture Overview}{algocf.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Smart Contract Design}{3}{subsection.3.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {IV}Non-IID-Aware Proof of Contribution}{3}{section.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}PoC Score}{3}{subsection.4.1}\protected@file@percent }
 \newlabel{eq:poc}{{1}{3}{PoC Score}{equation.1}{}}
@@ -62,9 +61,6 @@
 \newlabel{rem:integrity}{{1}{3}{Contract Integrity Property}{remark.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Gradient Norm Stability}{3}{subsection.5.2}\protected@file@percent }
 \newlabel{rem:stability}{{2}{3}{Gradient Norm Stability (empirical)}{remark.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Magnitude-Linear Rewards Are Unbounded}{3}{subsection.5.3}\protected@file@percent }
-\newlabel{subsec:tffl}{{\mbox  {V-C}}{3}{Magnitude-Linear Rewards Are Unbounded}{subsection.5.3}{}}
-\newlabel{eq:tffl}{{3}{3}{Magnitude-Linear Rewards Are Unbounded}{equation.3}{}}
 \citation{chai2026flare}
 \citation{krizhevsky2009learning}
 \citation{xiao2017fashion}
@@ -76,6 +72,9 @@
 \citation{cao2020fltrust}
 \citation{blanchard2017krum}
 \citation{jain1984quantitative}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Magnitude-Linear Rewards Are Unbounded}{4}{subsection.5.3}\protected@file@percent }
+\newlabel{subsec:tffl}{{\mbox  {V-C}}{4}{Magnitude-Linear Rewards Are Unbounded}{subsection.5.3}{}}
+\newlabel{eq:tffl}{{3}{4}{Magnitude-Linear Rewards Are Unbounded}{equation.3}{}}
 \newlabel{prop:tffl}{{1}{4}{Magnitude-Linear Reward}{proposition.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Gradient Norm Decoupling at Extreme Non-IID}{4}{subsection.5.4}\protected@file@percent }
 \newlabel{subsec:decoupling}{{\mbox  {V-D}}{4}{Gradient Norm Decoupling at Extreme Non-IID}{subsection.5.4}{}}
@@ -95,12 +94,12 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Correlation of each contribution signal with the data-quality ground truth $\mathrm  {gt}_i$ over training (CIFAR-10, $\alpha _D{=}0.1$). GradNorm holds Pearson $r\approx 0.85$ and Spearman $\rho \approx 0.71$ throughout; LOO, sampled every tenth round, sits at $r\approx 0.70$ with $\rho $ fluctuating between $0.38$ and $0.64$.}}{5}{figure.2}\protected@file@percent }
 \newlabel{fig:stability}{{2}{5}{Correlation of each contribution signal with the data-quality ground truth $\mathrm {gt}_i$ over training (CIFAR-10, $\alpha _D{=}0.1$). GradNorm holds Pearson $r\approx 0.85$ and Spearman $\rho \approx 0.71$ throughout; LOO, sampled every tenth round, sits at $r\approx 0.70$ with $\rho $ fluctuating between $0.38$ and $0.64$}{figure.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Convergence Stability of the Gradient Norm Signal}{5}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adversarial Robustness}{5}{subsection.6.4}\protected@file@percent }
-\newlabel{subsec:adversarial}{{\mbox  {VI-D}}{5}{Adversarial Robustness}{subsection.6.4}{}}
 \citation{ace2024attack,fragility2025contrib}
 \citation{nguyen2026carpediem}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip.}}{6}{table.3}\protected@file@percent }
 \newlabel{tab:adversarial}{{III}{6}{Adversarial robustness ($\alpha _D{=}0.1$, CIFAR-10, 1 attacker / 10 clients). Over-reward $=$ attacker reward share $\div $ $1/n$. Net-gain ${<}1.0{\times }$: economically irrational to attack. Bold = best per attack. FairPoC-MC uses median-clip}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Adversarial Robustness}{6}{subsection.6.4}\protected@file@percent }
+\newlabel{subsec:adversarial}{{\mbox  {VI-D}}{6}{Adversarial Robustness}{subsection.6.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Beyond FairPoC: Manipulating a Published CLP Detector}{6}{subsection.6.5}\protected@file@percent }
 \newlabel{subsec:clp}{{\mbox  {VI-E}}{6}{Beyond FairPoC: Manipulating a Published CLP Detector}{subsection.6.5}{}}
 \newlabel{eq:fgn}{{5}{6}{Beyond FairPoC: Manipulating a Published CLP Detector}{equation.5}{}}

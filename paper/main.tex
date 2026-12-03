@@ -145,33 +145,37 @@ al.~\cite{behera2021federated} and in TFFL~\cite{rashid2025tffl}, reward
 weight-update magnitude directly, a primitive that is unbounded under
 inflation (Proposition~\ref{prop:tffl}) and that also feeds the
 critical-period detector of R3T~\cite{nguyen2026carpediem}.
-Multidimensional scores combining reputation, data size, gradient
-diversity and model performance~\cite{wang2020measure,
-gradient_driven_fairness2021} do improve fairness under heterogeneity,
-but they assume a trusted coordinator and are not enforced on chain.
+The two failures run in opposite directions, one vanishing as the model
+converges and the other growing without bound as a client inflates its
+update, so a usable signal must survive both.
+How fairness is judged is a separate weakness. Where it is reported at
+all it is usually the dispersion of payouts, such as the Gini
+coefficient used by He~\cite{he2026blockflmd2c}, which is minimised by
+paying every client the same regardless of contribution, or the
+agreement between reward and the system's own score, which cannot
+detect a mis-specified score.
 
 We address these gaps with \textbf{FairPoC}:
 \begin{enumerate}
   \item We score clients by normalised gradient norm, a
         heterogeneity-driven quantity that does not vanish once the
-        global model saturates and that tracks ground-truth data
-        quality more closely, and far more stably, than Shapley or
-        leave-one-out margins (Fig.~\ref{fig:stability}).
+        global model saturates, tracks ground-truth data quality more
+        closely than Shapley allocations (Table~\ref{tab:cifar10}), and
+        follows it far more stably than leave-one-out margins
+        (Fig.~\ref{fig:stability}).
   \item Allocations are judged by GT-Fairness, which measures
         agreement between reward and \emph{ground-truth} data quality
-        rather than between reward and the system's own score, and so
-        differs from dispersion measures such as the Gini coefficient
-        of payouts~\cite{he2026blockflmd2c}, minimised by paying every
-        client equally regardless of contribution
+        rather than between reward and the system's own score
         (Section~\ref{subsec:setup}).
   \item We characterise the self-amplifying failure mode of max-norm
         scoring under gradient inflation, find the same weakness in a
         published critical-period detector~\cite{nguyen2026carpediem}
         that gates bonus payment on gradient norms and in
         TFFL~\cite{rashid2025tffl}, whose payment is unbounded in the
-        submitted norm (Proposition~\ref{prop:tffl}), and show that
-        median-clip normalisation bounds both
-        (Section~\ref{subsec:clp}).
+        submitted norm (Proposition~\ref{prop:tffl}). Median-clip
+        normalisation removes the attack on the detector
+        (Section~\ref{subsec:clp}) and bounds the same primitive in
+        FairPoC (Section~\ref{subsec:adversarial}).
   \item Enforcement runs through standard ERC-20 interfaces with no
         custom consensus and measured gas costs
         (Section~\ref{subsec:gas}); we claim deployment practicality
