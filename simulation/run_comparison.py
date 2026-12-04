@@ -196,6 +196,10 @@ def run_comparison(cfg, save_csv=True):
             alpha=cfg["alpha_dirichlet"],
             num_clients=cfg["num_clients"],
             batch_size=cfg["local_batch_size"],
+            # The Dirichlet draw follows the run seed, so a seed sweep
+            # re-draws the split instead of varying only the model init.
+            # Defaults to cfg["seed"] = 42, the submitted partition.
+            partition_seed=cfg.get("partition_seed", cfg["seed"]),
             # Optional: absent from cfg -> loader default (2), so runs that
             # do not set it stay bit-identical to the submitted results.
             # Needed at large n, where 2 persistent workers per client

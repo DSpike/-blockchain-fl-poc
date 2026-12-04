@@ -21,14 +21,16 @@ def get_fashionmnist_transforms():
 
 
 def build_client_loaders(alpha, num_clients, batch_size,
-                         data_root="./data/cache", val_size=2000):
+                         data_root="./data/cache", val_size=2000,
+                         partition_seed=42):
     train_tf, test_tf = get_fashionmnist_transforms()
     train_ds = datasets.FashionMNIST(data_root, train=True,
                                      download=True, transform=train_tf)
     test_ds  = datasets.FashionMNIST(data_root, train=False,
                                      download=True, transform=test_tf)
 
-    partitions = dirichlet_partition(train_ds, num_clients, alpha)
+    partitions = dirichlet_partition(train_ds, num_clients, alpha,
+                                     seed=partition_seed)
 
     client_loaders = [
         DataLoader(Subset(train_ds, idxs), batch_size=batch_size,

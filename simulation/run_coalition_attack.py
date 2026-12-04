@@ -44,10 +44,11 @@ ATTACKS         = ["coalition_freerider", "coalition_gradscale", "coalition_labe
 METHODS         = ["fedavg", "fltrust", "krum", "ours", "ours_mc"]
 
 
-def _build_loaders(alpha, num_clients, batch_size):
+def _build_loaders(alpha, num_clients, batch_size, partition_seed=42):
     from data.cifar10_loader import build_client_loaders
     return build_client_loaders(alpha=alpha, num_clients=num_clients,
-                                batch_size=batch_size, num_workers=0)
+                                batch_size=batch_size, num_workers=0,
+                                partition_seed=partition_seed)
 
 
 def _build_model():
@@ -246,7 +247,8 @@ def main():
     }
 
     client_loaders, val_loader, partitions, full_val_loader, targets = \
-        _build_loaders(ALPHA_D, NUM_CLIENTS, LOCAL_BATCH_SIZE)
+        _build_loaders(ALPHA_D, NUM_CLIENTS, LOCAL_BATCH_SIZE,
+                       partition_seed=seed)
 
     rows = []
     for m_size in COALITION_SIZES:

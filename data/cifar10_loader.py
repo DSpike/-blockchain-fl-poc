@@ -51,12 +51,13 @@ def dirichlet_partition(dataset, num_clients, alpha, seed=42,
 
 
 def build_client_loaders(alpha, num_clients, batch_size, data_root="./data/cache",
-                         val_size=2000, num_workers=2):
+                         val_size=2000, num_workers=2, partition_seed=42):
     train_tf, test_tf = get_cifar10_transforms()
     train_ds = datasets.CIFAR10(data_root, train=True, download=True, transform=train_tf)
     test_ds  = datasets.CIFAR10(data_root, train=False, download=True, transform=test_tf)
 
-    partitions = dirichlet_partition(train_ds, num_clients, alpha)
+    partitions = dirichlet_partition(train_ds, num_clients, alpha,
+                                     seed=partition_seed)
 
     pw = num_workers > 0
     client_loaders = [

@@ -32,7 +32,8 @@ def get_svhn_transforms():
 
 
 def build_client_loaders(alpha, num_clients, batch_size,
-                         data_root="./data/cache", val_size=2000):
+                         data_root="./data/cache", val_size=2000,
+                         partition_seed=42):
     train_tf, test_tf = get_svhn_transforms()
 
     train_ds = datasets.SVHN(data_root, split="train",
@@ -43,6 +44,7 @@ def build_client_loaders(alpha, num_clients, batch_size,
     # SVHN stores labels as .labels (numpy array), not .targets
     all_labels = np.array(train_ds.labels, dtype=np.int64)
     partitions  = dirichlet_partition(train_ds, num_clients, alpha,
+                                      seed=partition_seed,
                                       targets_override=all_labels)
 
     client_loaders = [

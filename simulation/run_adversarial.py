@@ -52,13 +52,15 @@ STAKE_AMOUNT       = 1000   # tokens staked per client per round
 SLASH_THRESHOLD    = 0.30   # slash if score < 30% of equal share (1/n)
 
 
-def _build_loaders(dataset, alpha, num_clients, batch_size):
+def _build_loaders(dataset, alpha, num_clients, batch_size,
+                   partition_seed=42):
     if dataset == "cifar10":
         from data.cifar10_loader import build_client_loaders
     else:
         from data.fashionmnist_loader import build_client_loaders
     return build_client_loaders(alpha=alpha, num_clients=num_clients,
-                                batch_size=batch_size)
+                                batch_size=batch_size,
+                                partition_seed=partition_seed)
 
 
 def _build_model(dataset="cifar10"):
@@ -265,7 +267,8 @@ def run_dataset(dataset, cfg, device, attacks):
 
     client_loaders, val_loader, partitions, full_val_loader, targets = \
         _build_loaders(dataset, cfg["alpha_dirichlet"],
-                       cfg["num_clients"], cfg["local_batch_size"])
+                       cfg["num_clients"], cfg["local_batch_size"],
+                       partition_seed=cfg.get("partition_seed", cfg["seed"]))
 
     results = {}
     for attack in attacks:
