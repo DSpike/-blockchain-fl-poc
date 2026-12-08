@@ -481,18 +481,24 @@ a compromised aggregator cannot reverse it.
 
 \subsection{Architecture Overview and Trust Assumptions}
 
-FairPoC involves three roles: \emph{clients}, a semi-trusted
-\emph{aggregator}, and an \emph{immutable smart contract} deployed
-on an EVM-compatible blockchain.
+FairPoC involves three roles: clients, a semi-trusted aggregator, and
+an immutable smart contract deployed on an EVM-compatible blockchain.
 Clients hold private training data and submit model updates each
 round.
-The aggregator collects updates, computes PoC scores, and submits
-them on-chain; it is the single point of contact with the contract
-but \emph{cannot influence the outcome}: reward and slash decisions
-are computed deterministically by the contract code from the
-submitted scores and enforced atomically, so a dishonest or
-compromised aggregator cannot over-pay, under-slash, or retroactively
-alter any distribution.
+The aggregator collects updates, computes PoC scores and submits them
+on chain.
+It is the single point of contact with the contract, and its power
+ends there: reward and slash decisions are computed deterministically
+by the contract from the scores it receives and enforced in one
+atomic transaction, so a dishonest or compromised aggregator can
+neither over-pay, under-slash, nor alter a distribution after the
+fact.
+What the chain does not attest, however, is that those scores were
+computed correctly.
+The contract enforces faithful settlement of what it is given rather
+than the integrity of the measurement behind it, and the adversary of
+Section~\ref{subsec:threat} is accordingly a malicious client rather
+than a malicious aggregator.
 The blockchain provides global, tamper-resistant state: every round's
 scores, reward transfers, and slash events are permanently logged
 and auditable by any participant.
@@ -504,8 +510,9 @@ that rely on the aggregator to correctly apply the filter.
 The economic stakes in \texttt{FairPoC.sol} make rational deviations
 unprofitable without any assumption on the aggregator's honesty.
 
-Algorithm~\ref{alg:fairpoc} shows the full per-round protocol
-including staking, contribution scoring, slashing, and reward
+These three roles interact once per round, and in a fixed order.
+Algorithm~\ref{alg:fairpoc} sets that protocol out in full, from
+staking through contribution scoring and slashing to reward
 distribution.
 
 \begin{algorithm}[t]
@@ -721,8 +728,8 @@ settlement rule can be read independently of the training loop.
 
 The two-function decomposition (\texttt{\_classifyAndSlash} and
 \texttt{\_distribute}, implemented as \texttt{internal} helpers to
-stay within the EVM's 16-variable stack limit) is the key structural
-change from the conference version.
+stay within the EVM's 16-variable stack limit) is what keeps each
+function inside that limit.
 It enables Slither static analysis without stack-depth errors and
 makes the slash logic independently verifiable
 (Section~\ref{sec:contract_verification}).
@@ -759,6 +766,7 @@ assumption the enrolment step already makes, and it gives
 deterministic finality, so settlement is final in the round that
 produced it rather than probabilistically final some blocks later.
 
+Neither alternative serves as well.
 Proof of work is unsuitable because probabilistic finality would
 leave a slashing decision reversible by reorganisation, and proof of
 stake adds a second, unrelated staking economy on top of the one the
@@ -1208,6 +1216,11 @@ self-limiting effect.
 
 \subsection{Gradient Norm Non-Degeneracy}
 
+Faithful settlement is of little use if the scores being settled stop
+distinguishing clients, which is what happens to leave-one-out margins
+late in training.
+The gradient norm does not share that fate.
+
 \begin{proposition}[Gradient Norm is Non-Degenerate at Convergence]
 \label{prop:nondegen}
 Let the global model $\theta^{(t)}$ converge to a neighbourhood of
@@ -1243,6 +1256,9 @@ Proposition~\ref{prop:gradnorm_limit}.
 
 \subsection{Gradient Norm Decoupling at Extreme Non-IID}
 \label{subsec:decoupling}
+
+The same signal has a limit, however, and it is approached from the
+opposite direction: not from convergence, but from heterogeneity.
 
 \begin{proposition}[Gradient Norm Decouples from Data Volume]
 \label{prop:gradnorm_limit}
@@ -1317,7 +1333,8 @@ slashed, so
   \label{eq:honest_utility}
 \end{equation}
 
-A free-rider that is slashed in its first round keeps the model it
+To see what that inequality demands, consider a free-rider.
+Slashed in its first round, it keeps the model it
 received that round and leaves. Writing $w(t)$ for the value of the
 global model as at round $t$ outside the protocol, its payoff is
 $r_a^{(1)} + v + w(1) - K$, and since a zero update scores
@@ -1806,8 +1823,11 @@ PoCL              & $57.30{\pm}0.51$ & $\mathbf{0.6043}{\pm}0.0079$ & $\mathbf{3
 
 \subsection{Convergence Stability of Gradient Norm}
 
-Fig.~\ref{fig:stability} tracks the per-client gradient norm and the
-leave-one-out margin across the 50 rounds on CIFAR-10 at
+Those results rest on a signal that must stay informative for all 50
+rounds, since a score that decays towards uniform cannot slash a
+free-rider late in training.
+Fig.~\ref{fig:stability} therefore tracks the per-client gradient norm
+against the leave-one-out margin across the rounds, on CIFAR-10 at
 $\alpha_D{=}0.1$.
 The gradient norms stay ordered by client and bounded away from zero
 throughout, while the LOO margins contract towards zero from round 30
@@ -1834,8 +1854,10 @@ where a Shapley or LOO signal no longer does.
 \subsection{Adversarial Robustness}
 \label{subsec:adversarial}
 
-A key limitation of purely off-chain FL defences is reliance on a
-trusted aggregator.
+Everything above assumes clients that behave.
+We turn now to clients that do not, and to the property that
+distinguishes on-chain settlement from a purely off-chain defence:
+the latter relies throughout on a trusted aggregator.
 FairPoC addresses this via stake-and-slash encoded atomically in
 \texttt{FairPoC.sol}: the contract enforces the slashing rule
 immutably: no trusted party can override it.
@@ -2136,8 +2158,8 @@ Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
 \parbox{\columnwidth}{\footnotesize CIFAR-10, $\alpha_D{=}0.1$, 40 rounds, 1 attacker among 10 clients, $\tau{=}0.05$, mean$\pm$std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction, and so report post-warmup detections only.}
 \end{table}
 
-Three observations follow. First, the \emph{fixed} arm is a control and
-behaves as predicted: a constant inflation scales FGN by a constant and
+Three features of the result are worth separating.
+The fixed arm is a control and behaves as predicted: a constant inflation scales FGN by a constant and
 leaves the relative change unchanged, so it triggers no post-warmup
 critical round. The effect therefore comes from ramping rather than from
 inflation as such. Second, the adaptive attacker holds the window open in
@@ -2149,7 +2171,8 @@ correction that bounds GradScale in Section~\ref{subsec:adversarial},
 removes the extension entirely: no post-warmup critical round, no
 measurable drain, and accuracy within noise of the attack-free arm.
 
-Four limitations bound these results. The attack is conspicuous:
+The result is bounded in four ways, however.
+The attack is conspicuous:
 holding the window open costs $59.8$ accuracy points, taking the global
 model from $69.7\%$ to $9.9\%$, which any operator monitoring validation
 accuracy would detect. The claim is therefore that the bonus channel can
@@ -2173,8 +2196,11 @@ level on one dataset.
   \label{fig:ablation_beta}
 \end{figure}
 
-Fig.~\ref{fig:ablation_beta} shows the sensitivity of accuracy and
-GT-Fairness to $\beta_p$ across four heterogeneity levels
+Both the scale result of Section~\ref{subsec:scale50} and the
+decoupling of Corollary~\ref{cor:degrade} point at the same
+coefficient, so its setting deserves evidence rather than assertion.
+Fig.~\ref{fig:ablation_beta} accordingly shows how accuracy and
+GT-Fairness respond to $\beta_p$ across the four heterogeneity levels
 ($\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$).
 For moderate and strong non-IID settings ($\alpha_D = 0.5$ and $1.0$),
 GT-Fairness peaks exactly at $\beta_p = 0.3$
@@ -2195,8 +2221,11 @@ accuracy, justifying our default.
 \subsection{TMC-Shapley Comparison}
 \label{subsec:shapley}
 
-Table~\ref{tab:shapley} compares FairPoC to TMC-Shapley on accuracy
-and GT-Fairness.
+The comparison so far has been against scoring rules of the same
+asymptotic cost.
+Table~\ref{tab:shapley} sets FairPoC instead against TMC-Shapley, the
+approximation of the signal that Section~\ref{sec:related} identified
+as the principled one, on accuracy and GT-Fairness.
 Despite running $T{=}20$ Monte Carlo permutations per round
 ($O(n{\times}T)$ vs.\ FairPoC's $O(n)$), TMC-Shapley achieves
 substantially \emph{lower} GT-Fairness: $0.404$ at $\alpha_D{=}0.1$
@@ -2291,7 +2320,7 @@ the scales evaluated here.
 \section{Smart Contract Static Analysis and Invariant Checking}
 \label{sec:contract_verification}
 
-We verify \texttt{FairPoC.sol} through two complementary methods:
+We analyse \texttt{FairPoC.sol} through two complementary methods:
 Slither static analysis~\cite{feist2019slither} and manual proof
 of four invariants that must hold for any deployment.
 
@@ -2492,38 +2521,41 @@ captured.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented FairPoC, a federated learning system that enforces
-non-IID-aware contribution rewards via ERC-20 smart contracts with
-auditable, tamper-evident distribution and blockchain-native
-adversarial defence.
-The core technical contributions are:
-(1)~normalised gradient norm as a convergence-robust contribution
-signal, addressing the acknowledged limitation of Shapley and
-LOO-based methods;
-(2)~stake-and-slash encoded atomically in a smart contract,
-providing formally-proven economic deterrence against rational FL
-adversaries, the first such proof in the blockchain-FL literature;
-(3)~a formal characterisation of the GradScale self-amplifying
-failure mode in max-norm scoring and its elimination via
-median-clip normalisation.
-A fourth contribution frames the other three: the ceiling that equal
-payment attains follows from the data partition alone
-(Section~\ref{sec:attainable}), matches the measured FedAVG score to
-within $8 \times 10^{-9}$ in all sixteen configurations, and leaves
-less than $0.05$ of room in 84 to 100 per cent of partitions once
-$\alpha_D$ reaches $0.5$.
-Evaluation on CIFAR-10 and FashionMNIST with 3 independent seeds
-places FairPoC inside that range rather than above it: it raises
-accuracy over FedAVG by $3.9$ points at 50 clients and $1.9$ points at
-10 under severe heterogeneity, and captures $71.9\%$ of the attainable
-fairness range on CIFAR-10 at $\alpha_D{=}0.1$, while at a headroom of
-$0.351$ it gives ground to equal payment and at $0.657$ to an
-accuracy-only rule.
-The Nash equilibrium proof establishes that honest participation
-is the dominant strategy for any rational client under
-stake-and-slash.
-Deploying on standard ERC-20 requires no custom consensus,
-making FairPoC practically deployable on any EVM-compatible chain.
+FairPoC couples a non-IID-aware contribution score to an ERC-20
+contract that settles rewards and slashes stake in one atomic
+transaction, so an allocation is enforced rather than promised.
+The result that frames the rest is prior to the mechanism itself.
+The fairness ceiling that equal payment attains follows from the data
+partition alone, it reproduces the measured FedAVG score to within
+$8 \times 10^{-9}$ in all sixteen configurations, and across 1600
+partitions it leaves less than $0.05$ of room in $84\%$ to $100\%$ of
+draws once $\alpha_D$ reaches $0.5$.
+An operator can therefore decide whether contribution scoring is worth
+running at all before training anything.
+Within the range where room does exist, FairPoC raises accuracy over
+FedAVG by $3.9$ points at 50 clients and $1.9$ at 10 under severe
+heterogeneity and captures $71.9\%$ of the attainable fairness range.
+A Nash equilibrium analysis establishes honest participation as the
+dominant strategy under stake-and-slash, and a lemma shows that
+median-clip normalisation removes the self-amplification that max-norm
+scoring admits.
+Settlement costs 5.3M gas for a 200-client round and requires no
+consensus protocol of its own.
+
+That range is narrow, however, and its boundaries are as much a
+result as the gains inside it.
+Above a headroom of roughly $0.1$ the gradient-norm signal decouples
+from data volume and an accuracy-only rule allocates better, with
+$\beta_p$ held at $0.3$ for every client count as the identified
+cause.
+The equilibrium result rests in addition on two premises the
+experiments do not test, and the attacks evaluated here follow fixed
+strategies rather than adapting to the defence they face.
+Three directions follow directly from those boundaries: making
+$\beta_p$ a function of the client count, measuring the
+false-positive slash rate over re-drawn partitions, and evaluating
+adversaries that target the median clip and the slash threshold
+themselves.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
