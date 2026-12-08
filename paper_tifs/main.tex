@@ -113,7 +113,7 @@ The security of machine learning systems has been studied extensively
 from the perspective of data poisoning, model inversion, and
 membership inference~\cite{bagdasaryan2020backdoor,bhagoji2019analyzing}.
 Yet a largely overlooked attack surface in federated learning (FL) is
-the \emph{reward mechanism} itself.
+the reward mechanism itself.
 As FL moves from academic settings into open cross-organisational
 marketplaces, where mutually distrusting participants contribute
 data and compute in exchange for token rewards, rational adversaries
@@ -147,7 +147,7 @@ consensus protocols that limit real-world deployability.
 Existing on-chain stake-and-slash systems for FL (e.g.\
 FLock~\cite{dong2022flock}) are engineering artifacts: they
 demonstrate economic deterrence empirically but do not prove it.
-Critically, no existing work \emph{formally proves} that a
+Critically, no existing work formally proves that a
 specific contribution score coupled to a smart contract creates a
 Nash equilibrium in which honest participation is the dominant
 strategy for any rational client.
@@ -155,8 +155,8 @@ strategy for any rational client.
 A second challenge compounds the first: under non-IID data
 distributions (the norm in real deployments, where each client holds
 a skewed, domain-specific data slice), standard contribution metrics
-based on Shapley values or leave-one-out (LOO) accuracy
-\emph{collapse to zero} as the global model
+based on Shapley values or leave-one-out (LOO) accuracy collapse to
+zero as the global model
 converges~\cite{poshapley2023}.
 This means that by late training, every client looks equally
 valuable regardless of actual data quality, making contribution-based
@@ -180,9 +180,8 @@ choice of partition.
 We address all three with \textbf{FairPoC}.
 The central design insight is that normalised gradient norm,
 unlike Shapley or LOO margins, is an intrinsic property of each
-client's local data distribution that \emph{does not depend on other
-clients' contributions} and therefore remains non-degenerate throughout
-training.
+client's local data distribution, independent of what any other client
+submits, and therefore remains non-degenerate throughout training.
 We encode a PoC score combining gradient norm and validation accuracy
 directly in an ERC-20 smart contract, where the same score that
 determines each client's reward also serves as tamper-proof,
@@ -253,6 +252,21 @@ This paper makes the following contributions:
         contribution~1 to be settings in which no scoring rule can
         improve on equal payment, and are reported as such.
 \end{enumerate}
+
+The remainder of the paper is organised as follows.
+Section~\ref{sec:related} reviews contribution measurement, incentive
+mechanisms and blockchain-assisted FL.
+Section~\ref{sec:design} describes the architecture, the contract and
+the deployment target, and Section~\ref{sec:poc} defines the PoC score.
+Section~\ref{sec:attainable} derives the range within which any
+contribution-scoring rule can improve on equal payment, which bounds
+everything that follows.
+Sections~\ref{sec:theory} and~\ref{sec:gametheory} give the
+settlement guarantees and the equilibrium result.
+Section~\ref{sec:experiments} reports the evaluation,
+Section~\ref{sec:contract_verification} the contract analysis, and
+Sections~\ref{sec:limitations} and~\ref{sec:conclusion} the
+limitations and the conclusions.
 
 % ==================================================================
 % EXTENSION STATEMENT, DISABLED 2026-10-27.
@@ -2413,30 +2427,34 @@ constructor), no subsequent call can change who holds this privilege.
 \section{Limitations}
 \label{sec:limitations}
 
-\textbf{Testnet only.}
-FairPoC is evaluated on a local Ganache testnet; gas price
-variability and latency on a public chain are not captured.
-Score computation remains at the aggregator; on-chain gradient
-verification for fully trustless scoring is not implemented.
+Several limitations bound what this paper establishes.
 
-\textbf{Extreme non-IID.}
-At $\alpha_D = 0.1$ on FashionMNIST, FairPoC's GT-Fairness
-falls below FedAVG: when clients are near-single-class, gradient
-norms are controlled by the dominant class gradient rather than
-data volume (Proposition~\ref{prop:gradnorm_limit}).
-At $\alpha_D \geq 0.5$ FairPoC leads on CIFAR-10 and on FashionMNIST
-at $\alpha_D{=}0.5$; on FashionMNIST at $\alpha_D \in \{1.0, 10.0\}$
-and on CIFAR-10 at $\alpha_D{=}10.0$ it trails FedAVG by at most
-$0.034$, in every case at an operating point where the attainable
-ceiling is $0.993$ or above and little separates any method.
+The operating range is the most consequential.
+Section~\ref{sec:attainable} bounds where the mechanism can help and
+Section~\ref{sec:experiments} shows where it stops helping.
+FairPoC captures a majority of the attainable range in three of the
+twelve $n{=}10$ cells, all with headroom between $0.019$ and $0.096$,
+and headroom in that interval is necessary but not sufficient: at a
+headroom of $0.027$ on SVHN it falls $10.5\%$ below equal payment.
+It never captures a majority where the headroom is under $0.014$,
+because little is available to win, nor where it is large, giving up
+$13.5\%$ of the range at a headroom of $0.351$ and capturing $4.2\%$
+against PoCL's $39.7\%$ at $0.657$.
+Holding $\beta_p$ at $0.3$ for every client count is the identified
+cause of the upper boundary, and making it a function of $n$ is the
+obvious remedy, which we have not evaluated.
+The lower boundary has a different cause:
+Proposition~\ref{prop:gradnorm_limit} shows that when clients hold
+nearly a single class the gradient norm is governed by the dominant
+class rather than by data volume, so the signal stops tracking the
+ground truth it is meant to recover.
 
-\textbf{Unverified assumptions in Theorem~\ref{thm:nash}.}
-The dominance result is conditional on two premises our experiments do
-not test.
+Theorem~\ref{thm:nash} rests on two premises the experiments do not
+test.
 The first is that honest clients are never slashed,
 $\Pr[\hat{s}_i < \tau_{\mathrm{slash}} \mid i \text{ honest}] = 0$;
-no false-positive slash rate is measured here, and the guarantee is
-vacuous in any deployment where that rate is non-zero.
+no false-positive rate is measured here, and the guarantee is vacuous
+in any deployment where that rate is non-zero.
 The second is Assumption~\ref{asm:gradscale_valacc}: the attacker's
 validation accuracy is not recorded in
 Table~\ref{tab:adversarial}, so the accuracy penalty on which the
@@ -2445,51 +2463,34 @@ rather than observed.
 Both are straightforward to measure and should accompany any
 deployment claim.
 
-\textbf{Narrow operating range.}
-Section~\ref{sec:attainable} bounds where the mechanism can help and
-Section~\ref{sec:experiments} shows where it stops helping. FairPoC
-captures a majority of the attainable range in three of the twelve
-$n{=}10$ cells, all with headroom between $0.019$ and $0.096$, and
-headroom in that interval is necessary but not sufficient: at a
-headroom of $0.027$ on SVHN it falls $10.5\%$ below equal payment.
-It never captures a majority where the headroom is under $0.014$,
-because little is available to win, nor where it is large: $-13.5\%$
-of the range at a headroom of $0.351$, and $4.2\%$ against PoCL's
-$39.7\%$ at $0.657$. The usable band is narrow, and $\beta_p$ held at
-$0.3$ for every client count is the identified cause of the upper
-boundary.
+The adversarial evaluation is also non-adaptive.
+GradScale, FreeRider and LabelFlip each follow a fixed strategy that
+ignores the scoring function and the slash threshold, whereas an
+adaptive attacker has obvious moves available: scaling to just above
+the median so the clip never fires, or shaping an update whose norm
+is unremarkable while its direction is harmful.
+Whether stake-and-slash remains a dominant-strategy deterrent against
+such strategies is not settled here, and defences evaluated only
+against fixed attacks have a poor record of surviving adaptive ones.
 
-\textbf{Adversarial robustness.}
-Stake-and-slash provides economic deterrence but not perfect
-exclusion: a sufficiently patient attacker can behave honestly
-until staking costs are recouped, then attack.
-The formal proof in Theorem~\ref{thm:nash} covers rational
-single-round attackers; the repeated game analysis covers patient
-attackers for $\delta > 0$.
-Full cryptographic defence (e.g.\ zero-knowledge gradient proofs)
-is left to future work.
+Deterrence is in any case not exclusion.
+A patient attacker can behave honestly until its stake is recouped and
+then defect, and the repeated-game condition accompanying
+Theorem~\ref{thm:nash} is a threshold on the discount factor rather
+than a guarantee that holds for every rational client.
+Cryptographic defences such as zero-knowledge gradient proofs would
+close this at a cost we have not assessed.
 
-\textbf{Non-adaptive adversarial evaluation.}
-The three attacks evaluated (GradScale, FreeRider, LabelFlip) are
-\emph{non-adaptive}: each attacker uses a fixed strategy without
-adjusting to FairPoC's scoring function or slash threshold.
-A more sophisticated adaptive adversary could, for example,
-scale gradients to just above the median (avoiding the FairPoC-MC
-clip boundary), or inject small structured noise to mimic an honest
-GradNorm while contributing harmful updates to model convergence.
-Evaluating such adaptive strategies, and characterising whether
-the stake-and-slash mechanism remains a dominant-strategy deterrent
-against them, is an important direction for future work.
-This limitation is consistent with a broader challenge in FL security
-research post-Athalye~et~al.~\cite{bhagoji2019analyzing}: defences
-evaluated only against non-adaptive attacks may not withstand adaptive
-adversaries who exploit knowledge of the defence mechanism.
-
-\textbf{Score computation trust.}
-Contribution \emph{scoring} remains off-chain at the aggregator.
-The contract enforces faithfulness to submitted scores but cannot
-verify the scores themselves without on-chain gradient evaluation,
-which is computationally prohibitive on current EVM platforms.
+Scoring itself remains off chain.
+The contract enforces faithful settlement of the scores it is given,
+but it cannot verify them without on-chain gradient evaluation, which
+is prohibitive on current EVM platforms, and it does not check that
+the submitted scores sum to the scale its threshold assumes, so the
+slash rule means what it is intended to mean only for an aggregator
+that normalises.
+Finally, the contract measurements are taken on a local EVM node, so
+gas-price variability and the latency of a public chain are not
+captured.
 
 %----------------------------------------------------------------------
 \section{Conclusion}
