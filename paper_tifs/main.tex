@@ -285,156 +285,119 @@ This paper makes the following contributions:
 
 \subsection{Contribution Measurement in FL}
 
-Measuring each client's marginal contribution to a collaborative
-model is a well-studied problem rooted in cooperative game
-theory~\cite{shapley1953value}.
-The Shapley value assigns each client a reward equal to its average
-marginal contribution across all possible client orderings, and has
-been advocated as the principled fairness criterion for FL
-incentive design~\cite{song2019profit, wang2020measure}.
-However, exact Shapley computation requires $O(2^n)$ model
-evaluations, making it impractical beyond toy settings.
-Ghorbani and Zou~\cite{ghorbani2019data} propose Truncated Monte
-Carlo (TMC) Shapley, reducing complexity to $O(T \cdot n)$ with $T$
-random permutations per round.
-Even so, both exact and approximate Shapley values share a deeper
-problem: as FL training converges and the global model saturates,
-marginal contributions collapse toward zero; by late rounds,
-removing any single client causes negligible accuracy loss,
-making all clients appear equally
-valuable~\cite{poshapley2023}.
-This convergence instability means Shapley-based rewards
-lose discriminative power precisely when sustained participation
-incentives matter most.
+Measuring a client's marginal contribution to a collaborative model
+is rooted in cooperative game theory~\cite{shapley1953value}.
+The Shapley value assigns each client its average marginal
+contribution over all client orderings and has been advocated as the
+principled fairness criterion for FL incentive
+design~\cite{song2019profit, wang2020measure}.
+However, exact computation requires $O(2^n)$ model evaluations and is
+impractical beyond toy settings, which Ghorbani and
+Zou~\cite{ghorbani2019data} reduce to $O(T n)$ with truncated Monte
+Carlo sampling over $T$ permutations.
+Approximation does not reach the deeper defect: as the global model
+saturates, removing any one client costs almost no accuracy, so
+marginal contributions collapse towards zero and every client comes to
+look equally valuable~\cite{poshapley2023}.
+Shapley-based rewards therefore lose discriminative power exactly when
+sustained participation matters most, and leave-one-out scoring
+inherits the same instability.
 
-Leave-one-out (LOO) methods suffer from the same instability.
-Recent work proposes gradient-based alternatives: Xu
-et al.~\cite{gradient_driven_fairness2021} reward each client
-proportionally to the inner product of its gradient with the
-consensus gradient direction.
-Inner-product scoring is convergence-stable in principle, but is
-sensitive to gradient alignment and degrades in non-IID settings
-where client gradients diverge in direction.
-FairPoC instead uses gradient \emph{norm}, a scalar signal
-that captures the scale of a client's local update independently
-of direction, which remains non-degenerate throughout training
-and is robust to non-IID divergence.
-Unlike all the above approaches, FairPoC encodes the scoring
-outcome in an ERC-20 smart contract, eliminating the trusted
-central coordinator required for reward distribution.
+Gradient-based signals avoid that collapse.
+Xu et al.~\cite{gradient_driven_fairness2021} reward each client in
+proportion to the inner product of its gradient with the consensus
+direction, which stays informative at convergence.
+However, inner-product scoring depends on gradient alignment and
+degrades under non-IID data, where client directions diverge.
+We use the gradient \emph{norm} instead, a scalar that measures the
+scale of a local update independently of its direction and remains
+non-degenerate throughout training.
+In contrast to all of the above, the scoring outcome is settled by a
+smart contract rather than by a trusted coordinator.
 
 \subsection{Incentive Mechanisms and Fairness in FL}
 
-Beyond contribution scoring, the incentive design problem in FL
-encompasses mechanism design, reputation, and fairness notions
-from both economics and computer science.
+Zhan et al.~\cite{zhan2021incentive} frame client recruitment as a
+reverse auction in which clients bid for payment and the server
+selects a cost-minimising subset under a quality constraint.
+Ding et al.~\cite{ding2020optimal} apply contract theory to clients
+holding multi-dimensional private information, designing a menu that
+induces truthful reporting.
+Both are principled, and both assume a trustworthy server to evaluate
+bids and enforce payment, which is the assumption we remove by moving
+enforcement on chain.
+Kang et al.~\cite{kang2019incentive} instead maintain server-side
+reputation and recruit selectively on it, deterring poor contributors
+by withholding future work rather than by penalising them now.
 
-\textbf{Auction and contract theory.}
-Zhan et al.~\cite{zhan2021incentive} frame FL client recruitment
-as a reverse auction: clients submit bids specifying their
-requested payment for contributing data, and the server selects
-a cost-minimising subset satisfying a quality constraint.
-Ding et al.~\cite{ding2020optimal} apply contract theory to FL
-with multi-dimensional private information (data quality and
-quantity), designing a menu of contracts that induces truthful
-reporting under incentive-compatibility constraints.
-These mechanisms are theoretically principled but assume a
-trustworthy server to evaluate bids and enforce payments,
-an assumption FairPoC removes by encoding enforcement on-chain.
+Two recent schemes sit closest to this work.
+TFFL~\cite{rashid2025tffl} couples reputation-based consensus with a
+payment that scales linearly in the update norm, setting the
+coefficient at coalition level so that one client's inflation does not
+damp its own multiplier.
+TAFL~\cite{rashid2026tafl} extends the same line to detecting,
+isolating and recovering from anomalous clients.
+Both place the check on reputation, which is reached only once
+reputation has already fallen, whereas inflation raises payment
+without lowering it.
+FLARE~\cite{chai2026flare} identifies the same weakness in a
+squared-norm contribution metric and blunts it with a logarithmic
+transform, so that inflating by $s$ adds only $\log s$ to the score.
+In our work the signal is bounded rather than the payout, as
+Section~\ref{subsec:amplification} sets out.
 
-\textbf{Reputation systems.}
-Kang et al.~\cite{kang2019incentive} combine reputation scores
-with contract theory to selectively recruit high-quality workers
-in a mobile crowdsensing FL setting.
-Reputation is maintained by the server and updated based on
-historical contribution quality.
-FairPoC's stake-and-slash mechanism provides a complementary
-guarantee: rather than discouraging low-quality clients through
-reduced future recruitment, it imposes an immediate economic
-penalty enforced immutably on-chain, providing a stronger
-deterrence that does not rely on the server's honesty in
-maintaining reputation records.
-
-Closest to this work are two recent reputation-driven incentive
-schemes.
-TFFL~\cite{rashid2025tffl} couples reputation-based consensus with an
-adaptive payment that scales linearly with the update norm, and sets the
-scaling coefficient at coalition level, so one client's inflation does
-not damp its own multiplier.
-TAFL~\cite{rashid2026tafl} extends the same line to anomalous-client
-detection, isolation and recovery.
-Both place the check on reputation, which is fragile when inflation
-raises payment without lowering reputation, since the screen is reached
-only once reputation has already fallen.
-FLARE~\cite{chai2026flare} identifies the same gradient-scaling weakness
-in a squared-norm contribution metric and blunts it with a logarithmic
-reward transform, so that inflating by $s$ adds only $\log s$ to the
-score.
-FairPoC differs from all three in bounding the signal rather than the
-payout, as Section~\ref{subsec:amplification} sets out.
-
-\textbf{Fairness notions.}
-Multiple fairness criteria have been proposed for FL:
-proportional fairness (reward $\propto$ contribution),
-Pareto-optimality, and equitability~\cite{song2019profit}.
-FairPoC adopts a \emph{non-circular} ground-truth fairness metric
-(GT-Fairness, Section~\ref{sec:experiments}) that derives the
-reference allocation from the data partition itself, independent
-of any scoring method, avoiding the self-referential circularity
-that affects metrics grounded in the scores being evaluated.
+Fairness itself admits several criteria, among them proportionality,
+Pareto-optimality and equitability~\cite{song2019profit}.
+We take the reference allocation from the data partition rather than
+from any score, which removes the circularity affecting metrics
+grounded in the quantity they evaluate
+(Section~\ref{subsec:gt_fairness}).
 
 \subsection{Blockchain-Assisted FL}
 
-The idea of combining blockchain with FL for auditability was
-introduced by Kim et al.~\cite{kim2019blockchained}, who propose
-recording model updates on a permissioned blockchain to create
-an immutable training log.
-BLADE-FL~\cite{bladefl2022} goes further, replacing the central
-aggregator with a blockchain-based consensus protocol where
-clients compete to generate blocks containing verified model
-updates, achieving Byzantine resilience through block validation.
-PoCL~\cite{pocl2024} proposes a multi-winner consensus algorithm
-that repurposes proof-of-work computation for FL training,
-coupling model improvement to block mining incentives.
-PoShapley-BCFL~\cite{poshapley2023} encodes Shapley-based
-contribution scores into a custom blockchain consensus, explicitly
-linking training contribution to block rewards.
-Behera et al.~\cite{behera2021federated} deploy Ethereum smart
-contracts with a scalar contribution metric derived from weight
-update magnitude, demonstrating the viability of ERC-20-based
-reward distribution for FL.
+Kim et al.~\cite{kim2019blockchained} introduced the combination of
+blockchain and FL, recording model updates on a permissioned chain to
+create an immutable training log.
+BLADE-FL~\cite{bladefl2022} replaces the central aggregator with a
+consensus protocol in which clients compete to produce blocks of
+verified updates.
+PoCL~\cite{pocl2024} repurposes proof-of-work computation for
+training, coupling model improvement to mining rewards, and
+PoShapley-BCFL~\cite{poshapley2023} encodes Shapley scores directly
+into a custom consensus.
+Behera et al.~\cite{behera2021federated} take the lighter route of
+Ethereum smart contracts with a scalar metric derived from update
+magnitude.
+Each of these requires either a bespoke consensus protocol or a
+trusted scoring step that the chain does not verify.
 
-DeepChain~\cite{weng2021deepchain} provides privacy-preserving
-auditable FL via on-chain gradient commitments, demonstrating
-that blockchain can enforce training integrity; however, it does
-not address contribution fairness or economic deterrence against
-free-riders.
-CFFL~\cite{lyu2020cffl} formulates collaborative fairness as a
-multi-player game and shows that higher-contributing clients should
-receive higher-accuracy models; the enforcement mechanism is
-centralised, leaving it susceptible to aggregator manipulation.
-RFFL~\cite{xu2020rffl} extends collaborative fairness with
-reputation-weighted aggregation.
-PoCQ~\cite{pocq2023} introduces a proof-of-quality concept for
-FL incentives but relies on a centralised quality oracle and does
-not provide economic deterrence via on-chain staking.
-The closest prior work to FairPoC is FLock~\cite{dong2022flock,dong2024flock},
-a blockchain-based FL system that uses Ethereum smart contracts with an
-on-chain stake-and-slash mechanism to penalise malicious clients, combined
-with a P2P model-evaluation voting protocol.
-FLock demonstrates that on-chain economic deterrence for FL is feasible,
-and FairPoC builds on this direction.
-However, FLock's contribution signal relies on peer voting, which
-collapses to uniform scores as the global model converges (all
-models look equally good to evaluators once accuracy saturates).
-FLock does not characterise this failure mode, does not provide an
-alternative signal that remains informative post-convergence, and
-does not offer a formal game-theoretic proof that honest participation
-is the dominant strategy under its mechanism.
-None of the systems above combines all three properties: a
-contribution signal that remains valid at convergence under non-IID
-data, on-chain enforcement without custom consensus, and a formal
-Nash equilibrium guarantee.
+A second group targets auditability and fairness rather than
+consensus.
+DeepChain~\cite{weng2021deepchain} enforces training integrity through
+on-chain gradient commitments, but addresses neither contribution
+fairness nor deterrence against free-riders.
+CFFL~\cite{lyu2020cffl} casts collaborative fairness as a multi-player
+game in which higher contributors receive more accurate models, and
+RFFL~\cite{xu2020rffl} adds reputation-weighted aggregation; in both,
+enforcement stays centralised and therefore open to aggregator
+manipulation.
+PoCQ~\cite{pocq2023} proposes a proof of quality, but depends on a
+centralised quality oracle and provides no staking.
+
+FLock~\cite{dong2022flock, dong2024flock} is the closest prior system
+and the one this work builds on, enforcing stake-and-slash through
+Ethereum smart contracts and demonstrating that on-chain economic
+deterrence for FL is practical.
+However, its contribution signal is peer voting, which collapses to
+uniform scores once accuracy saturates and every model looks equally
+good to its evaluators.
+FLock neither characterises that failure nor supplies a signal that
+survives it, and it offers no proof that honest participation is
+dominant under its own mechanism.
+Table~\ref{tab:positioning} summarises the position: no existing
+system combines a contribution signal that stays valid at convergence
+under non-IID data, on-chain enforcement without custom consensus, and
+a formal equilibrium guarantee.
 
 \begin{table}[t]
 \centering
@@ -459,74 +422,50 @@ Behera et al.~\cite{behera2021federated}      & \texttimes & \checkmark & \textt
 \end{tabular}
 \end{table}
 
-FairPoC occupies the intersection of these three threads (Table~\ref{tab:positioning}).
-We use standard ERC-20 token interfaces rather than custom
-consensus protocols, enabling deployment on any EVM-compatible chain.
-We replace peer-voting and Shapley-based signals with median-clipped
-gradient norm, which remains client-differentiated throughout training
-where peer-voting and Shapley methods lose discriminative power.
-Most importantly for TIFS readers, we provide a formal game-theoretic
-proof that the combined scoring-and-slashing mechanism makes honest
-participation the dominant strategy, a guarantee absent from all
-prior blockchain-FL incentive works.
+In our work the three threads meet.
+Settlement uses the standard EIP-20 interface rather than a bespoke
+consensus, so deployment requires no new protocol; the peer-voting and
+Shapley signals are replaced by a median-clipped gradient norm that
+stays client-differentiated throughout training; and
+Theorem~\ref{thm:nash} establishes that honest participation is the
+dominant strategy under the combined scoring and slashing rule, a
+guarantee absent from prior blockchain-FL incentive systems.
 
 \subsection{Adversarial Attacks and Defences in FL}
 
-\textbf{Model and gradient poisoning.}
-Bhagoji et al.~\cite{bhagoji2019analyzing} demonstrate that a
-single Byzantine client can substantially degrade global model
-accuracy by scaling its update to dominate aggregation.
-Bagdasaryan et al.~\cite{bagdasaryan2020backdoor} show that a
-constrained adversary can inject a persistent backdoor into the
-global model while maintaining benign-looking updates, evading
-anomaly-based detection.
-These attacks target model \emph{accuracy}; FairPoC addresses
-a complementary class of attacks that target the \emph{reward
-mechanism} without necessarily harming accuracy.
+Bhagoji et al.~\cite{bhagoji2019analyzing} show that a single
+Byzantine client can substantially degrade global accuracy by scaling
+its update to dominate aggregation, and Bagdasaryan et
+al.~\cite{bagdasaryan2020backdoor} show that a constrained adversary
+can plant a persistent backdoor while keeping its updates benign
+enough to evade anomaly detection.
+Both target accuracy.
+We address the complementary class of attack, which targets the reward
+mechanism and need not harm accuracy at all.
 
-\textbf{Free-rider attacks.}
-Lin et al.~\cite{lin2019free} formally define the free-rider
-problem in FL: a selfish client submits the current global model
-as its local update (zero gradient), contributing nothing while
-collecting a proportional reward.
-They show that standard Byzantine-robust aggregators (Krum,
-Trimmed Mean) do not detect free-riders because zero updates
-are not statistically divergent from convergent honest updates.
-FairPoC detects free-riders through near-zero gradient norm,
-which falls below the slash threshold regardless of validation
-accuracy, and enforces exclusion on-chain.
+Lin et al.~\cite{lin2019free} define the free-rider formally as a
+client that submits the current global model as its own update,
+contributing nothing while collecting a proportional share.
+They further show that Krum and Trimmed Mean do not detect it, since a
+zero update is not statistically divergent from the convergent honest
+ones.
+A near-zero gradient norm, by contrast, falls below the slash
+threshold whatever the validation accuracy, and exclusion follows on
+chain.
 
-\textbf{Byzantine-robust aggregation.}
-A rich line of work proposes robust aggregation rules that
-tolerate up to $f < n/2$ Byzantine
+Robust aggregation tolerates up to $f < n/2$ Byzantine
 clients~\cite{blanchard2017krum, yin2018byzantine}.
-Krum selects the update closest to its $n-f-2$ nearest neighbours;
-Trimmed Mean discards the extreme $\beta$ fraction before averaging;
-FLTrust normalises each update by a trusted server-side reference
+Krum selects the update closest to its $n-f-2$ nearest neighbours,
+Trimmed Mean discards the extreme fraction before averaging, and
+FLTrust normalises each update against a server-side reference
 gradient.
-These methods are orthogonal to FairPoC's stake-and-slash
-mechanism and can be composed with it: FairPoC provides economic
-deterrence while robust aggregation provides structural protection.
-Crucially, all existing robust aggregation rules are enforced by
-the aggregator and can be circumvented if the aggregator is
-compromised; stake-and-slash is the first mechanism to enforce
-exclusion immutably on-chain.
+These rules are orthogonal to stake-and-slash and compose with it, the
+first supplying structural protection and the second economic
+deterrence.
+However, each of them is enforced by the aggregator and falls with it.
+In our work the exclusion decision is recorded immutably on chain, so
+a compromised aggregator cannot reverse it.
 
-\textbf{Economic deterrence.}
-On-chain economic penalties for FL misbehaviour have been explored in
-prior work, most notably FLock~\cite{dong2022flock,dong2024flock},
-which applies stake-and-slash via Ethereum smart contracts to deter
-model poisoning.
-FairPoC shares this direction but makes two contributions that
-distinguish it: (i)~the slashing signal is a convergence-stable,
-non-IID-aware gradient-norm score rather than peer-voting (which
-collapses at convergence), and (ii)~we formally prove that the
-combined scoring-and-slashing mechanism constitutes a Nash equilibrium
-in which honest participation is the \emph{dominant} strategy for any
-rational client, including coalition attackers.
-No prior blockchain-FL system provides this formal guarantee.
-
-%----------------------------------------------------------------------
 \section{System Design}
 \label{sec:design}
 
