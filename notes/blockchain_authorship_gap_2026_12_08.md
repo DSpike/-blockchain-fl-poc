@@ -93,3 +93,70 @@ on-chain enforcement and keep the ceiling as the scoping result. The body is
 largely the same either way; the front matter is not. This is a venue
 decision, not a writing decision, and it should be made before any further
 rewriting.
+
+## Applied 2026-12-08
+
+Closed items 2, 3 and 6, plus a defect found while doing so.
+
+- **Contract pseudocode** added as Algorithm 2, `alg:contract`: `stake`,
+  `submitAndSettle`, the two internal helpers and `isBlacklisted`, in the
+  deployed form, so the settlement rule reads independently of the training
+  loop. The protocol algorithm (`alg:fairpoc`) stays.
+- **New Section III-D, "Consensus and Deployment Target"** (`subsec:consensus`):
+  stake-and-slash presupposes enrolled identities a permanent blacklist can
+  bind to, which rules out an open anonymous validator set; the target is a
+  permissioned EVM chain under QBFT with Hyperledger Besu. PoW is rejected for
+  probabilistic finality leaving slashing reversible by reorganisation, PoS for
+  stacking a second staking economy on the one the mechanism defines.
+- **Measured gas replaces the projection.**
+
+### The gas table was wrong
+
+`tab:gas` reported a **projection** that overstated the measured cost by 3.6x
+to 4.9x:
+
+| n | table claimed | measured (`results/fairpoc_gas.csv`) | ratio |
+|---|---|---|---|
+| 10 | 1,296,201 | 357,249 | 3.63x |
+| 50 | 6,272,481 | 1,274,483 | 4.92x |
+
+The measured fit is `G(n) = 77,344 + 24,609 n`, R^2 = 0.9998 over five client
+counts, which is the model the conference paper already used. Extrapolating the
+measured fit to 500 clients gives $1,114, not the $5,602.9 the table claimed.
+The table is now per function, in the style of Zainudin's Table IX: deploy
+1,403,789 gas; `stake` 52,656; `isBlacklisted` free; `submitAndSettle` at
+n = 10, 25, 50, 100, 200. A 200-client round is 5.0M gas, inside one block.
+
+### Production defects the second review flagged, now fixed
+
+The reviewer was right and my earlier check was wrong. Three Experiments
+subsections had a heading and nothing but floats, so in the typeset PDF the
+heading was followed immediately by the next heading:
+
+- VIII-B Main Results (retitled from "Main Results: CIFAR-10", since it
+  covers both datasets): four paragraphs added, reading the tables against the
+  headroom of Section V and stating the FashionMNIST loss plainly.
+- VIII-C Convergence Stability: one paragraph on `fig:stability`.
+- VIII-I Blockchain Overhead: three paragraphs on the measured gas.
+
+Table I was **116pt overfull**, which is the cut-off "F..." column the reviewer
+saw twice. Fixed with stacked headers. The two main-results tables were 46pt
+and 44pt over and are now within 2pt. One equation was 64pt over and is now
+split.
+
+### Added: the n=50 table
+
+`tab:scale50`. The abstract claimed "3.9 points at 50 clients" with no table
+behind it. Now reported: FedAVG 55.02+-0.36 / 0.3434, FairPoC 58.90+-0.52 /
+0.3708+-0.0010 (4.2% of headroom), PoCL 57.30+-0.51 / 0.6043+-0.0079 (39.7%),
+BLADE-FL single seed. Stated as non-dominance, with beta_p fixed at 0.3 named
+as the cause and the draw's 51st percentile given so it cannot be read as
+cherry-picked.
+
+### Still open from the second review
+
+M3 (attacker ValAcc, false-slash rate across partitions), M4 (FairPoC plus
+Multi-Krum as a primary configuration), M5 (free-rider utility), M7 (adaptive
+attacks), push-payment DoS and ERC-777 reentrancy, and a second orthogonal
+fairness metric. Public-testnet latency is still unmeasured and remains the
+highest-value blockchain addition.
