@@ -108,20 +108,27 @@ contract FairPoCERC20 {
     function _classifyAndSlash(
         address[] calldata clients,
         uint256[] calldata scoresE4,
-        uint256            thresholdE4,
+        uint256            totalScore,
         uint256            round,
         bool[]  memory     honest
     ) internal returns (uint256 slashPool, uint256 honestTotalScore) {
-        for (uint i = 0; i < clients.length; i++) {
+        uint256 n = clients.length;
+        for (uint i = 0; i < n; i++) {
             emit ScoreSubmitted(clients[i], round, scoresE4[i]);
-            if (scoresE4[i] < thresholdE4) {
+            // Scale-invariant slash test. Slash when client i's share of the
+            // submitted total falls below SLASH_THRESHOLD/SCALE of an equal
+            // share, i.e. s_i/S < tau/n, written without division as
+            // s_i * n * SCALE < SLASH_THRESHOLD * S. The rule therefore does
+            // not depend on the aggregator normalising its scores to SCALE.
+            if (scoresE4[i] * n * SCALE < SLASH_THRESHOLD * totalScore) {
                 uint256 penalty = stakes[clients[i]];
                 stakes[clients[i]]        = 0;
                 totalSlashed[clients[i]] += penalty;
                 blacklisted[clients[i]]   = true;
                 slashPool                += penalty;
                 honest[i]                 = false;
-                emit Slashed(clients[i], penalty, round, scoresE4[i], thresholdE4);
+                emit Slashed(clients[i], penalty, round, scoresE4[i],
+                             (SLASH_THRESHOLD * totalScore) / (n * SCALE));
                 emit Blacklisted(clients[i], round);
             } else {
                 honest[i]         = true;
@@ -165,12 +172,18 @@ contract FairPoCERC20 {
         require(clients.length == scoresE4.length, "Length mismatch");
         require(balanceOf[aggregator] >= rewardPool, "Insufficient reward pool");
 
-        uint256 n           = clients.length;
-        uint256 thresholdE4 = SLASH_THRESHOLD / n;
-        bool[]  memory honest = new bool[](n);
+        uint256 n = clients.length;
+        require(n > 0, "No clients");
 
+        uint256 totalScore = 0;
+        for (uint i = 0; i < n; i++) {
+            totalScore += scoresE4[i];
+        }
+        require(totalScore > 0, "All scores zero");
+
+        bool[] memory honest = new bool[](n);
         (uint256 slashPool, uint256 honestTotalScore) =
-            _classifyAndSlash(clients, scoresE4, thresholdE4, round, honest);
+            _classifyAndSlash(clients, scoresE4, totalScore, round, honest);
 
         if (rewardPool > 0) {
             _move(aggregator, address(this), rewardPool);

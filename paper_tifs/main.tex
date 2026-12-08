@@ -91,7 +91,7 @@ dominant strategy under stake-and-slash, and a lemma shows that
 max-norm scoring amplifies gradient inflation where median-clip
 normalisation removes it.
 Settlement is linear in the client count, a 200-client round consuming
-5.3M gas on a contract that needs no custom consensus on any
+5.6M gas on a contract that needs no custom consensus on any
 EVM-compatible chain.
 \end{abstract}
 
@@ -628,10 +628,13 @@ cannot be withdrawn by any party, including the aggregator, until
 \textbf{\texttt{submitAndSettle(address[] clients, uint256[] scoresE4, uint256 thresholdE4, uint256 round)}.}
 The aggregator submits the PoC score vector as 4-decimal fixed-point
 integers ($s_i \times 10^4$) to avoid floating-point in Solidity.
-The function iterates once over the client list in deterministic
-order, computing the normalised share $\hat{s}_i$ entirely on-chain
-and slashing any client whose share falls below
-$\tau_s \cdot \frac{1}{n}$ ($\tau_s = 0.30$).
+The function sums the submitted scores, then iterates once over the
+client list in deterministic order and slashes any client whose share
+of that total falls below $\tau_s/n$ with $\tau_s = 0.30$.
+Testing $s_i n \cdot \mathrm{SCALE} < \tau_s S$ rather than comparing
+$s_i$ against a fixed constant makes the rule invariant to the scale
+the aggregator submits on, so an aggregator that fails to normalise,
+or inflates every score by a common factor, changes no outcome.
 Reward distribution follows in the same transaction: the slashed
 pool plus the round pool $R$ are divided proportionally among
 unslashed clients, with each transfer emitting an ERC-20
@@ -2247,12 +2250,16 @@ figures concrete; both scale linearly and neither affects the gas
 column.
 
 Settlement is linear in the client count,
-$G(n) = 91{,}426 + 26{,}079\,n$ with $R^2 = 0.9998$ over the five
-measurements, because the slash test and the credit are each one pass
-over the client list.
-A 200-client round consumes 5.3M gas, which fits in a single Ethereum
+$G(n) = 91{,}455 + 27{,}315\,n$ with $R^2 = 0.9998$ over the five
+measurements, because summing the scores, testing the slash condition
+and crediting the reward are each one pass over the client list.
+A 200-client round consumes 5.6M gas, which fits in a single Ethereum
 block and sits well inside a block limit a consortium chain sets for
 itself.
+The scale-invariant test of Section~\ref{subsec:contract_arch} is
+responsible for $4.6\%$ of that figure, the cost of the additional
+pass, which is a low price for removing an assumption about the
+aggregator from the settlement rule.
 Staking is paid once per client per round at 75{,}743 gas,
 \texttt{isBlacklisted} is a view function and free, and a holder
 moving tokens out of the federation pays 51{,}673 gas.
@@ -2290,17 +2297,17 @@ the scales evaluated here.
 \textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
 \textbf{ETH} & \textbf{USD} \\
 \midrule
-\texttt{deploy}          & --  & 1{,}848{,}190 & 0.0554 & 166.34 \\
+\texttt{deploy}          & --  & 1{,}951{,}315 & 0.0585 & 175.62 \\
 \texttt{stake}           & 1   &    75{,}743   & 0.0023 &   6.82 \\
 \texttt{transfer}        & --  &    51{,}673   & 0.0016 &   4.65 \\
 \texttt{approve}         & --  &    44{,}605   & 0.0013 &   4.01 \\
 \texttt{isBlacklisted}   & --  &        0      & 0      &   0    \\
 \midrule
-\texttt{submitAndSettle} & 10  &   395{,}473 & 0.0119 &  35.59 \\
-                         & 25  &   738{,}601 & 0.0222 &  66.47 \\
-                         & 50  & 1{,}358{,}151 & 0.0407 & 122.23 \\
-                         & 100 & 2{,}681{,}493 & 0.0804 & 241.33 \\
-                         & 200 & 5{,}324{,}017 & 0.1597 & 479.16 \\
+\texttt{submitAndSettle} & 10  &   407{,}740 & 0.0122 &  36.70 \\
+                         & 25  &   769{,}758 & 0.0231 &  69.28 \\
+                         & 50  & 1{,}419{,}878 & 0.0426 & 127.79 \\
+                         & 100 & 2{,}805{,}045 & 0.0842 & 252.45 \\
+                         & 200 & 5{,}571{,}219 & 0.1671 & 501.41 \\
 \bottomrule
 \end{tabular}
 \vspace{2pt}
@@ -2498,10 +2505,7 @@ close this at a cost we have not assessed.
 Scoring itself remains off chain.
 The contract enforces faithful settlement of the scores it is given,
 but it cannot verify them without on-chain gradient evaluation, which
-is prohibitive on current EVM platforms, and it does not check that
-the submitted scores sum to the scale its threshold assumes, so the
-slash rule means what it is intended to mean only for an aggregator
-that normalises.
+is prohibitive on current EVM platforms.
 Finally, the contract measurements are taken on a local EVM node, so
 gas-price variability and the latency of a public chain are not
 captured.
@@ -2528,7 +2532,7 @@ A Nash equilibrium analysis establishes honest participation as the
 dominant strategy under stake-and-slash, and a lemma shows that
 median-clip normalisation removes the self-amplification that max-norm
 scoring admits.
-Settlement costs 5.3M gas for a 200-client round and requires no
+Settlement costs 5.6M gas for a 200-client round and requires no
 consensus protocol of its own.
 
 That range is narrow, however, and its boundaries are as much a

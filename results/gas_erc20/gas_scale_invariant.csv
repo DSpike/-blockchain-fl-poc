@@ -1,0 +1,7 @@
+contract,function,n,gas,eth_30gwei,usd_3k
+FairPoCERC20_SI,deploy,,1951315,0.058539,175.62
+FairPoCERC20_SI,submitAndSettle,10,407740,0.012232,36.70
+FairPoCERC20_SI,submitAndSettle,25,769758,0.023093,69.28
+FairPoCERC20_SI,submitAndSettle,50,1419878,0.042596,127.79
+FairPoCERC20_SI,submitAndSettle,100,2805045,0.084151,252.45
+FairPoCERC20_SI,submitAndSettle,200,5571219,0.167137,501.41
