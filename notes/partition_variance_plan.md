@@ -66,3 +66,48 @@ can see how much the partitions differed.
 
 FairPoC plus Multi-Krum as the proposed system, and a second orthogonal
 fairness metric. Both remain open from the third review.
+
+## Pre-registered prediction, recorded before the runs start
+
+Checked 2026-12-08, before launching. Headroom of the six partitions the plan
+would train on, computed from the partitions alone:
+
+| dataset | seed | ceiling | headroom | envelope says |
+|---|---|---|---|---|
+| CIFAR-10 | 42 | 0.9044 | 0.0956 | inside the band, FairPoC should capture a majority |
+| CIFAR-10 | 123 | 0.2815 | 0.7185 | above the band, FairPoC should lose |
+| CIFAR-10 | 456 | 0.6823 | 0.3177 | above the band, FairPoC should lose |
+| FashionMNIST | 42 | 0.6491 | 0.3509 | above the band, FairPoC should lose |
+| FashionMNIST | 123 | 0.6345 | 0.3655 | above the band, FairPoC should lose |
+| FashionMNIST | 456 | 0.7392 | 0.2608 | above the band, FairPoC should lose |
+
+**Five of the six partitions sit above the band.** Section V therefore predicts
+that FairPoC captures a majority of the attainable range on CIFAR-10 seed 42
+and on none of the other five. The one cell the paper currently reports as its
+headline is the only one of six inside the usable band.
+
+This makes the experiment a test of Section V rather than a routine error-bar
+exercise, and the prediction is recorded here before any of it runs so the
+test is out-of-sample.
+
+Two outcomes, both worth having:
+
+- The prediction holds. The diagnostic then predicts method failure on unseen
+  partitions, which is a far stronger claim than computing a statistic that
+  explains results already in hand. This is the best available evidence for
+  the paper's lead contribution.
+- The prediction fails. Section V is wrong about where the boundary sits, and
+  it is better to find that out now than after submission.
+
+Either way the headline cell's status changes: CIFAR-10 at alpha=0.1 seed 42
+is the 14th percentile of its own headroom distribution and the only one of
+six draws where the mechanism is expected to help. The paper should say so.
+
+## Verified before launch (2026-12-08)
+
+A one-round dry run on CIFAR-10 seed 123 into a scratch directory confirmed:
+the CLI overrides work, all four output files are written with the expected
+names, the published results are untouched, and the re-drawn partition gives
+client sizes completely unlike seed 42's. The measured FedAVG GT-Fairness was
+0.2814600102 against a predicted ceiling of 0.2814599875, agreeing to
+2.3e-08 on a partition that appears in no earlier sweep.
