@@ -607,12 +607,17 @@ distribution.
 \subsection{Smart Contract Architecture}
 \label{subsec:contract_arch}
 
-\texttt{FairPoC.sol} is a fixed-supply ERC-20 token contract
-(1{,}000{,}000 tokens at deployment) augmented with three
-FL-specific functions.
-ERC-20 was chosen deliberately: it provides a well-audited token
-interface compatible with any EVM wallet and exchange, enabling token
-liquidity without custom infrastructure.
+\texttt{FairPoC.sol} is a fixed-supply EIP-20 token contract
+augmented with three FL-specific functions.
+The standard interface is implemented in full, \texttt{transfer},
+\texttt{approve}, \texttt{transferFrom} and \texttt{allowance} with
+the \texttt{Transfer} and \texttt{Approval} events, so the tokens the
+mechanism allocates are held in any EVM wallet and move outside the
+federation without custom infrastructure.
+Staked tokens are held by the contract itself rather than in a side
+ledger, so the sum of all balances equals \texttt{totalSupply} after
+every call and an explorer reads the true circulating supply at any
+point in a round.
 The three additional functions and their security invariants are:
 
 \textbf{\texttt{stake(uint256 round)}.}
@@ -2211,15 +2216,28 @@ figures concrete; both scale linearly and neither affects the gas
 column.
 
 Settlement is linear in the client count,
-$G(n) = 77{,}344 + 24{,}609\,n$ with $R^2 = 0.9998$ over the five
-measurements, because the slash test and the transfer are each one
-pass over the client list.
-A 200-client round consumes 5.0M gas, which is within a single
-Ethereum block and well within a block limit a consortium chain sets
-for itself.
-Staking is paid once per client per round at 52{,}656 gas, and
-\texttt{isBlacklisted} is a view function and free.
-Deployment costs 1.40M gas once.
+$G(n) = 91{,}426 + 26{,}079\,n$ with $R^2 = 0.9998$ over the five
+measurements, because the slash test and the credit are each one pass
+over the client list.
+A 200-client round consumes 5.3M gas, which fits in a single Ethereum
+block and sits well inside a block limit a consortium chain sets for
+itself.
+Staking is paid once per client per round at 75{,}743 gas,
+\texttt{isBlacklisted} is a view function and free, and a holder
+moving tokens out of the federation pays 51{,}673 gas.
+Deployment costs 1.85M gas once.
+
+The standard interface is not free, and the cost is small enough to
+state exactly.
+Measured against the same contract with the interface removed, under
+the same round composition and on the same node, the EIP-20 version
+costs $31.7\%$ more to deploy, $43.8\%$ more per stake, and between
+$6.2\%$ and $10.7\%$ more per settlement, the margin falling as $n$
+grows because the fixed part is amortised.
+The difference is one \texttt{Transfer} event per credit, which is
+what makes an allocation auditable by a party that holds no position
+in the federation, so the overhead buys the property the contract
+exists to provide.
 
 The dollar figures are an upper bound rather than the intended
 operating point: they price a mainnet transaction, whereas
@@ -2243,15 +2261,17 @@ quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both.
 \textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
 \textbf{ETH} & \textbf{USD} \\
 \midrule
-\texttt{deploy}          & --  & 1{,}403{,}789 & 0.0421 & 126.34 \\
-\texttt{stake}           & 1   &    52{,}656   & 0.0016 &   4.74 \\
+\texttt{deploy}          & --  & 1{,}848{,}190 & 0.0554 & 166.34 \\
+\texttt{stake}           & 1   &    75{,}743   & 0.0023 &   6.82 \\
+\texttt{transfer}        & --  &    51{,}673   & 0.0016 &   4.65 \\
+\texttt{approve}         & --  &    44{,}605   & 0.0013 &   4.01 \\
 \texttt{isBlacklisted}   & --  &        0      & 0      &   0    \\
 \midrule
-\texttt{submitAndSettle} & 10  &   357{,}249 & 0.0107 &  32.15 \\
-                         & 25  &   693{,}550 & 0.0208 &  62.42 \\
-                         & 50  & 1{,}274{,}483 & 0.0382 & 114.70 \\
-                         & 100 & 2{,}522{,}270 & 0.0757 & 227.00 \\
-                         & 200 & 5{,}013{,}672 & 0.1504 & 451.23 \\
+\texttt{submitAndSettle} & 10  &   395{,}473 & 0.0119 &  35.59 \\
+                         & 25  &   738{,}601 & 0.0222 &  66.47 \\
+                         & 50  & 1{,}358{,}151 & 0.0407 & 122.23 \\
+                         & 100 & 2{,}681{,}493 & 0.0804 & 241.33 \\
+                         & 200 & 5{,}324{,}017 & 0.1597 & 479.16 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2308,11 +2328,13 @@ execution path, and \texttt{submitAndSettle} is guarded by
 The reentrancy argument is therefore structural rather than an
 ordering argument about checks and effects.
 
-This is a property of the current design and not of the stated
-interface. Exposing a transferable token so that rewards can be
-moved outside the federation would introduce external calls into
-paths that have none today, and the mitigations would then have to be
-argued rather than inherited.
+The property survives the standard interface.
+\texttt{transfer}, \texttt{approve} and \texttt{transferFrom} are
+each a storage write and an event with no callback to either party,
+so a holder moving tokens out of the federation cannot re-enter
+settlement and a contract-typed holder gains no execution during it.
+The guarantee would be lost only by adopting a token standard with
+recipient hooks, EIP-777 among them, which we do not.
 
 \subsection{Static Analysis: Slither}
 
