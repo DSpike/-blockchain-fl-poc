@@ -1272,23 +1272,54 @@ $\mathcal{A} = \{\mathrm{GradScale}, \mathrm{FreeRider},
 
 \subsection{Utility Functions}
 
-Let $r_a^{(t)}$ denote client $a$'s reward in round $t$,
-$K$ the stake amount, and $\mathbb{1}_{\mathrm{slash}}^{(t)}$ the
-indicator that $a$ is slashed in round $t$.
-The total utility over $T$ rounds is:
+Let $r_a^{(t)}$ denote client $a$'s reward in round $t$, $K$ the
+stake amount, and $\mathbb{1}_{\mathrm{slash}}^{(t)}$ the indicator
+that $a$ is slashed in round $t$.
+Two quantities outside the token ledger also enter the decision, and
+omitting them understates what an attacker gains.
+Write $c$ for the cost of one round of local training, which an
+honest client pays and a free-rider avoids, and $v$ for the per-round
+value to a client of holding the current global model, which it
+receives whatever it submitted.
+Writing $\mathbb{1}_{\mathrm{act}}^{(t)}$ for participation in round
+$t$ and $\mathbb{1}_{\mathrm{tr}}^{(t)}$ for training in it, utility
+over $T$ rounds is
 \begin{equation}
-  U_a = \sum_{t=1}^{T} r_a^{(t)}
-        - K \sum_{t=1}^{T} \mathbb{1}_{\mathrm{slash}}^{(t)}.
+  U_a = \sum_{t=1}^{T} \left[ r_a^{(t)}
+        + v\,\mathbb{1}_{\mathrm{act}}^{(t)}
+        - c\,\mathbb{1}_{\mathrm{tr}}^{(t)}
+        - K\,\mathbb{1}_{\mathrm{slash}}^{(t)} \right].
   \label{eq:utility}
 \end{equation}
-The expected utility of honest participation is:
+Honest participation earns the fair share every round and is never
+slashed, so
 \begin{equation}
   \mathbb{E}[U_a^{\mathrm{honest}}]
-  = T \cdot \frac{R}{n}
+  = T\left( \frac{R}{n} + v - c \right).
   \label{eq:honest_utility}
 \end{equation}
-since honest clients receive their fair share $R/n$ per round
-and are never slashed.
+
+A free-rider that is slashed in its first round keeps the model it
+received that round and leaves. Writing $w(t)$ for the value of the
+global model as at round $t$ outside the protocol, its payoff is
+$r_a^{(1)} + v + w(1) - K$, and since a zero update scores
+$\mathrm{GradNorm}_a = 0$ the reward term is negligible.
+Deterrence therefore requires
+\begin{equation}
+  K + T\left( \frac{R}{n} + v - c \right) \;>\; v + w(1),
+  \label{eq:deterrence}
+\end{equation}
+which the stake alone does not guarantee.
+What makes the inequality hold in our setting is the round at which
+detection occurs rather than the size of the stake: a client
+detected in round 1 leaves with $w(1)$, the value of an untrained
+model, which is small by construction, and forfeits $T-1$ rounds of
+surplus.
+A mechanism that detected the same client only near convergence would
+face a much larger $w(T)$ and the same stake would not deter it.
+We do not measure $c$ or $w$, so the net-gain figures reported in
+Section~\ref{subsec:adversarial} are a lower bound on the
+attacker's payoff and an upper bound on the deterrent.
 
 \begin{assumption}[GradScale degrades validation accuracy]
 \label{asm:gradscale_valacc}
@@ -1328,9 +1359,14 @@ for any attack strategy $\pi \in \mathcal{A}$,
   \label{eq:dominant}
 \end{equation}
 Honest participation is the unique Nash equilibrium of the
-single-shot game; for the repeated game, honest participation
-is the subgame-perfect equilibrium for any discount factor
-$\delta > 0$.
+single-shot game.
+In the repeated game the permanent blacklist implements a grim
+trigger, so honest play is subgame perfect when the discount factor
+satisfies $\delta \geq g / (g + R/n + v - c)$, where $g$ is the
+one-shot gain from deviating.
+The threshold is not zero, and a sufficiently impatient client, or
+one whose $g$ is large because it defects near convergence, is not
+deterred.
 \end{theorem}
 
 \begin{proof}
@@ -2243,6 +2279,40 @@ The following properties must hold for any execution of
   \item \textbf{Aggregator exclusivity.} Only the designated
         aggregator address can call \texttt{submitAndSettle()}.
 \end{enumerate}
+
+\subsection{External-Call Surface}
+\label{subsec:extcall}
+
+Two failure modes are routine in reward-distributing contracts and
+neither is reachable here, for the same structural reason.
+
+A contract that pushes payment to each recipient in a loop can be
+halted by one recipient whose fallback reverts, blocking settlement
+for everyone.
+\texttt{FairPoC.sol} makes no external call.
+Settlement credits an internal balance,
+$\texttt{bal}[i] \mathrel{+}= \text{share}$, and leaves withdrawal to
+the client, which is the pull-payment pattern that this failure mode
+is usually mitigated with.
+A client that cannot or will not withdraw delays nobody else, and a
+contract-typed recipient has no opportunity to execute during
+settlement.
+
+The same property rules out reentrancy, including the ERC-777 variant
+in which a transfer hook re-enters the caller before its state is
+written.
+There is no token external to \texttt{FairPoC.sol} whose hooks could
+fire, no \texttt{call}, \texttt{send} or \texttt{transfer} in any
+execution path, and \texttt{submitAndSettle} is guarded by
+\texttt{onlyAggregator}.
+The reentrancy argument is therefore structural rather than an
+ordering argument about checks and effects.
+
+This is a property of the current design and not of the stated
+interface. Exposing a transferable token so that rewards can be
+moved outside the federation would introduce external calls into
+paths that have none today, and the mitigations would then have to be
+argued rather than inherited.
 
 \subsection{Static Analysis: Slither}
 
