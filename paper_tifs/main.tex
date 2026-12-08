@@ -123,9 +123,9 @@ profit, and standard Byzantine-robust aggregation rules that filter
 divergent gradients provide no deterrence against a free-rider who
 submits the current global model unchanged.
 
-The root vulnerability is structural.
-Existing FL incentive schemes compute contribution scores at a central
-aggregator and distribute rewards through the same trusted
+The vulnerability is structural rather than incidental: existing FL
+incentive schemes compute contribution scores at a central aggregator
+and distribute the rewards through the same trusted
 server~\cite{wang2020measure, gradient_driven_fairness2021}.
 An aggregator that is compromised, colluding, or simply
 self-interested can silently reassign rewards with no publicly
@@ -186,67 +186,43 @@ A client that scores below $30\%$ of equal share is slashed and
 permanently blacklisted in the same atomic transaction that distributes
 rewards, with no trusted intermediary able to intervene.
 
-This paper makes the following contributions:
+This paper makes five contributions.
 \begin{enumerate}
-  \item \textbf{The attainable range of contribution scoring.}
-        Section~\ref{sec:attainable} derives the ceiling that equal
-        payment attains under the fairness metric used here, shows
-        that it follows from the data partition alone, and verifies
-        it against the measured FedAVG score in all sixteen
-        configurations to within $8 \times 10^{-9}$.
-        Over 1600 re-drawn partitions the statistic identifies the
-        settings in which no scoring rule can improve on equal
-        payment, which covers most of the heterogeneity range in
-        common use.
+  \item We derive the ceiling that equal payment attains under the
+        fairness metric used here, show that it follows from the data
+        partition alone, and verify it against the measured FedAVG
+        score in all sixteen configurations to within
+        $8 \times 10^{-9}$; over 1600 re-drawn partitions the same
+        statistic identifies the settings in which no scoring rule can
+        improve on equal payment, CIFAR-100 and the SVHN partition at
+        $\alpha_D{=}0.1$ among them
+        (Section~\ref{sec:attainable}).
 
-  \item \textbf{Convergence-stable PoC score.}
-        A non-IID-aware score combining validation accuracy with
-        median-clipped gradient norm that remains informative and
-        client-differentiated throughout all training rounds,
-        directly addressing the convergence instability of
-        Shapley- and LOO-based methods.
+  \item We define a non-IID-aware contribution score that combines
+        validation accuracy with a median-clipped gradient norm and
+        stays client-differentiated through every training round,
+        where Shapley and leave-one-out signals collapse at
+        convergence (Section~\ref{sec:poc}).
 
-  \item \textbf{Blockchain-native adversarial defence.}
-        A stake-and-slash mechanism encoded \emph{atomically} in
-        \texttt{FairPoC.sol}: the PoC score simultaneously
-        determines reward and provides tamper-proof slash evidence,
-        eliminating the need for any trusted intermediary in the
-        exclusion decision.
+  \item We encode stake-and-slash atomically in
+        \texttt{FairPoC.sol}, so that a single score both sets a
+        client's reward and supplies the evidence for its exclusion,
+        with no intermediary able to intervene in either
+        (Section~\ref{sec:design}).
 
-  \item \textbf{Formal game-theoretic security guarantee.}
-        Theorem~\ref{thm:nash} proves that honest participation is
-        the dominant strategy under stake-and-slash for any rational
-        single attacker; the appendix extends this to a coalition
-        of up to $\lfloor n/3 \rfloor$ colluding clients.
+  \item We prove that honest participation is the dominant strategy
+        under stake-and-slash for any rational client, and extend the
+        result to a coalition of up to $\lfloor n/3 \rfloor$ members
+        (Theorem~\ref{thm:nash},
+        Appendix~\ref{appendix:coalition}).
 
-  \item \textbf{GradScale amplification lemma.}
-        Lemma~\ref{lem:amplification} formally characterises a
-        self-amplifying failure mode in max-norm contribution
-        scoring under gradient inflation, and
-        Corollary~\ref{cor:mc_fix} proves that median-clip
-        normalisation eliminates it.
-
-  \item \textbf{A failure mode that generalises beyond FairPoC.}
-        The same gradient-inflation weakness defeats the
-        critical-learning-period detector of a published incentive
-        framework, R3T~\cite{nguyen2026carpediem}, at the threshold
-        shipped in its own implementation and in a regime where that
-        detector raises no false positives: an adaptive attacker holds
-        the bonus window open in every post-warmup round of every seed
-        and inflates the bonus budget by $28.6\%$, while median-clip
-        normalisation removes the effect entirely
-        (Section~\ref{subsec:clp}).
-
-  \item \textbf{Empirical validation and a scope condition.}
-        Evaluation on CIFAR-10 and FashionMNIST at 4 heterogeneity
-        levels ($\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$),
-        3 independent seeds, and 6 baselines including TMC-Shapley,
-        FLTrust, and Multi-Krum, plus three adversarial attack types
-        using a non-circular GT-Fairness metric.
-        CIFAR-100 throughout, and the SVHN partition at
-        $\alpha_D{=}0.1$, are shown by the statistic of
-        contribution~1 to be settings in which no scoring rule can
-        improve on equal payment, and are reported as such.
+  \item We characterise the self-amplifying failure of max-norm
+        scoring under gradient inflation and prove that median-clip
+        normalisation removes it, then show that the same weakness
+        defeats the critical-learning-period detector of
+        R3T~\cite{nguyen2026carpediem} at its shipped threshold,
+        inflating the bonus budget by $28.6\%$
+        (Lemma~\ref{lem:amplification}, Section~\ref{subsec:clp}).
 \end{enumerate}
 
 The remainder of the paper is organised as follows.
@@ -2158,7 +2134,6 @@ Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
 \parbox{\columnwidth}{\footnotesize CIFAR-10, $\alpha_D{=}0.1$, 40 rounds, 1 attacker among 10 clients, $\tau{=}0.05$, mean$\pm$std over seeds $\{42, 123, 456\}$. Drain is bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction, and so report post-warmup detections only.}
 \end{table}
 
-Three features of the result are worth separating.
 The fixed arm is a control and behaves as predicted: a constant inflation scales FGN by a constant and
 leaves the relative change unchanged, so it triggers no post-warmup
 critical round. The effect therefore comes from ramping rather than from
@@ -2171,8 +2146,7 @@ correction that bounds GradScale in Section~\ref{subsec:adversarial},
 removes the extension entirely: no post-warmup critical round, no
 measurable drain, and accuracy within noise of the attack-free arm.
 
-The result is bounded in four ways, however.
-The attack is conspicuous:
+The result is bounded, however. The attack is conspicuous:
 holding the window open costs $59.8$ accuracy points, taking the global
 model from $69.7\%$ to $9.9\%$, which any operator monitoring validation
 accuracy would detect. The claim is therefore that the bonus channel can
@@ -2452,9 +2426,7 @@ constructor), no subsequent call can change who holds this privilege.
 \section{Limitations}
 \label{sec:limitations}
 
-Several limitations bound what this paper establishes.
-
-The operating range is the most consequential.
+The operating range is the most consequential limitation.
 Section~\ref{sec:attainable} bounds where the mechanism can help and
 Section~\ref{sec:experiments} shows where it stops helping.
 FairPoC captures a majority of the attainable range in three of the
