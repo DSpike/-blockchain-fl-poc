@@ -113,8 +113,8 @@ membership inference~\cite{bagdasaryan2020backdoor,bhagoji2019analyzing}.
 Yet a largely overlooked attack surface in federated learning (FL) is
 the \emph{reward mechanism} itself.
 As FL moves from academic settings into open cross-organisational
-marketplaces --- where mutually distrusting participants contribute
-data and compute in exchange for token rewards --- rational adversaries
+marketplaces, where mutually distrusting participants contribute
+data and compute in exchange for token rewards, rational adversaries
 emerge who have no interest in degrading model accuracy but are
 strongly incentivised to maximise their reward share at the expense of
 honest contributors~\cite{lin2019free, song2019profit}.
@@ -151,8 +151,8 @@ Nash equilibrium in which honest participation is the dominant
 strategy for any rational client.
 
 A second challenge compounds the first: under non-IID data
-distributions --- the norm in real deployments where each client holds
-a skewed, domain-specific data slice --- standard contribution metrics
+distributions (the norm in real deployments, where each client holds
+a skewed, domain-specific data slice), standard contribution metrics
 based on Shapley values or leave-one-out (LOO) accuracy
 \emph{collapse to zero} as the global model
 converges~\cite{poshapley2023}.
@@ -176,8 +176,8 @@ open whether a measured advantage reflects the scoring rule or the
 choice of partition.
 
 We address all three with \textbf{FairPoC}.
-The central design insight is that normalised gradient norm ---
-unlike Shapley or LOO margins --- is an intrinsic property of each
+The central design insight is that normalised gradient norm,
+unlike Shapley or LOO margins, is an intrinsic property of each
 client's local data distribution that \emph{does not depend on other
 clients' contributions} and therefore remains non-degenerate throughout
 training.
@@ -297,7 +297,7 @@ Carlo (TMC) Shapley, reducing complexity to $O(T \cdot n)$ with $T$
 random permutations per round.
 Even so, both exact and approximate Shapley values share a deeper
 problem: as FL training converges and the global model saturates,
-marginal contributions collapse toward zero --- by late rounds,
+marginal contributions collapse toward zero; by late rounds,
 removing any single client causes negligible accuracy loss,
 making all clients appear equally
 valuable~\cite{poshapley2023}.
@@ -313,9 +313,9 @@ consensus gradient direction.
 Inner-product scoring is convergence-stable in principle, but is
 sensitive to gradient alignment and degrades in non-IID settings
 where client gradients diverge in direction.
-FairPoC instead uses gradient \emph{norm} --- a scalar signal
+FairPoC instead uses gradient \emph{norm}, a scalar signal
 that captures the scale of a client's local update independently
-of direction --- which remains non-degenerate throughout training
+of direction, which remains non-degenerate throughout training
 and is robust to non-IID divergence.
 Unlike all the above approaches, FairPoC encodes the scoring
 outcome in an ERC-20 smart contract, eliminating the trusted
@@ -337,7 +337,7 @@ with multi-dimensional private information (data quality and
 quantity), designing a menu of contracts that induces truthful
 reporting under incentive-compatibility constraints.
 These mechanisms are theoretically principled but assume a
-trustworthy server to evaluate bids and enforce payments ---
+trustworthy server to evaluate bids and enforce payments,
 an assumption FairPoC removes by encoding enforcement on-chain.
 
 \textbf{Reputation systems.}
@@ -462,7 +462,7 @@ gradient norm, which remains client-differentiated throughout training
 where peer-voting and Shapley methods lose discriminative power.
 Most importantly for TIFS readers, we provide a formal game-theoretic
 proof that the combined scoring-and-slashing mechanism makes honest
-participation the dominant strategy --- a guarantee absent from all
+participation the dominant strategy, a guarantee absent from all
 prior blockchain-FL incentive works.
 
 \subsection{Adversarial Attacks and Defences in FL}
@@ -504,12 +504,12 @@ mechanism and can be composed with it: FairPoC provides economic
 deterrence while robust aggregation provides structural protection.
 Crucially, all existing robust aggregation rules are enforced by
 the aggregator and can be circumvented if the aggregator is
-compromised --- stake-and-slash is the first mechanism to enforce
+compromised; stake-and-slash is the first mechanism to enforce
 exclusion immutably on-chain.
 
 \textbf{Economic deterrence.}
 On-chain economic penalties for FL misbehaviour have been explored in
-prior work --- most notably FLock~\cite{dong2022flock,dong2024flock},
+prior work, most notably FLock~\cite{dong2022flock,dong2024flock},
 which applies stake-and-slash via Ethereum smart contracts to deter
 model poisoning.
 FairPoC shares this direction but makes two contributions that
@@ -679,7 +679,7 @@ Under non-IID partitioning, clients holding rare classes produce
 updates that \emph{diverge} from the mean, because their local loss
 surface is oriented differently from the majority.
 A cosine-similarity filter therefore systematically penalises
-clients with rare data --- the very clients whose contributions are
+clients with rare data, the very clients whose contributions are
 most valuable for generalisation.
 This is not a deficiency of BLADE-FL's Byzantine-detection goal;
 it is a structural incompatibility between the cosine metric and
@@ -1097,7 +1097,7 @@ Increasing $s_a$ by a factor $\lambda > 1$ increases $r_a$ by at
 most $\lambda / (\lambda + (n-1))$, which approaches $1$ as
 $\lambda \to \infty$ (bounded by the honest clients' share).
 Moreover, inflating $s_a$ may push other clients' normalised shares
-below $\tau_s / n$, triggering unintended slashing --- a
+below $\tau_s / n$, triggering unintended slashing, a
 self-limiting effect.
 \end{corollary}
 
@@ -1341,7 +1341,7 @@ Substituting into~\eqref{eq:coalition_thresh}: the coalition is
 fully slashed when $m < n(0.3 - 0.13)/(0.3 \times 0.87) \approx 0.65n$.
 For $n{=}10$, coalitions of up to $m{=}6$ colluders are all slashed
 simultaneously in round~1.
-The protocol degenerates only if $m \geq 0.65n$ clients collude ---
+The protocol degenerates only if $m \geq 0.65n$ clients collude,
 a Sybil-scale majority attack that requires controlling most of the
 federation.
 For any coalition below this threshold, each colluder's utility
@@ -1577,7 +1577,7 @@ A key limitation of purely off-chain FL defences is reliance on a
 trusted aggregator.
 FairPoC addresses this via stake-and-slash encoded atomically in
 \texttt{FairPoC.sol}: the contract enforces the slashing rule
-immutably --- no trusted party can override it.
+immutably: no trusted party can override it.
 
 \begin{table}[t]
 \caption{Adversarial robustness ($\alpha_D{=}0.1$, CIFAR-10, 1 attacker / 10 clients).
@@ -1945,7 +1945,7 @@ substantially \emph{lower} GT-Fairness: $0.404$ at $\alpha_D{=}0.1$
 and $0.465$ at $\alpha_D{=}1.0$, compared to FairPoC's $0.971$ and
 $0.994$.
 The root cause is that Shapley values measure marginal accuracy
-improvement when a client is added to a coalition --- a signal that
+improvement when a client is added to a coalition, a signal that
 collapses to zero as the global model converges (see
 Fig.~\ref{fig:stability}, rounds 30+).
 Once Shapley values converge to near-uniform, the method effectively
@@ -2039,7 +2039,7 @@ findings}.
 The one remaining informational finding (Solidity 0.8.20 known compiler
 issues) does not affect \texttt{FairPoC.sol}: the flagged bugs concern
 inline-assembly verbatim blocks, argument evaluation ordering in
-inlining, and selector side-effects --- none of which are present in
+inlining, and selector side-effects, none of which are present in
 our contract.
 
 \subsection{Manual Invariant Proof}
@@ -2178,7 +2178,7 @@ signal, addressing the acknowledged limitation of Shapley and
 LOO-based methods;
 (2)~stake-and-slash encoded atomically in a smart contract,
 providing formally-proven economic deterrence against rational FL
-adversaries --- the first such proof in the blockchain-FL literature;
+adversaries, the first such proof in the blockchain-FL literature;
 (3)~a formal characterisation of the GradScale self-amplifying
 failure mode in max-norm scoring and its elimination via
 median-clip normalisation.
