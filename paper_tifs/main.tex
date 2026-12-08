@@ -64,39 +64,35 @@ Open federated learning (FL) marketplaces reward participation from
 mutually distrusting clients, which exposes the reward mechanism
 itself to rational adversaries who inflate their payoffs without
 degrading the model.
-Work in this area is judged by comparing a contribution-scoring rule
-against equal payment, but whether any rule can improve on equal
-payment is a property of the data partition rather than of the rule,
-and no prior work establishes where that comparison is informative.
-This paper presents \textbf{FairPoC}, a proof-of-contribution
-mechanism that scores clients on validation accuracy and normalised
-gradient norm and settles rewards atomically in an ERC-20 smart
-contract that stakes and slashes on chain, together with the
-partition statistic that determines in advance whether such a
-mechanism can help at all.
-Where allocation fairness is Jain's index of reward over a ground
-truth built from data volume and class diversity, equal payment
-attains a ceiling computable from the partition before training; the
-prediction matches the measured FedAVG score to within
-$8 \times 10^{-9}$ in all sixteen configurations.
-Across 1600 Dirichlet partitions of four datasets, the range above
-that ceiling falls below $0.05$ in 84 to 100 per cent of draws once
-the concentration parameter reaches $0.5$, so most settings in common
-use cannot separate two scoring rules.
+Schemes in this area are judged by comparing a contribution-scoring
+rule against equal payment.
+However, whether any rule can improve on equal payment is a property
+of the data partition rather than of the rule, and no prior work
+establishes where that comparison is informative.
+This paper presents FairPoC, a proof-of-contribution mechanism that
+scores clients on validation accuracy and normalised gradient norm,
+settles rewards atomically in an ERC-20 contract that stakes and
+slashes on chain, and derives the statistic that decides in advance
+whether such a mechanism can help.
+Equal payment attains a fairness ceiling computable from the partition
+before training, and the prediction matches the measured FedAVG score
+to within $8 \times 10^{-9}$ in all sixteen configurations.
+Across 1600 Dirichlet partitions of four datasets, the room above that
+ceiling falls below $0.05$ in $84\%$ to $100\%$ of draws once the
+concentration parameter reaches $0.5$, so most settings in common use
+cannot separate two scoring rules.
 Where room exists, FairPoC raises accuracy over FedAVG by $3.9$ points
-at 50 clients and $1.9$ points at 10 under severe heterogeneity and
-captures $71.9\%$ of the attainable fairness range at its best
-operating point; beyond that range the gradient-norm signal decouples
-from data volume and an accuracy-only rule allocates better, which our
-analysis predicts.
-A Nash equilibrium analysis shows honest participation to be the
-dominant strategy under stake-and-slash, a lemma characterises the
-self-amplifying failure of max-norm scoring under gradient inflation
-and proves that median-clip normalisation removes it, and the same
-channel is shown to defeat the critical-learning-period detector of a
-published incentive framework at its shipped threshold.
-The contract is plain EVM bytecode over a standard ERC-20 base and
-needs no custom consensus on any EVM-compatible chain.
+at 50 clients and $1.9$ at 10 under severe heterogeneity, and captures
+$71.9\%$ of the attainable fairness range.
+Beyond it the gradient-norm signal decouples from data volume and an
+accuracy-only rule allocates better.
+A Nash equilibrium analysis establishes honest participation as the
+dominant strategy under stake-and-slash, and a lemma shows that
+max-norm scoring amplifies gradient inflation where median-clip
+normalisation removes it.
+Settlement is linear in the client count, a 200-client round consuming
+5.3M gas on a contract that needs no custom consensus on any
+EVM-compatible chain.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -437,7 +433,7 @@ Behera et al.~\cite{behera2021federated}      & \texttimes & \checkmark & \textt
 \end{table}
 
 In our work the three threads meet.
-Settlement uses the standard EIP-20 interface rather than a bespoke
+Settlement uses the standard ERC-20 interface rather than a bespoke
 consensus, so deployment requires no new protocol; the peer-voting and
 Shapley signals are replaced by a median-clipped gradient norm that
 stays client-differentiated throughout training; and
@@ -591,7 +587,7 @@ distribution.
    \hfill (Alg.~\ref{alg:contract})\\[1pt]
    slash $\hat{s}_i < \tau_s/n$ and blacklist; pay $R +$ slash pool
    $\propto s_i$\\[1pt]
-   EIP-20: \texttt{transfer}, \texttt{approve}, \texttt{transferFrom}};
+   ERC-20: \texttt{transfer}, \texttt{approve}, \texttt{transferFrom}};
 
 \node[font=\tiny, black!60, below=1.6mm of sc.south, anchor=north]
   (cons) {permissioned EVM chain, QBFT validators
@@ -626,7 +622,7 @@ Section~\ref{subsec:threat} is a client rather than the aggregator.}
 \subsection{Smart Contract Architecture}
 \label{subsec:contract_arch}
 
-\texttt{FairPoC.sol} is a fixed-supply EIP-20 token contract
+\texttt{FairPoC.sol} is a fixed-supply ERC-20 token contract
 augmented with three FL-specific functions.
 The standard interface is implemented in full, \texttt{transfer},
 \texttt{approve}, \texttt{transferFrom} and \texttt{allowance} with
@@ -2245,7 +2241,7 @@ Deployment costs 1.85M gas once.
 The standard interface is not free, and the cost is small enough to
 state exactly.
 Measured against the same contract with the interface removed, under
-the same round composition and on the same node, the EIP-20 version
+the same round composition and on the same node, the ERC-20 version
 costs $31.7\%$ more to deploy, $43.8\%$ more per stake, and between
 $6.2\%$ and $10.7\%$ more per settlement, the margin falling as $n$
 grows because the fixed part is amortised.
