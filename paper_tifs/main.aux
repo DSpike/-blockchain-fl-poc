@@ -1,2 +1,255 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{bagdasaryan2020backdoor,bhagoji2019analyzing}
+\citation{lin2019free,song2019profit}
+\citation{bhagoji2019analyzing}
+\citation{wang2020measure,gradient_driven_fairness2021}
+\citation{buterin2014ethereum}
+\citation{kim2019blockchained,bladefl2022,poshapley2023,behera2021federated}
+\citation{dong2022flock}
+\citation{poshapley2023}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
+\citation{nguyen2026carpediem}
+\citation{shapley1953value}
+\citation{song2019profit,wang2020measure}
+\citation{ghorbani2019data}
+\citation{poshapley2023}
+\citation{gradient_driven_fairness2021}
+\citation{zhan2021incentive}
+\citation{ding2020optimal}
+\citation{kang2019incentive}
+\citation{rashid2025tffl}
+\citation{rashid2026tafl}
+\citation{chai2026flare}
+\citation{song2019profit}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{2}{Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Contribution Measurement in FL}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Incentive Mechanisms and Fairness in FL}{2}{subsection.2.2}\protected@file@percent }
+\citation{kim2019blockchained}
+\citation{bladefl2022}
+\citation{pocl2024}
+\citation{poshapley2023}
+\citation{behera2021federated}
+\citation{weng2021deepchain}
+\citation{lyu2020cffl}
+\citation{xu2020rffl}
+\citation{pocq2023}
+\citation{dong2022flock,dong2024flock}
+\citation{dong2022flock}
+\citation{poshapley2023}
+\citation{gradient_driven_fairness2021}
+\citation{behera2021federated}
+\citation{bhagoji2019analyzing}
+\citation{bagdasaryan2020backdoor}
+\citation{lin2019free}
+\citation{blanchard2017krum,yin2018byzantine}
+\citation{weng2021deepchain}
+\citation{bladefl2022}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Positioning of FairPoC Against the Closest Related Systems}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:positioning}{{I}{3}{Positioning of FairPoC Against the Closest Related Systems}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Blockchain-Assisted FL}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Adversarial Attacks and Defences in FL}{3}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}System Design}{3}{section.3}\protected@file@percent }
+\newlabel{sec:design}{{III}{3}{System Design}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Architecture Overview and Trust Assumptions}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces FairPoC Training Protocol (full stake-and-slash flow)}}{4}{algocf.1}\protected@file@percent }
+\newlabel{alg:fairpoc}{{1}{4}{Architecture Overview and Trust Assumptions}{algocf.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces FairPoC separates measurement from settlement. The aggregator scores contributions off-chain and holds no power over the resulting transfers; clients stake directly with the contract, which alone turns scores into payments, slashes below the threshold and records the blacklist. Nothing on chain attests that the scores were computed correctly, which is why the adversary of Section~\ref {subsec:threat} is a client rather than the aggregator.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:system}{{1}{4}{FairPoC separates measurement from settlement. The aggregator scores contributions off-chain and holds no power over the resulting transfers; clients stake directly with the contract, which alone turns scores into payments, slashes below the threshold and records the blacklist. Nothing on chain attests that the scores were computed correctly, which is why the adversary of Section~\ref {subsec:threat} is a client rather than the aggregator}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Smart Contract Architecture}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{subsec:contract_arch}{{\mbox  {III-B}}{4}{Smart Contract Architecture}{subsection.3.2}{}}
+\citation{bladefl2022}
+\citation{ghorbani2019data}
+\@writefile{loa}{\contentsline {algocf}{\numberline {2}{\ignorespaces \texttt  {FairPoC.sol} settlement logic}}{5}{algocf.2}\protected@file@percent }
+\newlabel{alg:contract}{{2}{5}{Smart Contract Architecture}{algocf.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Aggregator Interface and Off-Chain Communication}{5}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Consensus and Deployment Target}{5}{subsection.3.4}\protected@file@percent }
+\newlabel{subsec:consensus}{{\mbox  {III-D}}{5}{Consensus and Deployment Target}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Non-IID-Aware Proof of Contribution}{5}{section.4}\protected@file@percent }
+\newlabel{sec:poc}{{IV}{5}{Non-IID-Aware Proof of Contribution}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Motivation: Why Existing Scoring Signals Fail Under Non-IID}{5}{subsection.4.1}\protected@file@percent }
+\newlabel{subsec:poc_motivation}{{\mbox  {IV-A}}{5}{Motivation: Why Existing Scoring Signals Fail Under Non-IID}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}PoC Score Definition}{6}{subsection.4.2}\protected@file@percent }
+\newlabel{subsec:poc_def}{{\mbox  {IV-B}}{6}{PoC Score Definition}{subsection.4.2}{}}
+\newlabel{eq:poc}{{1}{6}{PoC Score Definition}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Gradient Norm as a Non-IID Diversity Signal}{6}{subsection.4.3}\protected@file@percent }
+\newlabel{subsec:gradnorm}{{\mbox  {IV-C}}{6}{Gradient Norm as a Non-IID Diversity Signal}{subsection.4.3}{}}
+\newlabel{eq:gradnorm_max}{{2}{6}{Gradient Norm as a Non-IID Diversity Signal}{equation.2}{}}
+\newlabel{eq:gradnorm_mc}{{3}{6}{Gradient Norm as a Non-IID Diversity Signal}{equation.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}GradScale Self-Amplification and the Median-Clip Fix}{6}{subsection.4.4}\protected@file@percent }
+\newlabel{subsec:amplification}{{\mbox  {IV-D}}{6}{GradScale Self-Amplification and the Median-Clip Fix}{subsection.4.4}{}}
+\newlabel{lem:amplification}{{1}{6}{GradScale Self-Amplification}{theorem.1}{}}
+\newlabel{eq:amplification}{{4}{6}{GradScale Self-Amplification}{equation.4}{}}
+\newlabel{eq:weight_amplification}{{5}{6}{GradScale Self-Amplification}{equation.5}{}}
+\citation{chai2026flare}
+\newlabel{cor:mc_fix}{{2}{7}{Median-Clip Eliminates Amplification}{theorem.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Byzantine Filtering}{7}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}The Attainable Range of Contribution Scoring}{7}{section.5}\protected@file@percent }
+\newlabel{sec:attainable}{{V}{7}{The Attainable Range of Contribution Scoring}{section.5}{}}
+\newlabel{eq:ceiling}{{6}{7}{The Attainable Range of Contribution Scoring}{equation.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Predicted Ceiling Against the Measured FedAVG Score}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:ceiling_check}{{II}{7}{Predicted Ceiling Against the Measured FedAVG Score}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Headroom Over 50 Re-Drawn Dirichlet Partitions}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:headroom}{{III}{7}{Headroom Over 50 Re-Drawn Dirichlet Partitions}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Theoretical Analysis}{8}{section.6}\protected@file@percent }
+\newlabel{sec:theory}{{VI}{8}{Theoretical Analysis}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Contract Faithfulness and Token Conservation}{8}{subsection.6.1}\protected@file@percent }
+\newlabel{prop:proportionality}{{3}{8}{Reward Proportionality}{theorem.3}{}}
+\newlabel{prop:conservation}{{4}{8}{Token Conservation}{theorem.4}{}}
+\newlabel{cor:no_inflation}{{5}{8}{No Aggregator Inflation}{theorem.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Gradient Norm Non-Degeneracy}{8}{subsection.6.2}\protected@file@percent }
+\newlabel{prop:nondegen}{{6}{8}{Gradient Norm is Non-Degenerate at Convergence}{theorem.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gradient Norm Decoupling at Extreme Non-IID}{8}{subsection.6.3}\protected@file@percent }
+\newlabel{subsec:decoupling}{{\mbox  {VI-C}}{8}{Gradient Norm Decoupling at Extreme Non-IID}{subsection.6.3}{}}
+\newlabel{prop:gradnorm_limit}{{7}{8}{Gradient Norm Decouples from Data Volume}{theorem.7}{}}
+\newlabel{cor:degrade}{{8}{8}{GT-Fairness Degrades at $\alpha _D \ll 1$}{theorem.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Game-Theoretic Security Analysis}{8}{section.7}\protected@file@percent }
+\newlabel{sec:gametheory}{{VII}{8}{Game-Theoretic Security Analysis}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}Threat Model}{9}{subsection.7.1}\protected@file@percent }
+\newlabel{subsec:threat}{{\mbox  {VII-A}}{9}{Threat Model}{subsection.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}Utility Functions}{9}{subsection.7.2}\protected@file@percent }
+\newlabel{eq:utility}{{7}{9}{Utility Functions}{equation.7}{}}
+\newlabel{eq:honest_utility}{{8}{9}{Utility Functions}{equation.8}{}}
+\newlabel{eq:deterrence}{{9}{9}{Utility Functions}{equation.9}{}}
+\newlabel{asm:gradscale_valacc}{{1}{9}{GradScale degrades validation accuracy}{assumption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}Nash Equilibrium Analysis}{9}{subsection.7.3}\protected@file@percent }
+\newlabel{thm:nash}{{9}{9}{Honest Participation is the Dominant Strategy}{theorem.9}{}}
+\newlabel{eq:dominant}{{10}{9}{Honest Participation is the Dominant Strategy}{equation.10}{}}
+\newlabel{eq:gradscale_score}{{11}{9}{Nash Equilibrium Analysis}{equation.11}{}}
+\citation{krizhevsky2009learning}
+\citation{xiao2017fashion}
+\citation{krizhevsky2009learning}
+\citation{netzer2011svhn}
+\citation{mcmahan2017communication}
+\citation{pocl2024}
+\citation{bladefl2022}
+\citation{ghorbani2019data}
+\citation{cao2020fltrust}
+\citation{blanchard2017krum}
+\newlabel{eq:coalition_share}{{12}{10}{Nash Equilibrium Analysis}{equation.12}{}}
+\newlabel{eq:coalition_thresh}{{13}{10}{Nash Equilibrium Analysis}{equation.13}{}}
+\newlabel{rem:empirical_val}{{1}{10}{Empirical Validation and Honest-Slash Assumption}{remark.1}{}}
+\newlabel{rem:labelflip_limit}{{2}{10}{LabelFlip Limitation}{remark.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Experiments}{10}{section.8}\protected@file@percent }
+\newlabel{sec:experiments}{{VIII}{10}{Experiments}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-A}}Experimental Setup}{10}{subsection.8.1}\protected@file@percent }
+\newlabel{subsec:setup}{{\mbox  {VIII-A}}{10}{Experimental Setup}{subsection.8.1}{}}
+\citation{jain1984fair}
+\newlabel{subsec:gt_fairness}{{\mbox  {VIII-A}}{11}{Experimental Setup}{subsection.8.1}{}}
+\newlabel{eq:gt}{{14}{11}{Experimental Setup}{equation.14}{}}
+\newlabel{eq:gtfairness}{{15}{11}{Experimental Setup}{equation.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-B}}Main Results}{11}{subsection.8.2}\protected@file@percent }
+\newlabel{subsec:main_results}{{\mbox  {VIII-B}}{11}{Main Results}{subsection.8.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces CIFAR-10 Accuracy and GT-Fairness by Heterogeneity Level}}{11}{table.4}\protected@file@percent }
+\newlabel{tab:cifar10}{{IV}{11}{CIFAR-10 Accuracy and GT-Fairness by Heterogeneity Level}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces FashionMNIST Accuracy and GT-Fairness by Heterogeneity Level}}{11}{table.5}\protected@file@percent }
+\newlabel{tab:fashionmnist}{{V}{11}{FashionMNIST Accuracy and GT-Fairness by Heterogeneity Level}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-C}}Scaling to 50 Clients}{11}{subsection.8.3}\protected@file@percent }
+\newlabel{subsec:scale50}{{\mbox  {VIII-C}}{11}{Scaling to 50 Clients}{subsection.8.3}{}}
+\citation{poshapley2023}
+\citation{poshapley2023}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces TMC-Shapley Against FairPoC: Accuracy, Fairness and Cost}}{12}{table.6}\protected@file@percent }
+\newlabel{tab:shapley}{{VI}{12}{TMC-Shapley Against FairPoC: Accuracy, Fairness and Cost}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces CIFAR-10 at 50 Clients Under Extreme Heterogeneity}}{12}{table.7}\protected@file@percent }
+\newlabel{tab:scale50}{{VII}{12}{CIFAR-10 at 50 Clients Under Extreme Heterogeneity}{table.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-D}}Convergence Stability of Gradient Norm}{12}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-E}}Adversarial Robustness}{12}{subsection.8.5}\protected@file@percent }
+\newlabel{subsec:adversarial}{{\mbox  {VIII-E}}{12}{Adversarial Robustness}{subsection.8.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Gradient norm diversity vs.\ LOO over 50 rounds at $\alpha _D=0.1$. Gradient norm remains stable; LOO collapses after round 30, consistent with the limitation in PoShapley-BCFL~\cite  {poshapley2023}.}}{12}{figure.2}\protected@file@percent }
+\newlabel{fig:stability}{{2}{12}{Gradient norm diversity vs.\ LOO over 50 rounds at $\alpha _D=0.1$. Gradient norm remains stable; LOO collapses after round 30, consistent with the limitation in PoShapley-BCFL~\cite {poshapley2023}}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Adversarial Robustness on CIFAR-10}}{12}{table.8}\protected@file@percent }
+\newlabel{tab:adversarial}{{VIII}{12}{Adversarial Robustness on CIFAR-10}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-F}}Coalition Attack Robustness}{12}{subsection.8.6}\protected@file@percent }
+\newlabel{subsec:coalition}{{\mbox  {VIII-F}}{12}{Coalition Attack Robustness}{subsection.8.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VIII-F}1}Theoretical Bound}{12}{subsubsection.8.6.1}\protected@file@percent }
+\newlabel{eq:coalition_score}{{16}{12}{Theoretical Bound}{equation.16}{}}
+\newlabel{eq:coalition_slash}{{17}{12}{Theoretical Bound}{equation.17}{}}
+\citation{nguyen2026carpediem}
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Adversarial Robustness on FashionMNIST}}{13}{table.9}\protected@file@percent }
+\newlabel{tab:adversarial_fmnist}{{IX}{13}{Adversarial Robustness on FashionMNIST}{table.9}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {VIII-F}2}Empirical Results}{13}{subsubsection.8.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-G}}Beyond FairPoC: Manipulating a Published CLP Detector}{13}{subsection.8.7}\protected@file@percent }
+\newlabel{subsec:clp}{{\mbox  {VIII-G}}{13}{Beyond FairPoC: Manipulating a Published CLP Detector}{subsection.8.7}{}}
+\newlabel{eq:fgn}{{18}{13}{Beyond FairPoC: Manipulating a Published CLP Detector}{equation.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Coalition robustness ($n{=}10$ clients, CIFAR-10, $\alpha _D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at which all $m$ coalition members are slashed; ``none'' = the coalition was never slashed within 50 rounds; ``--'' = method has no slashing mechanism. Over-rwd is the coalition's realised share divided by its proportional share $m/n$. Bold = best accuracy per $(m,$ attack$)$ block.}}{14}{table.10}\protected@file@percent }
+\newlabel{tab:coalition}{{X}{14}{Coalition robustness ($n{=}10$ clients, CIFAR-10, $\alpha _D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at which all $m$ coalition members are slashed; ``none'' = the coalition was never slashed within 50 rounds; ``--'' = method has no slashing mechanism. Over-rwd is the coalition's realised share divided by its proportional share $m/n$. Bold = best accuracy per $(m,$ attack$)$ block}{table.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Manipulating the R3T Critical-Period Detector}}{14}{table.11}\protected@file@percent }
+\newlabel{tab:clp}{{XI}{14}{Manipulating the R3T Critical-Period Detector}{table.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Accuracy and GT-Fairness vs.\ $\beta _p$ on CIFAR-10. Dashed line: paper default $\beta _p=0.3$.}}{14}{figure.3}\protected@file@percent }
+\newlabel{fig:ablation_beta}{{3}{14}{Accuracy and GT-Fairness vs.\ $\beta _p$ on CIFAR-10. Dashed line: paper default $\beta _p=0.3$}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-H}}Sensitivity to $\beta $}{14}{subsection.8.8}\protected@file@percent }
+\newlabel{subsec:ablation_beta}{{\mbox  {VIII-H}}{14}{Sensitivity to $\beta $}{subsection.8.8}{}}
+\citation{feist2019slither}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-I}}TMC-Shapley Comparison}{15}{subsection.8.9}\protected@file@percent }
+\newlabel{subsec:shapley}{{\mbox  {VIII-I}}{15}{TMC-Shapley Comparison}{subsection.8.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-J}}Blockchain Overhead}{15}{subsection.8.10}\protected@file@percent }
+\newlabel{subsec:gas}{{\mbox  {VIII-J}}{15}{Blockchain Overhead}{subsection.8.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XII}{\ignorespaces Measured Gas and Transaction Cost per Contract Call}}{15}{table.12}\protected@file@percent }
+\newlabel{tab:gas}{{XII}{15}{Measured Gas and Transaction Cost per Contract Call}{table.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Smart Contract Static Analysis and Invariant Checking}{15}{section.9}\protected@file@percent }
+\newlabel{sec:contract_verification}{{IX}{15}{Smart Contract Static Analysis and Invariant Checking}{section.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-A}}Security Properties}{15}{subsection.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-B}}External-Call Surface}{15}{subsection.9.2}\protected@file@percent }
+\newlabel{subsec:extcall}{{\mbox  {IX-B}}{15}{External-Call Surface}{subsection.9.2}{}}
+\citation{feist2019slither}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-C}}Static Analysis: Slither}{16}{subsection.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-D}}Manual Invariant Proof}{16}{subsection.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {X}Limitations}{16}{section.10}\protected@file@percent }
+\newlabel{sec:limitations}{{X}{16}{Limitations}{section.10}{}}
+\bibstyle{IEEEtran}
+\bibdata{refs}
+\bibcite{bagdasaryan2020backdoor}{1}
+\bibcite{bhagoji2019analyzing}{2}
+\bibcite{lin2019free}{3}
+\bibcite{song2019profit}{4}
+\bibcite{wang2020measure}{5}
+\bibcite{gradient_driven_fairness2021}{6}
+\bibcite{buterin2014ethereum}{7}
+\bibcite{kim2019blockchained}{8}
+\bibcite{bladefl2022}{9}
+\bibcite{poshapley2023}{10}
+\bibcite{behera2021federated}{11}
+\bibcite{dong2022flock}{12}
+\bibcite{nguyen2026carpediem}{13}
+\bibcite{shapley1953value}{14}
+\bibcite{ghorbani2019data}{15}
+\bibcite{zhan2021incentive}{16}
+\bibcite{ding2020optimal}{17}
+\bibcite{kang2019incentive}{18}
+\bibcite{rashid2025tffl}{19}
+\bibcite{rashid2026tafl}{20}
+\bibcite{chai2026flare}{21}
+\bibcite{pocl2024}{22}
+\bibcite{weng2021deepchain}{23}
+\bibcite{lyu2020cffl}{24}
+\bibcite{xu2020rffl}{25}
+\bibcite{pocq2023}{26}
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Conclusion}{17}{section.11}\protected@file@percent }
+\newlabel{sec:conclusion}{{XI}{17}{Conclusion}{section.11}{}}
+\@writefile{toc}{\contentsline {section}{References}{17}{section*.1}\protected@file@percent }
+\bibcite{dong2024flock}{27}
+\bibcite{blanchard2017krum}{28}
+\bibcite{yin2018byzantine}{29}
+\bibcite{krizhevsky2009learning}{30}
+\bibcite{xiao2017fashion}{31}
+\bibcite{netzer2011svhn}{32}
+\bibcite{mcmahan2017communication}{33}
+\bibcite{cao2020fltrust}{34}
+\bibcite{jain1984fair}{35}
+\bibcite{feist2019slither}{36}
+\citation{blanchard2017krum,cao2020fltrust}
+\@writefile{toc}{\contentsline {section}{Appendix}{18}{section*.2}\protected@file@percent }
+\newlabel{appendix:coalition}{{A}{18}{\appendixname }{section*.2}{}}
+\newlabel{thm:coalition}{{10}{18}{Coalition Dominant Strategy}{theorem.10}{}}
+\newlabel{cor:threshold_tight}{{11}{18}{Slash Threshold is Tight}{theorem.11}{}}
+\newlabel{appendix:additional}{{A}{18}{\appendixname }{theorem.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XIII}{\ignorespaces Per-Seed Accuracy and GT-Fairness on CIFAR-10}}{19}{table.13}\protected@file@percent }
+\newlabel{tab:per_seed}{{XIII}{19}{Per-Seed Accuracy and GT-Fairness on CIFAR-10}{table.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XIV}{\ignorespaces Beta Ablation: GT-Fairness Across All Settings}}{19}{table.14}\protected@file@percent }
+\newlabel{tab:ablation_full}{{XIV}{19}{Beta Ablation: GT-Fairness Across All Settings}{table.14}{}}
+\gdef \@abspage@last{19}
