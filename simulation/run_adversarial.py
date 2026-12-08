@@ -43,6 +43,7 @@ from config import (NUM_CLIENTS, NUM_ROUNDS, LOCAL_EPOCHS,
 
 SEED           = 42
 ALPHA_D        = 0.1
+TELEMETRY      = []   # per-round attacker/honest diagnostics, written to CSV
 SCALE_FACTOR   = 10.0
 ATTACKER_IDX   = 0
 METHODS        = ["fedavg", "blade_fl", "fltrust", "krum", "ours", "ours_mc"]
@@ -71,11 +72,80 @@ def _build_model(dataset="cifar10"):
     return build_model()
 
 
+# Adaptive adversary. The attacker is assumed to know the defence it faces
+# (alpha_p, beta_p, the slash threshold and the median clip) and to observe the
+# other clients' submitted updates for the round. Both are standard worst-case
+# assumptions in the adaptive-attack literature and both are strictly stronger
+# than the non-adaptive attacker of the original three attacks.
+GRAZE_Q = float(os.environ.get("FAIRPOC_GRAZE_Q", "0.10"))
+
+
+def _deltas(local_models, global_model):
+    gvec = flatten_params(global_model)
+    return gvec, [flatten_params(m) - gvec for m in local_models]
+
+
+def _median_norm_excluding(deltas, idx):
+    other = [d.norm().item() for j, d in enumerate(deltas) if j != idx]
+    return float(np.median(other))
+
+
+def _write_attacker_delta(local_models, global_model, direction, target_norm):
+    """Set the attacker's model to global + direction rescaled to target_norm."""
+    cur = direction.norm().item()
+    if cur < 1e-12 or target_norm <= 0:
+        return
+    scale = target_norm / cur
+    off = 0
+    with torch.no_grad():
+        for p_l, p_g in zip(local_models[ATTACKER_IDX].parameters(),
+                            global_model.parameters()):
+            k = p_g.numel()
+            chunk = direction[off:off + k].view_as(p_g).to(p_g.device)
+            p_l.data = p_g.data + chunk * scale
+            off += k
+
+
 def _inject_attack(attack_type, local_models, global_model, client_loaders,
                    n_classes, device):
     """Modify local_models[ATTACKER_IDX] in-place for the given attack."""
     if attack_type == "none":
         return  # no-op: clean baseline
+
+    elif attack_type == "adaptive_median":
+        # Free-ride and still score top marks: copy the crowd's mean direction,
+        # which costs no training and carries no new information, and rescale it
+        # to exactly the median honest norm so the median clip never fires and
+        # GradNorm^mc reaches its maximum of 1.0.
+        _, d = _deltas(local_models, global_model)
+        med = _median_norm_excluding(d, ATTACKER_IDX)
+        mean_dir = torch.stack([x for j, x in enumerate(d)
+                                if j != ATTACKER_IDX]).mean(dim=0)
+        _write_attacker_delta(local_models, global_model, mean_dir, med)
+        return
+
+    elif attack_type == "adaptive_graze":
+        # Spend as little as possible while staying above the slash threshold:
+        # the same copied direction, scaled to GRAZE_Q times the median norm.
+        _, d = _deltas(local_models, global_model)
+        med = _median_norm_excluding(d, ATTACKER_IDX)
+        mean_dir = torch.stack([x for j, x in enumerate(d)
+                                if j != ATTACKER_IDX]).mean(dim=0)
+        _write_attacker_delta(local_models, global_model, mean_dir,
+                              GRAZE_Q * med)
+        return
+
+    elif attack_type == "adaptive_mimic":
+        # Poison the direction, hide the magnitude: train on flipped labels and
+        # then rescale to the median honest norm, so the gradient-norm signal
+        # the defence relies on reports an unremarkable client.
+        _inject_attack("labelflip", local_models, global_model,
+                       client_loaders, n_classes, device)
+        _, d = _deltas(local_models, global_model)
+        med = _median_norm_excluding(d, ATTACKER_IDX)
+        _write_attacker_delta(local_models, global_model,
+                              d[ATTACKER_IDX], med)
+        return
 
     elif attack_type == "gradscale":
         gvec = flatten_params(global_model)
@@ -155,6 +225,26 @@ def run_one_method(method, attack_type, cfg, client_loaders, val_loader,
             alpha=cfg["alpha_poc"], beta=cfg["beta_poc"],
             grad_norm_clip=clip)
         keep = filter_byzantine(scores, raw)
+
+        # Attacker telemetry. Assumption 1 of the Nash proof is that an
+        # inflating attacker loses validation accuracy; it is recorded here
+        # rather than inferred. honest_* give the false-positive margin.
+        a = ATTACKER_IDX
+        others = [j for j in range(n) if j != a]
+        TELEMETRY.append({
+            "dataset": dataset, "method": method, "attack": attack_type,
+            "seed": cfg["seed"], "round": rnd,
+            "attacker_val_acc": float(raw["val_acc"][a]),
+            "honest_val_acc_mean": float(np.mean(raw["val_acc"][others])),
+            "attacker_grad_norm": float(raw["grad_norm"][a]),
+            "honest_grad_norm_median": float(np.median(raw["grad_norm"][others])),
+            "attacker_score": float(scores[a]),
+            "honest_score_min": float(np.min(scores[others])),
+            "slash_threshold": float(slash_threshold),
+            "attacker_below_threshold": bool(scores[a] < slash_threshold),
+            "honest_below_threshold": int(np.sum(
+                np.array(scores)[others] < slash_threshold)),
+        })
 
         # --- stake-and-slash (FairPoC / FairPoC-MC only) ---
         slash_pool = 0.0
@@ -307,6 +397,14 @@ def main():
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--out", default="results/adversarial_results.csv",
                     help="output CSV; use a new path so prior runs are kept")
+    ap.add_argument("--attacks", default=None,
+                    help="comma-separated; default is the three non-adaptive "
+                         "attacks. Adaptive: adaptive_median, adaptive_graze, "
+                         "adaptive_mimic")
+    ap.add_argument("--datasets", default=None,
+                    help="comma-separated; default cifar10,fashionmnist")
+    ap.add_argument("--telemetry", default=None,
+                    help="optional CSV for per-round attacker diagnostics")
     a = ap.parse_args()
     seed = a.seed
     torch.manual_seed(seed)
@@ -326,8 +424,12 @@ def main():
         "alpha_dirichlet":  ALPHA_D,
     }
 
-    attacks  = ["gradscale", "freerider", "labelflip"]
-    datasets = ["cifar10", "fashionmnist"]
+    attacks  = a.attacks.split(",") if a.attacks else [
+        "gradscale", "freerider", "labelflip"]
+    datasets = a.datasets.split(",") if a.datasets else [
+        "cifar10", "fashionmnist"]
+    print("attacks:  " + ", ".join(attacks), flush=True)
+    print("datasets: " + ", ".join(datasets), flush=True)
     all_results = {}
     for ds in datasets:
         all_results[ds] = run_dataset(ds, cfg, device, attacks)
@@ -354,6 +456,15 @@ def main():
                                      v.get("net_gain_ratio", "N/A"),
                                      v.get("honest_slashed_n", ""),
                                      v.get("honest_slash_rate", "")])
+
+    if a.telemetry and TELEMETRY:
+        import csv as _csv
+        os.makedirs(os.path.dirname(a.telemetry) or ".", exist_ok=True)
+        with open(a.telemetry, "w", newline="") as fh:
+            w = _csv.DictWriter(fh, fieldnames=list(TELEMETRY[0].keys()))
+            w.writeheader()
+            w.writerows(TELEMETRY)
+        print("Telemetry: %s (%d rows)" % (a.telemetry, len(TELEMETRY)))
 
     print(f"\nSaved: {out_path}")
     print("\n--- Summary ---")
