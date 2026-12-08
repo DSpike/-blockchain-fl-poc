@@ -1,9 +1,17 @@
 # The headroom envelope (2026-12-08)
 
 Answers reviewer points M1, M2 and the partition half of M3/M6 with no
-training. Data: `results/ceiling_sweep/ceiling_sweep.csv` (1600 partitions,
-14 s) and `results/ceiling_sweep/measured_vs_headroom.csv`.
-Scripts: scratchpad `ceiling_sweep.py`, `headroom_table.py`.
+training. Data `results/ceiling_sweep_v2/`, scripts scratchpad
+`ceiling_sweep.py`, `headroom_table.py`.
+
+**Superseded:** `results/ceiling_sweep/` (v1) swept the fourth heterogeneity
+level as alpha=100. The paper's grid is {0.1, 0.5, 1.0, **10.0**}: the result
+file tags drop the decimal point, so `alpha100` means 10.0, not 100. v1 is
+kept but only its fourth column is wrong. v2 uses the correct grid.
+
+**Convention:** the manuscript's tables report GT-Fairness **averaged over
+rounds**, so all captured fractions below use that convention. Final-round
+figures differ slightly (71.9% becomes 68.0% on CIFAR-10 at alpha=0.1).
 
 ## Definitions
 
@@ -12,93 +20,87 @@ partition, so FedAVG's score is the **attainable ceiling** and needs no model.
 **Headroom** = `1 - J(1/gt)` is the entire range any contribution-scoring rule
 can capture. **Captured fraction** = `(method - ceiling) / headroom`.
 
-## 1. Headroom over 50 re-drawn partitions, gamma = 0.5
+## 1. The ceiling is an identity, not a correlation
 
-`P(hr<0.05)` is the share of partitions where the metric cannot separate any
-two methods by more than 0.05.
+Predicted `J(1/gt)` against measured FedAVG GT-Fairness, all 16
+configurations, n=10, partition seed 42: **worst absolute disagreement
+7.6e-09**. Examples: CIFAR-10 alpha=0.1 measured 0.9044208291 against
+predicted 0.9044208273; FashionMNIST alpha=0.1 0.6491289552 against
+0.6491289476. This is the strongest single piece of evidence in the paper and
+now sits in Section V, Table II.
 
-| dataset | n | alpha | J mean +- sd | J range | headroom | P(hr<0.05) |
-|---|---|---|---|---|---|---|
-| CIFAR-10 | 10 | 0.1 | 0.7933 +- 0.1524 | 0.123 to 0.956 | 0.207 | 2% |
-| CIFAR-10 | 10 | 0.5 | 0.9812 +- 0.0138 | 0.930 to 0.996 | 0.019 | 94% |
-| CIFAR-10 | 10 | 1.0 | 0.9949 +- 0.0026 | 0.987 to 0.998 | 0.005 | 100% |
-| CIFAR-10 | 10 | 100 | 1.0000 +- 0.0000 | 1.000 to 1.000 | 0.000 | 100% |
-| CIFAR-10 | 50 | 0.1 | 0.3049 +- 0.2368 | 0.020 to 0.705 | 0.695 | 0% |
-| FashionMNIST | 10 | 0.1 | 0.7113 +- 0.2198 | 0.107 to 0.953 | 0.289 | 2% |
-| FashionMNIST | 10 | 0.5 | 0.9835 +- 0.0130 | 0.928 to 0.997 | 0.017 | 96% |
-| SVHN | 10 | 0.1 | 0.6958 +- 0.2095 | 0.101 to 0.987 | 0.304 | 4% |
-| SVHN | 10 | 0.5 | 0.9781 +- 0.0216 | 0.853 to 0.996 | 0.022 | 94% |
-| CIFAR-100 | 10 | 0.1 | 0.9958 +- 0.0022 | 0.988 to 0.999 | 0.004 | 100% |
-| CIFAR-100 | 50 | 0.1 | 0.9925 +- 0.0012 | 0.990 to 0.994 | 0.008 | 100% |
+## 2. Headroom over 50 re-drawn partitions, n=10, gamma=0.5
 
-Full grid of 4 datasets x 4 alphas x n in {10, 50} in the CSV. At `n=50,
-alpha=0.1` some draws give a client with no data, so `gt_i = 0` and `J(1/gt)`
-is undefined: 7/50 CIFAR-10, 4/50 FashionMNIST, 3/50 SVHN. Those draws are
-recorded and excluded, not imputed.
+| dataset | alpha | mean | range | P(hr<0.05) |
+|---|---|---|---|---|
+| CIFAR-10 | 0.1 | 0.2067 | 0.044 to 0.877 | 2% |
+| CIFAR-10 | 0.5 | 0.0188 | 0.004 to 0.070 | 94% |
+| CIFAR-10 | 1.0 | 0.0051 | 0.002 to 0.014 | 100% |
+| CIFAR-10 | 10.0 | 0.0001 | 0.000 to 0.000 | 100% |
+| FashionMNIST | 0.1 | 0.2887 | 0.047 to 0.893 | 2% |
+| FashionMNIST | 0.5 | 0.0165 | 0.003 to 0.072 | 96% |
+| SVHN | 0.1 | 0.3042 | 0.013 to 0.899 | 4% |
+| SVHN | 0.5 | 0.0219 | 0.004 to 0.147 | 94% |
+| CIFAR-100 | 0.1 | 0.0042 | 0.001 to 0.012 | 100% |
 
-## 2. The measured cells against the headroom they were drawn from
+At n=50, alpha=0.1 the mean headroom rises to 0.695 (CIFAR-10), and 3 to 7
+draws in 50 place a client with no data, leaving J(1/gt) undefined. Those are
+recorded and excluded, not imputed. Full 32-configuration grid in the CSV.
 
-Percentile is where the evaluated partition sits in its own 50-draw headroom
-distribution, so it says whether the draw was typical or lucky.
+## 3. Measured cells against their own headroom distribution
 
-| dataset | alpha | ceiling | headroom | FairPoC captured | PoCL captured | percentile |
-|---|---|---|---|---|---|---|
-| CIFAR-10 | 0.1 | 0.9044 | 0.0956 | **+68.0%** | -27.1% | 14th |
-| CIFAR-10 | 0.5 | 0.9808 | 0.0192 | +68.9% | +43.0% | 62nd |
-| CIFAR-10 | 1.0 | 0.9934 | 0.0066 | +57.2% | large negative | 76th |
-| FashionMNIST | 0.1 | 0.6491 | 0.3509 | **-15.4%** | -38.2% | 70th |
-| FashionMNIST | 0.5 | 0.9763 | 0.0237 | +60.1% | -115% | 86th |
-| SVHN | 0.1 | 0.9867 | 0.0133 | -84.6% | -359% | **2nd** |
-| SVHN | 0.5 | 0.9732 | 0.0268 | +53.0% | -361% | 74th |
-| CIFAR-10 (n=50) | 0.1 | 0.3434 | 0.6566 | **+4.2%** | **+39.7%** | 51st |
+Round-averaged convention. Percentile is where the evaluated draw sits in its
+own 50-draw headroom distribution.
 
-Captured fraction is meaningless where headroom is near zero: a +-0.03
-absolute swing on a headroom of 0.0002 prints as hundreds of percent. Report
-absolute deltas below headroom 0.03 and treat the fraction as noise there.
-Eleven of the sixteen n=10 cells have headroom below 0.03.
+| cell | headroom | FairPoC | PoCL | percentile |
+|---|---|---|---|---|
+| CIFAR-10 alpha=0.1 | 0.0956 | **+71.9%** | +25.6% | 14th |
+| CIFAR-10 alpha=0.5 | 0.0192 | +67.1% | +30.0% | 62nd |
+| CIFAR-10 alpha=1.0 | 0.0066 | +23.0% | -310% | 76th |
+| FashionMNIST alpha=0.1 | 0.3509 | **-13.5%** | -38.1% | 70th |
+| FashionMNIST alpha=0.5 | 0.0237 | +68.3% | -79.3% | 86th |
+| SVHN alpha=0.1 | 0.0133 | -106% | -375% | **lowest of 50** |
+| SVHN alpha=0.5 | 0.0268 | **-10.5%** | -286% | 74th |
+| SVHN alpha=1.0 | 0.0109 | +18.7% | -290% | 82nd |
+| CIFAR-10 n=50 alpha=0.1 | 0.6566 | **+4.2%** | **+39.7%** | 51st |
 
-## 3. What the numbers say
+Captured fraction is noise below headroom 0.03 in the near-IID columns: a
++-0.03 absolute swing on a headroom of 0.0002 prints as hundreds of percent.
 
-**The envelope.** FairPoC captures a majority of the available range when
-headroom is roughly 0.02 to 0.10, and goes backwards above it: -15.4% at
-headroom 0.35, +4.2% against PoCL's +39.7% at headroom 0.66. Both boundaries
-are already proved in the manuscript. Below the band there is nothing to win
-(uniform is at the ceiling); above it the gradient-norm signal decouples from
-volume, which is Proposition 7 and Corollary 8.
+## 4. What the numbers say
 
-**The SVHN loss was an unwinnable draw.** SVHN at alpha=0.1 has a mean
-headroom of 0.304 across 50 partitions, but the evaluated partition has 0.0133
-and sits at the **2nd percentile**, the most uniform draw in fifty. Nothing
-could have won that cell. This retires the SVHN result as evidence against the
-method; it is evidence about the draw.
+**The band is narrow and headroom alone is not sufficient.** FairPoC captures
+a majority of the range in 3 of the 12 n=10 cells, all with headroom between
+0.019 and 0.096. SVHN at alpha=0.5 has headroom 0.027, inside that interval,
+and FairPoC still falls 10.5% below equal payment. It never captures a
+majority below headroom 0.014 or above 0.35.
+
+**The SVHN alpha=0.1 loss was an unwinnable draw.** Mean headroom there is
+0.304 across 50 partitions; the evaluated partition has 0.0133, the **smallest
+of the fifty**. Nothing could have won that cell.
 
 **The FashionMNIST alpha=0.1 loss is real.** Headroom 0.3509 at the 70th
 percentile, a typical draw with the largest room of any n=10 cell, and FairPoC
-loses ground. This is the honest upper boundary of the envelope.
+loses 13.5% of the range.
 
-**The n=50 failure is representative, not unlucky.** That draw is at the 51st
-percentile. PoCL captures 39.7% where FairPoC captures 4.2%, and
-`beta_p` fixed at 0.3 for all n is the named cause.
+**The n=50 failure is representative.** 51st percentile. PoCL captures 39.7%
+where FairPoC captures 4.2%; beta_p fixed at 0.3 for all n is the cause.
 
-**CIFAR-100 cannot discriminate at all.** Headroom at or below 0.0075 in
-100% of draws at every alpha and both n, because 100 classes drive every
-`H_i` to 1. It is unusable as a fairness benchmark and should be presented as
-such rather than as a result.
+**CIFAR-100 cannot discriminate at all.** Headroom never exceeds 0.0122 across
+all 400 draws, every alpha, both client counts, because 100 classes drive
+every H_i to 1.
 
-**The alpha grid is mostly dead.** At alpha >= 0.5, between 84% and 100% of
-partitions have headroom below 0.05. Three of the four alpha columns in the
-paper are structurally incapable of separating methods.
+**Three of four alpha columns are dead.** At alpha >= 0.5, 84% to 100% of
+partitions leave less than 0.05 of room.
 
-## 4. Consequences for the manuscript
+## 5. Accuracy, which headroom does not bound
 
-1. Lead with the ceiling statistic. It is computable before training, costs
-   nothing, applies to every method including the baselines, and it predicts
-   which cells are winnable. That is the reusable contribution.
-2. Replace the alpha grid as the organising axis with headroom. The same runs
-   then report an envelope rather than a win and four ties.
-3. The per-seed appendix paragraph deferring partition variance to future work
-   can be retired: use three re-drawn partitions on the existing three seeds,
-   which is the same compute (see `partition_seed_bug_2026_12_04.md`).
-4. Keep the n=50 cell and the FashionMNIST alpha=0.1 cell in the paper. They
-   are the upper boundary of the envelope and they are what makes the claim
-   falsifiable.
+FairPoC beats FedAVG on accuracy in 12 of 16 cells, but only four are outside
+the standard deviations: CIFAR-10 n=50 alpha=0.1 **+3.88 pp** (55.02+-0.35 to
+58.90+-0.57), CIFAR-10 n=10 alpha=0.1 **+1.92 pp**, CIFAR-10 alpha=0.5
++0.67 pp, SVHN alpha=0.1 +0.46 pp. The rest are +0.03 to +0.14 pp against
+stds of 0.1 to 0.3.
+
+At n=50 the two axes split: the gradient-norm term buys the most accuracy
+(+3.9 pp, and +1.6 pp over PoCL) exactly where it allocates rewards worst.
+Neither method dominates the other there.

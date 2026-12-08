@@ -58,55 +58,43 @@ Corresponding author: Peter Shaojui Wang.}%
 %----------------------------------------------------------------------
 % [NEW TEXT — fully rewritten from conference abstract]
 \begin{abstract}
-Open federated learning (FL) marketplaces face two intertwined
-threats: unfair reward allocation that discourages high-quality
-participation, and rational adversaries who exploit contribution
-scoring to inflate their payoffs.
-Existing blockchain-FL proposals address at most one of these threats,
-and none provides a formally proven economic security guarantee.
-This paper presents \textbf{FairPoC}, a unified framework that
-resolves both threats through a single on-chain mechanism.
-The key insight is that the Proof of Contribution (PoC) score ---
-a weighted combination of validation accuracy and median-clipped
-gradient norm --- simultaneously serves as a convergence-stable
-fairness signal \emph{and} tamper-proof slash evidence in the
-\texttt{FairPoC.sol} ERC-20 smart contract.
-Clients stake tokens before each round; the contract autonomously
-slashes any client whose PoC score falls below $30\%$ of equal
-share and redistributes forfeited stakes to honest participants
-in the same atomic transaction, with a trust-minimised, on-chain
-settlement layer that removes any post-submission reward manipulation
-by the aggregator.
-% NOTE: the "beyond our conference version" framing and its citation
-% were removed on 2026-10-27. The conference paper has not been
-% submitted, so it cannot be cited as existing. Restore this framing
-% once ICBC accepts; this draft cannot be submitted before then.
-We make four contributions:
-(i)~a formal Nash equilibrium proof showing that honest
-participation is the dominant strategy for any rational client
-under stake-and-slash, including a coalition extension;
-(ii)~a formal Lemma characterising the self-amplifying failure mode
-of max-norm scoring under gradient inflation and proving that
-median-clip normalisation eliminates it;
-(iii)~extended experiments on CIFAR-10 and FashionMNIST with 3
-independent seeds and FLTrust, Multi-Krum, and TMC-Shapley as
-additional baselines, together with a partition statistic that
-predicts when contribution scoring can improve on uniform
-allocation at all;
-(iv)~a formal smart contract security analysis via Slither static
-analysis and manual invariant proof.
-FairPoC achieves the highest GT-Fairness (a non-circular,
-data-quality-grounded metric) on CIFAR-10 at every heterogeneity
-level $\alpha_D \leq 1.0$ and on FashionMNIST at $\alpha_D{=}0.5$,
-while uniform allocation is already near-optimal, and therefore hard
-to improve on, wherever the ground truth is close to uniform,
-with free-rider net-gain $= {-}1.67{\times}$ (economically
-irrational to attack) and on-chain deployment requiring no
-custom consensus on any EVM-compatible chain.
-We further show that the same inflation weakness defeats the
-critical-learning-period detector of a published incentive framework
-at its own shipped threshold, draining $28.6\%$ of the bonus budget,
-and that median-clip normalisation closes that channel as well.
+Open federated learning (FL) marketplaces reward participation from
+mutually distrusting clients, which exposes the reward mechanism
+itself to rational adversaries who inflate their payoffs without
+degrading the model.
+Work in this area is judged by comparing a contribution-scoring rule
+against equal payment, but whether any rule can improve on equal
+payment is a property of the data partition rather than of the rule,
+and no prior work establishes where that comparison is informative.
+This paper presents \textbf{FairPoC}, a proof-of-contribution
+mechanism that scores clients on validation accuracy and normalised
+gradient norm and settles rewards atomically in an ERC-20 smart
+contract that stakes and slashes on chain, together with the
+partition statistic that determines in advance whether such a
+mechanism can help at all.
+Where allocation fairness is Jain's index of reward over a ground
+truth built from data volume and class diversity, equal payment
+attains a ceiling computable from the partition before training; the
+prediction matches the measured FedAVG score to within
+$8 \times 10^{-9}$ in all sixteen configurations.
+Across 1600 Dirichlet partitions of four datasets, the range above
+that ceiling falls below $0.05$ in 84 to 100 per cent of draws once
+the concentration parameter reaches $0.5$, so most settings in common
+use cannot separate two scoring rules.
+Where room exists, FairPoC raises accuracy over FedAVG by $3.9$ points
+at 50 clients and $1.9$ points at 10 under severe heterogeneity and
+captures $71.9\%$ of the attainable fairness range at its best
+operating point; beyond that range the gradient-norm signal decouples
+from data volume and an accuracy-only rule allocates better, which our
+analysis predicts.
+A Nash equilibrium analysis shows honest participation to be the
+dominant strategy under stake-and-slash, a lemma characterises the
+self-amplifying failure of max-norm scoring under gradient inflation
+and proves that median-clip normalisation removes it, and the same
+channel is shown to defeat the critical-learning-period detector of a
+published incentive framework at its shipped threshold.
+The contract is plain EVM bytecode over a standard ERC-20 base and
+needs no custom consensus on any EVM-compatible chain.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -176,7 +164,18 @@ updates scores similarly to an honest contributor once the global
 model saturates, defeating score-based slashing unless the scoring
 signal remains informative throughout training.
 
-We address both challenges simultaneously with \textbf{FairPoC}.
+A third question is prior to both, and unanswered in this literature:
+when is contribution scoring worth running at all?
+Fairness of an allocation is measured against a notion of what each
+client deserves, and where clients deserve equal shares, equal
+payment is already optimal and no scoring rule can improve on it.
+Whether that is the case follows from the data partition, so it can
+be settled before a single round of training.
+Published comparisons against FedAVG do not report it, which leaves
+open whether a measured advantage reflects the scoring rule or the
+choice of partition.
+
+We address all three with \textbf{FairPoC}.
 The central design insight is that normalised gradient norm ---
 unlike Shapley or LOO margins --- is an intrinsic property of each
 client's local data distribution that \emph{does not depend on other
@@ -192,6 +191,17 @@ rewards, with no trusted intermediary able to intervene.
 
 This paper makes the following contributions:
 \begin{enumerate}
+  \item \textbf{The attainable range of contribution scoring.}
+        Section~\ref{sec:attainable} derives the ceiling that equal
+        payment attains under the fairness metric used here, shows
+        that it follows from the data partition alone, and verifies
+        it against the measured FedAVG score in all sixteen
+        configurations to within $8 \times 10^{-9}$.
+        Over 1600 re-drawn partitions the statistic identifies the
+        settings in which no scoring rule can improve on equal
+        payment, which covers most of the heterogeneity range in
+        common use.
+
   \item \textbf{Convergence-stable PoC score.}
         A non-IID-aware score combining validation accuracy with
         median-clipped gradient norm that remains informative and
@@ -236,10 +246,10 @@ This paper makes the following contributions:
         3 independent seeds, and 6 baselines including TMC-Shapley,
         FLTrust, and Multi-Krum, plus three adversarial attack types
         using a non-circular GT-Fairness metric.
-        A statistic computed from the data partition alone predicts,
-        without training, the settings in which no scoring rule can
-        improve on uniform allocation; CIFAR-100 and SVHN are shown
-        to be such settings.
+        CIFAR-100 throughout, and the SVHN partition at
+        $\alpha_D{=}0.1$, are shown by the statistic of
+        contribution~1 to be settings in which no scoring rule can
+        improve on equal payment, and are reported as such.
 \end{enumerate}
 
 % ==================================================================
@@ -875,6 +885,155 @@ The two-layer defence (off-chain soft filter + on-chain hard slash)
 ensures that Byzantine clients face both immediate accuracy
 consequences (excluded from aggregation) and long-term economic
 consequences (stake forfeited, permanently blacklisted).
+
+%----------------------------------------------------------------------
+\section{The Attainable Range of Contribution Scoring}
+\label{sec:attainable}
+
+To establish where a contribution-scoring rule can improve on equal
+payment, we characterise the maximum that equal payment itself attains
+under the fairness metric of Section~\ref{subsec:gt_fairness}, and
+then measure how much room remains above it across data partitions.
+
+From the ground truth $\mathrm{gt}_i$ and a uniform allocation
+$r_i = R/n$, the ratio $r_i/\mathrm{gt}_i$ is proportional to
+$1/\mathrm{gt}_i$, and Jain's index is invariant to positive scaling,
+so the fairness of equal payment is
+\begin{equation}
+  \mathcal{J}^{\star}
+    = \mathcal{J}\!\left(1/\mathrm{gt}\right)
+    = \frac{\bigl(\sum_{i=1}^{n} 1/\mathrm{gt}_i\bigr)^{2}}
+           {n \sum_{i=1}^{n} \bigl(1/\mathrm{gt}_i\bigr)^{2}} .
+  \label{eq:ceiling}
+\end{equation}
+The right-hand side contains no model and no score. Since
+$\mathrm{gt}$ is a function of the partition alone,
+$\mathcal{J}^{\star}$ is known before training begins. We call
+$1 - \mathcal{J}^{\star}$ the \textbf{headroom} of a setting: the
+entire range any scoring rule can occupy above equal payment.
+Two consequences follow. No rule can be credited with a gain larger
+than the headroom, and where the headroom is small, no experiment in
+that setting separates two rules whatever their merits.
+
+\textbf{Verification.}
+Table~\ref{tab:ceiling_check} compares $\mathcal{J}^{\star}$ with the
+GT-Fairness measured for FedAVG in every configuration we run. The two
+agree to within $8 \times 10^{-9}$ in all sixteen cells, which
+reflects the identity in Eq.~\ref{eq:ceiling} rather than a
+correlation. The quantity is therefore usable for planning an
+experiment and not only for explaining one afterwards.
+
+\begin{table}[t]
+\caption{Predicted ceiling $\mathcal{J}^{\star}$ from
+Eq.~\ref{eq:ceiling} against the GT-Fairness measured for FedAVG at
+round 50, $n{=}10$, partition seed 42. The prediction uses the
+partition only and no trained model.}
+\label{tab:ceiling_check}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{llcc}
+\toprule
+\textbf{Dataset} & $\boldsymbol{\alpha_D}$ &
+\textbf{Measured FedAVG} & $\boldsymbol{\mathcal{J}^{\star}}$ \\
+\midrule
+CIFAR-10     & 0.1  & 0.904420829 & 0.904420827 \\
+             & 0.5  & 0.980824258 & 0.980824258 \\
+             & 1.0  & 0.993436312 & 0.993436312 \\
+             & 10.0 & 0.999973364 & 0.999973364 \\
+\addlinespace[1pt]
+FashionMNIST & 0.1  & 0.649128955 & 0.649128948 \\
+             & 0.5  & 0.976345663 & 0.976345663 \\
+             & 1.0  & 0.994017548 & 0.994017548 \\
+             & 10.0 & 0.999822397 & 0.999822397 \\
+\addlinespace[1pt]
+SVHN         & 0.1  & 0.986678939 & 0.986678939 \\
+             & 0.5  & 0.973193283 & 0.973193282 \\
+             & 1.0  & 0.989110184 & 0.989110184 \\
+             & 10.0 & 0.999573600 & 0.999573600 \\
+\addlinespace[1pt]
+CIFAR-100    & 0.1  & 0.997268268 & 0.997268268 \\
+             & 0.5  & 0.999260599 & 0.999260599 \\
+             & 1.0  & 0.999962539 & 0.999962539 \\
+             & 10.0 & 0.999979594 & 0.999979594 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Headroom across partitions.}
+Because the headroom depends on the partition, one Dirichlet draw says
+little about a setting. Table~\ref{tab:headroom} reports it over 50
+re-drawn partitions per configuration, 1600 draws in total, at a cost
+of 16 seconds and no training. Once $\alpha_D$ reaches $0.5$, between
+$84\%$ and $100\%$ of draws leave less than $0.05$ of room, and at
+$\alpha_D{=}10$ the figure is $100\%$ for every dataset. Only
+$\alpha_D{=}0.1$ is reliably informative at $n{=}10$, and the spread
+there is wide: on CIFAR-10 the mean headroom is $0.207$ while
+individual draws range from $0.044$ to $0.877$. Raising the client
+count widens it further, to a mean of $0.695$ on CIFAR-10 at
+$n{=}50$, where between 3 and 7 draws in 50 also place a client with
+no data and leave $\mathcal{J}^{\star}$ undefined.
+
+\begin{table}[t]
+\caption{Headroom $1-\mathcal{J}^{\star}$ over 50 re-drawn Dirichlet
+partitions per configuration, $n{=}10$, $\gamma{=}0.5$. The last
+column is the share of draws leaving less than $0.05$ of room, in
+which no scoring rule can separate itself from equal payment by a
+margin the metric can resolve.}
+\label{tab:headroom}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & $\boldsymbol{\alpha_D}$ & \textbf{Mean} &
+\textbf{Range} & $\boldsymbol{\Pr[\,\cdot<0.05\,]}$ \\
+\midrule
+CIFAR-10     & 0.1  & 0.2067 & 0.044 to 0.877 & 2\%   \\
+             & 0.5  & 0.0188 & 0.004 to 0.070 & 94\%  \\
+             & 1.0  & 0.0051 & 0.002 to 0.014 & 100\% \\
+             & 10.0 & 0.0001 & 0.000 to 0.000 & 100\% \\
+\addlinespace[1pt]
+FashionMNIST & 0.1  & 0.2887 & 0.047 to 0.893 & 2\%   \\
+             & 0.5  & 0.0165 & 0.003 to 0.072 & 96\%  \\
+             & 1.0  & 0.0050 & 0.001 to 0.020 & 100\% \\
+             & 10.0 & 0.0001 & 0.000 to 0.000 & 100\% \\
+\addlinespace[1pt]
+SVHN         & 0.1  & 0.3042 & 0.013 to 0.899 & 4\%   \\
+             & 0.5  & 0.0219 & 0.004 to 0.147 & 94\%  \\
+             & 1.0  & 0.0069 & 0.002 to 0.024 & 100\% \\
+             & 10.0 & 0.0003 & 0.000 to 0.001 & 100\% \\
+\addlinespace[1pt]
+CIFAR-100    & 0.1  & 0.0042 & 0.001 to 0.012 & 100\% \\
+             & 0.5  & 0.0006 & 0.000 to 0.001 & 100\% \\
+             & 1.0  & 0.0003 & 0.000 to 0.001 & 100\% \\
+             & 10.0 & 0.0000 & 0.000 to 0.000 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Which datasets can answer the question.}
+The statistic settles a choice that is usually made by convention. On
+CIFAR-100 the headroom never exceeds $0.0122$ across all 400 draws, at
+either client count and every $\alpha_D$, because 100 classes give
+each client a sample of nearly every class and drive $H_i$ towards one
+for all $i$; the ground truth collapses to uniform and the dataset
+cannot distinguish any two scoring rules under this metric. The SVHN
+partition at $\alpha_D{=}0.1$ used in Section~\ref{sec:experiments} is
+a sharper case: its headroom of $0.0133$ is the smallest of the fifty
+SVHN draws at that setting, against a mean of $0.304$, so that one
+configuration is uninformative although the setting as a whole is not.
+Results on CIFAR-100 and on SVHN at $\alpha_D{=}0.1$ are accordingly
+reported as demonstrations of the statistic rather than as
+comparisons between methods.
+
+An operator applies this before committing to a scoring pipeline:
+compute $\mathrm{gt}$ from client metadata, evaluate
+Eq.~\ref{eq:ceiling}, and run contribution scoring only where the
+headroom justifies the per-round scoring cost of
+Table~\ref{tab:gas}.
 
 %----------------------------------------------------------------------
 \section{Theoretical Analysis}
@@ -1959,28 +2118,19 @@ rather than observed.
 Both are straightforward to measure and should accompany any
 deployment claim.
 
-\textbf{Where contribution scoring cannot help.}
-GT-Fairness is Jain's index of $r_i/\mathrm{gt}_i$, so where the
-partition makes $\mathrm{gt}_i$ uniform a uniform allocation already
-attains the maximum and no scoring rule can improve on FedAVG.
-The ceiling available to FedAVG is therefore
-$\mathcal{J}(1/\mathrm{gt})$, computable from the partition before
-any model is trained, and it reproduces the measured FedAVG column
-exactly: $0.904$, $0.981$, $0.993$, $1.000$ on CIFAR-10 and $0.649$,
-$0.976$, $0.994$, $1.000$ on FashionMNIST.
-On CIFAR-100 the ceiling is $0.997$ at $\alpha_D{=}0.1$ and $1.000$
-at every other level, and on SVHN it is $0.987$ at $\alpha_D{=}0.1$,
-so neither dataset leaves room for any scoring rule to improve on
-uniform allocation.
-FairPoC accordingly ties FedAVG on accuracy and does not lead on
-GT-Fairness in seven of the eight CIFAR-100 and SVHN configurations.
-The cause is the normalised entropy term: with 100 classes every
-client receives a sample of nearly every class even at
-$\alpha_D{=}0.1$, so $H_i \to 1$ for all $i$ and the ground truth
-collapses towards uniform.
-Contribution scoring repays its cost only where client data quality
-genuinely varies, and this statistic identifies such settings in
-advance.
+\textbf{Narrow operating range.}
+Section~\ref{sec:attainable} bounds where the mechanism can help and
+Section~\ref{sec:experiments} shows where it stops helping. FairPoC
+captures a majority of the attainable range in three of the twelve
+$n{=}10$ cells, all with headroom between $0.019$ and $0.096$, and
+headroom in that interval is necessary but not sufficient: at a
+headroom of $0.027$ on SVHN it falls $10.5\%$ below equal payment.
+It never captures a majority where the headroom is under $0.014$,
+because little is available to win, nor where it is large: $-13.5\%$
+of the range at a headroom of $0.351$, and $4.2\%$ against PoCL's
+$39.7\%$ at $0.657$. The usable band is narrow, and $\beta_p$ held at
+$0.3$ for every client count is the identified cause of the upper
+boundary.
 
 \textbf{Adversarial robustness.}
 Stake-and-slash provides economic deterrence but not perfect
@@ -2032,14 +2182,19 @@ adversaries --- the first such proof in the blockchain-FL literature;
 (3)~a formal characterisation of the GradScale self-amplifying
 failure mode in max-norm scoring and its elimination via
 median-clip normalisation.
+A fourth contribution frames the other three: the ceiling that equal
+payment attains follows from the data partition alone
+(Section~\ref{sec:attainable}), matches the measured FedAVG score to
+within $8 \times 10^{-9}$ in all sixteen configurations, and leaves
+less than $0.05$ of room in 84 to 100 per cent of partitions once
+$\alpha_D$ reaches $0.5$.
 Evaluation on CIFAR-10 and FashionMNIST with 3 independent seeds
-gives FairPoC the highest GT-Fairness in 4 of the 8 configurations,
-specifically every CIFAR-10 setting with $\alpha_D \leq 1.0$ and
-FashionMNIST at $\alpha_D{=}0.5$, with accuracy within $0.1$ points of
-the best method everywhere.
-In the remaining four the ground truth is close to uniform and
-FedAVG is at or near the attainable ceiling
-(Section~\ref{sec:limitations}).
+places FairPoC inside that range rather than above it: it raises
+accuracy over FedAVG by $3.9$ points at 50 clients and $1.9$ points at
+10 under severe heterogeneity, and captures $71.9\%$ of the attainable
+fairness range on CIFAR-10 at $\alpha_D{=}0.1$, while at a headroom of
+$0.351$ it gives ground to equal payment and at $0.657$ to an
+accuracy-only rule.
 The Nash equilibrium proof establishes that honest participation
 is the dominant strategy for any rational client under
 stake-and-slash.
