@@ -307,7 +307,11 @@ def run_comparison(cfg, save_csv=True):
         os.makedirs("results", exist_ok=True)
         alpha_tag = str(cfg["alpha_dirichlet"]).replace(".", "")
         ds_tag    = f"_{dataset}" if dataset != "cifar10" else ""
-        csv_path  = f"results/comparison{ds_tag}_alpha{alpha_tag}.csv"
+        outdir    = cfg.get("outdir", "results")
+        os.makedirs(outdir, exist_ok=True)
+        seed_tag  = cfg.get("seed_tag", "")
+        csv_path  = (f"{outdir}/comparison{ds_tag}_alpha{alpha_tag}"
+                     f"{seed_tag}.csv")
 
         with open(csv_path, "w", newline="") as f:
             writer = csv.writer(f)
@@ -357,6 +361,12 @@ def run_comparison(cfg, save_csv=True):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, default=None)
+    parser.add_argument("--outdir", type=str, default=None,
+                        help="write results here instead of results/; "
+                             "use a new directory so prior runs are kept")
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--alpha", type=float, default=None)
+    parser.add_argument("--dataset", type=str, default=None)
     args = parser.parse_args()
 
     cfg = {
@@ -370,5 +380,14 @@ if __name__ == "__main__":
     if args.config:
         with open(args.config) as f:
             cfg.update(yaml.safe_load(f))
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+        cfg["seed_tag"] = "_seed%d" % args.seed
+    if args.alpha is not None:
+        cfg["alpha_dirichlet"] = args.alpha
+    if args.dataset is not None:
+        cfg["dataset"] = args.dataset
+    if args.outdir is not None:
+        cfg["outdir"] = args.outdir
 
     run_comparison(cfg)
