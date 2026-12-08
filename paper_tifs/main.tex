@@ -761,8 +761,9 @@ Section~\ref{subsec:gas} reports what a round consumes against it.
 \subsection{Motivation: Why Existing Scoring Signals Fail Under Non-IID}
 \label{subsec:poc_motivation}
 
-Before defining the PoC score, we explain why the two most common
-alternatives are insufficient for non-IID FL.
+The two signals in common use both fail under non-IID data, and they
+fail for opposite reasons, which is what fixes the shape of the score
+that replaces them.
 
 \textbf{Cosine similarity (BLADE-FL~\cite{bladefl2022}).}
 Cosine similarity measures angular alignment between a client's
@@ -791,9 +792,10 @@ TMC-Shapley~\cite{ghorbani2019data} inherits this limitation
 (Section~\ref{subsec:shapley}) and incurs $O(nT)$ forward passes
 per round.
 
-Both limitations motivate a contribution signal that is (i) scale-
-sensitive rather than direction-sensitive, (ii) non-degenerate at
-convergence, and (iii) computable in $O(n)$ per round.
+Between them the two failures specify what is needed: a signal
+sensitive to the scale of an update rather than to its direction, one
+that does not degenerate at convergence, and one computable in $O(n)$
+per round. The score defined next meets all three.
 
 \subsection{PoC Score Definition}
 \label{subsec:poc_def}
@@ -830,8 +832,12 @@ gradient norm component provides the non-IID diversity correction.
 \subsection{Gradient Norm as a Non-IID Diversity Signal}
 \label{subsec:gradnorm}
 
-The raw parameter update $\Delta w_i = \theta_i^{(t)} - \theta^{(t-1)}$
-reflects the displacement induced by client $i$'s local data.
+Of the two terms in Eq.~\ref{eq:poc}, validation accuracy needs no
+explanation; the gradient norm does, since it is the term that carries
+the non-IID correction.
+The raw parameter update
+$\Delta w_i = \theta_i^{(t)} - \theta^{(t-1)}$ reflects the
+displacement induced by client $i$'s local data.
 A client holding data from a narrow class slice produces a large
 update because its local loss surface is far from the global optimum;
 a client that closely mirrors the global distribution produces a
@@ -1267,10 +1273,15 @@ clients, causing $\mathcal{J}(r_i/\mathrm{gt}_i) < 1$.
 \section{Game-Theoretic Security Analysis}
 \label{sec:gametheory}
 
+The analysis so far establishes what the contract does and what the
+signal measures. Neither says whether a self-interested client would
+rather be honest, which is the question a stake-and-slash mechanism
+exists to answer, and the one this section settles.
+
 \subsection{Threat Model}
 \label{subsec:threat}
 
-We consider a \emph{rational} adversary: a single client $a$
+We consider a rational adversary: a single client $a$
 (generalises to a coalition later) that seeks to maximise its
 cumulative token reward net of staking costs.
 The adversary knows the PoC scoring function and the slash
@@ -1341,7 +1352,7 @@ honestly:
 $\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{honest}}$.
 \end{assumption}
 
-For a $\beta$-smooth \emph{convex} loss with step size
+For a $\beta$-smooth convex loss with step size
 $\eta = 1/\beta$ the overshoot in parameter space is immediate, since
 $w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
 gradient direction once $k$ exceeds one.
@@ -1355,6 +1366,13 @@ Section~\ref{sec:limitations} records that the assumption is not
 measured in our experiments.
 
 \subsection{Nash Equilibrium Analysis}
+
+With the payoffs of Eq.~\ref{eq:utility} in hand, the deterrence
+condition can be stated as a property of the mechanism rather than of
+any particular attack. The result below holds for every strategy in
+$\mathcal{A}$, so it covers the three attacks evaluated in
+Section~\ref{subsec:adversarial} and any other an attacker might
+substitute for them.
 
 \begin{theorem}[Honest Participation is the Dominant Strategy]
 \label{thm:nash}
