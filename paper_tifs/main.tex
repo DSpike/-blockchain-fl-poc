@@ -9,6 +9,8 @@
 \usepackage{multirow}
 \usepackage{url}
 \usepackage[ruled,vlined]{algorithm2e}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{amsthm}
 \usepackage{hyperref}
 
@@ -603,6 +605,70 @@ distribution.
     \frac{s_i}{\sum_{j \in \mathcal{H}_t} s_j}\,\theta_i^{(t)}$\;
 }
 \end{algorithm}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cl/.style={draw, rounded corners=1.5pt, fill=black!6, align=center,
+             inner sep=2pt, minimum width=12mm, minimum height=4.2mm},
+  off/.style={draw, rounded corners=1.5pt, fill=black!3, align=left,
+              inner sep=3pt, text width=64mm},
+  on/.style={draw, very thick, rounded corners=1.5pt, fill=black!10,
+             align=left, inner sep=3pt, text width=64mm},
+  ar/.style={-{Latex[length=1.4mm]}, semithick},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+\node[cl] (c1) {Client 1};
+\node[cl, right=2.2mm of c1] (c2) {Client 2};
+\node[right=1.6mm of c2] (cd) {$\cdots$};
+\node[cl, right=1.6mm of cd] (cn) {Client $n$};
+
+\node[off, below=7.5mm of c2.south east, anchor=north] (agg)
+  {\textbf{Aggregator} \;\; contribution scoring, off-chain\\[1.5pt]
+   $s_i = \alpha_{\mathrm{p}}\mathrm{ValAcc}_i
+          + \beta_{\mathrm{p}}\mathrm{GradNorm}_i$
+   \hfill (Eq.~\ref{eq:poc})\\[1pt]
+   $\theta^{(t+1)} \leftarrow
+     \sum_i \big(s_i/\textstyle\sum_j s_j\big)\,\theta^{(t)}_i$};
+
+\node[on, below=9mm of agg] (sc)
+  {\textbf{\texttt{FairPoC.sol}} \;\; settlement, on-chain\\[1.5pt]
+   \texttt{stake}, \texttt{submitAndSettle}, \texttt{isBlacklisted}
+   \hfill (Alg.~\ref{alg:contract})\\[1pt]
+   slash $\hat{s}_i < \tau_s/n$ and blacklist; pay $R +$ slash pool
+   $\propto s_i$\\[1pt]
+   EIP-20: \texttt{transfer}, \texttt{approve}, \texttt{transferFrom}};
+
+\node[font=\tiny, black!60, below=1.6mm of sc.south, anchor=north]
+  (cons) {permissioned EVM chain, QBFT validators
+          (Section~\ref{subsec:consensus})};
+
+\draw[dashed, black!55]
+  ([yshift=4.5mm,xshift=-2mm]sc.north west) --
+  ([yshift=4.5mm,xshift=2mm]sc.north east);
+\node[font=\tiny, black!55, fill=white, inner sep=1pt, anchor=west]
+  at ([yshift=4.5mm]sc.north west) {trust boundary};
+
+\draw[ar] (c2.south) -- node[lbl, right, pos=0.4] {$\Delta w_i$}
+  (c2.south |- agg.north);
+\draw[ar] (agg.south) -- node[lbl, right, pos=0.3] {scores $s_i$} (sc.north);
+\draw[ar] (agg.west) -- ++(-5mm,0)
+  |- node[lbl, pos=0.55, right] {$\theta^{(t)}$} (c1.west);
+\draw[ar] (sc.east) -- ++(5mm,0)
+  |- node[lbl, pos=0.93, above] {tokens} (cn.east);
+\draw[ar] ([yshift=1.2mm]c1.west) -- ++(-9mm,0)
+  |- node[lbl, pos=0.32, left] {stake $\delta$} (sc.west);
+\end{tikzpicture}
+\caption{FairPoC separates measurement from settlement. The aggregator
+scores contributions off-chain and holds no power over the resulting
+transfers; clients stake directly with the contract, which alone turns
+scores into payments, slashes below the threshold and records the
+blacklist. Nothing on chain attests that the scores were computed
+correctly, which is why the adversary of
+Section~\ref{subsec:threat} is a client rather than the aggregator.}
+\label{fig:system}
+\end{figure}
 
 \subsection{Smart Contract Architecture}
 \label{subsec:contract_arch}
@@ -1264,6 +1330,7 @@ clients, causing $\mathcal{J}(r_i/\mathrm{gt}_i) < 1$.
 \label{sec:gametheory}
 
 \subsection{Threat Model}
+\label{subsec:threat}
 
 We consider a \emph{rational} adversary: a single client $a$
 (generalises to a coalition later) that seeks to maximise its
