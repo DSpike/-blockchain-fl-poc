@@ -484,7 +484,7 @@ accuracy, and enforces exclusion on-chain.
 \textbf{Byzantine-robust aggregation.}
 A rich line of work proposes robust aggregation rules that
 tolerate up to $f < n/2$ Byzantine
-clients~\cite{blanchard2017machine, yin2018byzantine}.
+clients~\cite{blanchard2017krum, yin2018byzantine}.
 Krum selects the update closest to its $n-f-2$ nearest neighbours;
 Trimmed Mean discards the extreme $\beta$ fraction before averaging;
 FLTrust normalises each update by a trusted server-side reference
@@ -1828,7 +1828,7 @@ vs.\ number of FL clients.}
 \end{table}
 
 %----------------------------------------------------------------------
-\section{Smart Contract Formal Verification}
+\section{Smart Contract Static Analysis and Invariant Checking}
 \label{sec:contract_verification}
 
 We verify \texttt{FairPoC.sol} through two complementary methods:
