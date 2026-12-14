@@ -1,0 +1,2 @@
+  fashionmnist_seed42_labelflip round   1 | acc 0.5150 | active 10
+saved results/attack_signals/smoke\signals_fashionmnist_seed42_labelflip.csv

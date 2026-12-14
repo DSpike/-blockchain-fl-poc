@@ -1,0 +1,6 @@
+  fashionmnist_seed3333_none round  10 | acc 0.8405 | active 10
+  fashionmnist_seed3333_none round  20 | acc 0.8740 | active 10
+  fashionmnist_seed3333_none round  30 | acc 0.8834 | active 10
+  fashionmnist_seed3333_none round  40 | acc 0.8830 | active 10
+  fashionmnist_seed3333_none round  50 | acc 0.8847 | active 10
+saved results/signals_v2\signals_fashionmnist_seed3333_none.csv

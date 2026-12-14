@@ -1,0 +1,6 @@
+  cifar10_seed42_adaptive_median round  10 | acc 0.4852 | active 10
+  cifar10_seed42_adaptive_median round  20 | acc 0.6010 | active 10
+  cifar10_seed42_adaptive_median round  30 | acc 0.6812 | active 10
+  cifar10_seed42_adaptive_median round  40 | acc 0.6915 | active 10
+  cifar10_seed42_adaptive_median round  50 | acc 0.7259 | active 10
+saved results/fixes_cov\signals_cifar10_seed42_adaptive_median.csv

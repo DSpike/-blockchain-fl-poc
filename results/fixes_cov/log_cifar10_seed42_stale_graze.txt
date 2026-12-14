@@ -1,0 +1,6 @@
+  cifar10_seed42_stale_graze round  10 | acc 0.4523 | active 10
+  cifar10_seed42_stale_graze round  20 | acc 0.5630 | active 10
+  cifar10_seed42_stale_graze round  30 | acc 0.6357 | active 10
+  cifar10_seed42_stale_graze round  40 | acc 0.6576 | active 10
+  cifar10_seed42_stale_graze round  50 | acc 0.6988 | active 10
+saved results/fixes_cov\signals_cifar10_seed42_stale_graze.csv

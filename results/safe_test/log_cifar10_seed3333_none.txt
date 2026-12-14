@@ -1,0 +1,6 @@
+  cifar10_seed3333_none round  10 | acc 0.5127 | active 10
+  cifar10_seed3333_none round  20 | acc 0.5971 | active 10
+  cifar10_seed3333_none round  30 | acc 0.6442 | active 10
+  cifar10_seed3333_none round  40 | acc 0.6874 | active 10
+  cifar10_seed3333_none round  50 | acc 0.7061 | active 10
+saved results/safe_test\signals_cifar10_seed3333_none.csv

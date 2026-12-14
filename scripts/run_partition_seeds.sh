@@ -18,8 +18,10 @@ mkdir -p "$OUT"
 for DS in cifar10 fashionmnist; do
   for S in 42 123 456; do
     TAG="${DS}_seed${S}"
-    if [ -s "$OUT/comparison_${DS}_alpha01_seed${S}.csv" ] || \
-       [ -s "$OUT/comparison_alpha01_seed${S}.csv" ]; then
+    # run_comparison.py omits the dataset tag for cifar10 only.
+    if [ "$DS" = cifar10 ]; then F="$OUT/comparison_alpha01_seed${S}.csv"
+    else F="$OUT/comparison_${DS}_alpha01_seed${S}.csv"; fi
+    if [ -s "$F" ]; then
       echo "SKIP $TAG (exists)"; continue
     fi
     echo "===== $TAG  $(date +%H:%M:%S)"

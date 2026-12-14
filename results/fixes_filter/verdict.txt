@@ -1,0 +1,9 @@
+cell                headroom  drop rds  deployed pay-filtered
+cifar10/5055           0.153        6%    +19.8%       +23.6%
+cifar10/6066           0.182        2%    +24.4%       +25.4%
+fashionmnist/5055      0.263       92%    -15.4%       +13.8%
+fashionmnist/6066      0.417        0%     +8.5%        +8.5%
+fashionmnist/7077      0.051        0%    +35.6%       +35.6%
+fashionmnist/8088      0.284        0%    +16.0%       +16.0%
+
+scored 6 of 6 | P1 True | P2 True | P3 True (1 triggering cells)

@@ -1,0 +1,6 @@
+  fashionmnist_seed789_adaptive_graze round  10 | acc 0.8766 | active 9
+  fashionmnist_seed789_adaptive_graze round  20 | acc 0.8956 | active 9
+  fashionmnist_seed789_adaptive_graze round  30 | acc 0.9018 | active 9
+  fashionmnist_seed789_adaptive_graze round  40 | acc 0.9061 | active 9
+  fashionmnist_seed789_adaptive_graze round  50 | acc 0.9079 | active 9
+saved results/fixes_cov\signals_fashionmnist_seed789_adaptive_graze.csv

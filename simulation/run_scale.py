@@ -34,6 +34,8 @@ def main():
     ap.add_argument("--workers", type=int, default=0,
                     help="DataLoader workers per client; 0 avoids Windows "
                          "spawn exhaustion at large n")
+    ap.add_argument("--dataset", default="cifar10",
+                    choices=["cifar10", "fashionmnist"])
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -49,15 +51,15 @@ def main():
         "byzantine_fraction": 0.0,
         "byzantine_attack":   "random",
         "seed":               a.seed,
-        "dataset":            "cifar10",
+        "dataset":            a.dataset,
         "methods":            methods,
         "alpha_dirichlet":    a.alpha,
         "num_workers":        a.workers,
     }
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    print("clients=%d alpha=%s seed=%d methods=%s workers=%d rounds=%d"
-          % (a.clients, a.alpha, a.seed, methods, a.workers,
+    print("dataset=%s clients=%d alpha=%s seed=%d methods=%s workers=%d rounds=%d"
+          % (a.dataset, a.clients, a.alpha, a.seed, methods, a.workers,
              cfg["num_rounds"]), flush=True)
 
     t0 = time.time()

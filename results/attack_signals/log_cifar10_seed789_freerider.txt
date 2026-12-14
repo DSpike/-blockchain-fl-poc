@@ -1,0 +1,6 @@
+  cifar10_seed789_freerider round  10 | acc 0.5406 | active 9
+  cifar10_seed789_freerider round  20 | acc 0.6122 | active 9
+  cifar10_seed789_freerider round  30 | acc 0.6615 | active 9
+  cifar10_seed789_freerider round  40 | acc 0.7026 | active 9
+  cifar10_seed789_freerider round  50 | acc 0.7171 | active 9
+saved results/attack_signals\signals_cifar10_seed789_freerider.csv

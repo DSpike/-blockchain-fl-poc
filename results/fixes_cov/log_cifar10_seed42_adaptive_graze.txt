@@ -1,0 +1,6 @@
+  cifar10_seed42_adaptive_graze round  10 | acc 0.4487 | active 10
+  cifar10_seed42_adaptive_graze round  20 | acc 0.5638 | active 10
+  cifar10_seed42_adaptive_graze round  30 | acc 0.6401 | active 10
+  cifar10_seed42_adaptive_graze round  40 | acc 0.6565 | active 10
+  cifar10_seed42_adaptive_graze round  50 | acc 0.6980 | active 10
+saved results/fixes_cov\signals_cifar10_seed42_adaptive_graze.csv

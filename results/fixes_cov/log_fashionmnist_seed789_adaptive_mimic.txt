@@ -1,0 +1,6 @@
+  fashionmnist_seed789_adaptive_mimic round  10 | acc 0.8584 | active 10
+  fashionmnist_seed789_adaptive_mimic round  20 | acc 0.8865 | active 10
+  fashionmnist_seed789_adaptive_mimic round  30 | acc 0.8903 | active 10
+  fashionmnist_seed789_adaptive_mimic round  40 | acc 0.8859 | active 10
+  fashionmnist_seed789_adaptive_mimic round  50 | acc 0.8925 | active 10
+saved results/fixes_cov\signals_fashionmnist_seed789_adaptive_mimic.csv

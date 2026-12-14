@@ -1,0 +1,6 @@
+  cifar10_seed789_adaptive_mimic round  10 | acc 0.5654 | active 10
+  cifar10_seed789_adaptive_mimic round  20 | acc 0.6608 | active 10
+  cifar10_seed789_adaptive_mimic round  30 | acc 0.7090 | active 10
+  cifar10_seed789_adaptive_mimic round  40 | acc 0.7238 | active 10
+  cifar10_seed789_adaptive_mimic round  50 | acc 0.7544 | active 10
+saved results/fixes_cov\signals_cifar10_seed789_adaptive_mimic.csv

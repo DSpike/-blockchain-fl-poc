@@ -1,0 +1,6 @@
+  cifar10_seed789_stale_median round  10 | acc 0.5521 | active 10
+  cifar10_seed789_stale_median round  20 | acc 0.6256 | active 10
+  cifar10_seed789_stale_median round  30 | acc 0.6781 | active 10
+  cifar10_seed789_stale_median round  40 | acc 0.7274 | active 10
+  cifar10_seed789_stale_median round  50 | acc 0.7137 | active 10
+saved results/fixes_cov\signals_cifar10_seed789_stale_median.csv

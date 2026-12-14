@@ -1,0 +1,4 @@
+  fashionmnist_seed456_none round  10 | acc 0.8820 | active 10
+  fashionmnist_seed456_none round  20 | acc 0.8990 | active 10
+  fashionmnist_seed456_none round  30 | acc 0.9055 | active 10
+  fashionmnist_seed456_none round  40 | acc 0.9062 | active 10

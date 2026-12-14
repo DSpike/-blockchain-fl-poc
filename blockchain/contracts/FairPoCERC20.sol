@@ -42,6 +42,10 @@ contract FairPoCERC20 {
     mapping(address => uint256) public stakes;
     mapping(address => bool)    public blacklisted;
     mapping(address => uint256) public totalSlashed;
+    uint256 public roundsSettled;
+    mapping(uint256 => bool) public settled;   // a round can be settled once (Algorithm 2)
+    uint256 public currentRound;               // lowest round still open for staking   // number of completed settlements; the share threshold
+                                    // applies once roundsSettled > 0 (one-round warm-up)
 
     event Staked(address indexed client, uint256 amount, uint256 round);
     event Rewarded(address indexed client, uint256 amount, uint256 round);
@@ -97,6 +101,7 @@ contract FairPoCERC20 {
 
     // ----------------------------------------------------------- staking
     function stake(uint256 round) external {
+        require(round >= currentRound && !settled[round], "Round closed");
         require(!blacklisted[msg.sender], "Client is blacklisted");
         require(balanceOf[msg.sender] >= STAKE_AMOUNT, "Insufficient balance to stake");
         _move(msg.sender, address(this), STAKE_AMOUNT);
@@ -115,12 +120,18 @@ contract FairPoCERC20 {
         uint256 n = clients.length;
         for (uint i = 0; i < n; i++) {
             emit ScoreSubmitted(clients[i], round, scoresE4[i]);
-            // Scale-invariant slash test. Slash when client i's share of the
-            // submitted total falls below SLASH_THRESHOLD/SCALE of an equal
-            // share, i.e. s_i/S < tau/n, written without division as
-            // s_i * n * SCALE < SLASH_THRESHOLD * S. The rule therefore does
-            // not depend on the aggregator normalising its scores to SCALE.
-            if (scoresE4[i] * n * SCALE < SLASH_THRESHOLD * totalScore) {
+            // Zero-update rule: the aggregator assigns score 0 to a client
+            // whose update norm is below 1% of the round median (paper
+            // Eq. zero_rule); a zero score is slashed in every round.
+            // Scale-invariant slash test, applied from the second settled
+            // round on (one-round warm-up): slash when client i's share of
+            // the submitted total falls below SLASH_THRESHOLD/SCALE of an
+            // equal share, i.e. s_i/S < tau/n, written without division as
+            // s_i * n * SCALE < SLASH_THRESHOLD * S, so the rule does not
+            // depend on the aggregator normalising its scores to SCALE.
+            if (scoresE4[i] == 0 ||
+                (roundsSettled > 0 &&
+                 scoresE4[i] * n * SCALE < SLASH_THRESHOLD * totalScore)) {
                 uint256 penalty = stakes[clients[i]];
                 stakes[clients[i]]        = 0;
                 totalSlashed[clients[i]] += penalty;
@@ -169,6 +180,7 @@ contract FairPoCERC20 {
         uint256            rewardPool,
         uint256            round
     ) external onlyAggregator {
+        require(!settled[round], "Round already settled");
         require(clients.length == scoresE4.length, "Length mismatch");
         require(balanceOf[aggregator] >= rewardPool, "Insufficient reward pool");
 
@@ -190,6 +202,9 @@ contract FairPoCERC20 {
         }
         _distribute(clients, scoresE4, honest,
                     rewardPool + slashPool, honestTotalScore, n, round);
+        roundsSettled += 1;
+        settled[round] = true;
+        if (round >= currentRound) currentRound = round + 1;
     }
 
     // ------------------------------------------------------ view helpers

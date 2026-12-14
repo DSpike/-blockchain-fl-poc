@@ -111,3 +111,30 @@ names, the published results are untouched, and the re-drawn partition gives
 client sizes completely unlike seed 42's. The measured FedAVG GT-Fairness was
 0.2814600102 against a predicted ceiling of 0.2814599875, agreeing to
 2.3e-08 on a partition that appears in no earlier sweep.
+
+## Outcome (2026-12-09)
+
+All six cells ran (results/partition_seeds/). Captured fraction is the
+round-averaged GT-Fairness against that seed's own ceiling. FedAVG matched the
+partition-only ceiling to four decimals in all six cells.
+
+| dataset | seed | headroom | FairPoC captured | PoCL captured | FairPoC / PoCL / FedAVG acc (%) |
+|---|---|---|---|---|---|
+| CIFAR-10 | 42 | 0.0956 | +69.2% | +21.6% | 74.7 / 71.3 / 73.2 |
+| CIFAR-10 | 123 | 0.7185 | +18.5% | +78.2% | 72.0 / 73.3 / 69.0 |
+| CIFAR-10 | 456 | 0.3177 | +32.1% | +43.7% | 68.4 / 67.4 / 63.1 |
+| FashionMNIST | 42 | 0.3509 | -15.1% | -38.2% | 88.5 / 88.7 / 89.4 |
+| FashionMNIST | 123 | 0.3655 | +17.4% | -4.0% | 89.2 / 89.2 / 88.9 |
+| FashionMNIST | 456 | 0.2608 | +46.4% | +39.1% | 90.8 / 89.9 / 91.0 |
+
+The prediction as recorded (a majority on CIFAR-10 seed 42 and on none of the
+other five) holds 6 of 6. The looser wording in the table above ("FairPoC
+should lose") does not: on FashionMNIST seeds 123 and 456 FairPoC is below a
+majority but still ahead of both FedAVG and PoCL, and 46.4% at headroom 0.26
+is close to the line. The band predicts where FairPoC captures a majority; it
+does not predict which method ranks first outside it. FairPoC ranks first on
+GT-Fairness in 4 of 6 cells and PoCL in 2 (both CIFAR-10, headroom > 0.3).
+
+A skip-check bug in scripts/run_partition_seeds.sh skipped FashionMNIST on the
+first pass (fixed, rerun the same night; first-pass log kept as
+run_cifar10.log).

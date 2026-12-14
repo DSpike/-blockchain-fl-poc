@@ -1,0 +1,2 @@
+n_clients,alpha_D,seed,method,final_acc,mean_gt_fairness,wall_s
+50,0.1,789,cosinefilter,0.5161,0.30644175998627693,4441.3

@@ -1,0 +1,6 @@
+  fashionmnist_seed8088_none round  10 | acc 0.8397 | active 10
+  fashionmnist_seed8088_none round  20 | acc 0.8710 | active 10
+  fashionmnist_seed8088_none round  30 | acc 0.8787 | active 10
+  fashionmnist_seed8088_none round  40 | acc 0.8876 | active 10
+  fashionmnist_seed8088_none round  50 | acc 0.8824 | active 10
+saved results/fixes_filter\signals_fashionmnist_seed8088_none.csv

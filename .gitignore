@@ -17,3 +17,8 @@ deployed_contracts.json
 
 # reference PDFs (copyrighted, not redistributable)
 refs/
+third_party/
+
+# per-round model snapshots (~63 GB; regenerate with scripts/run_confirm_and_signals_v2.sh)
+results/signals_v2/models_*/
+results/*.err

@@ -1,0 +1,24 @@
+contract,function,n,gas
+FairPoCCommitReveal,deploy,,2801396
+FairPoCERC20,deploy,,1951315
+FairPoCCommitReveal,commitUpdate (mean per client),4,48289
+FairPoCCommitReveal,revealUpdate (mean per client),4,48751
+FairPoCCommitReveal,openReveal,4,44789
+FairPoCCommitReveal,submitAndSettle,4,137585
+FairPoCERC20,submitAndSettle,4,131260
+overhead,settle difference per client,4,1581
+overhead,round total per client,4,109818
+FairPoCCommitReveal,commitUpdate (mean per client),8,48289
+FairPoCCommitReveal,revealUpdate (mean per client),8,48748
+FairPoCCommitReveal,openReveal,8,44789
+FairPoCCommitReveal,submitAndSettle,8,206221
+FairPoCERC20,submitAndSettle,8,194524
+overhead,settle difference per client,8,1462
+overhead,round total per client,8,104098
+FairPoCCommitReveal,commitUpdate (mean per client),16,48287
+FairPoCCommitReveal,revealUpdate (mean per client),16,48749
+FairPoCCommitReveal,openReveal,16,44789
+FairPoCCommitReveal,submitAndSettle,16,372532
+FairPoCERC20,submitAndSettle,16,350091
+overhead,settle difference per client,16,1403
+overhead,round total per client,16,101237

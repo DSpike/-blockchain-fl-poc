@@ -1,0 +1,6 @@
+  fashionmnist_seed42_gradscale round  10 | acc 0.8185 | active 9
+  fashionmnist_seed42_gradscale round  20 | acc 0.7747 | active 9
+  fashionmnist_seed42_gradscale round  30 | acc 0.6974 | active 9
+  fashionmnist_seed42_gradscale round  40 | acc 0.7142 | active 9
+  fashionmnist_seed42_gradscale round  50 | acc 0.7955 | active 9
+saved results/attack_signals\signals_fashionmnist_seed42_gradscale.csv

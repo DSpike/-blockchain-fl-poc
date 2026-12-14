@@ -53,6 +53,9 @@ from evaluation.byzantine import inject_byzantine
 # aggregation strategies
 # ---------------------------------------------------------------------------
 
+_FINAL_STATE = {}   # per-run blacklist/round state for "ours_final"
+
+
 def run_method(method, clients, global_model, val_loader,
                full_val_loader, device, cfg, rng_seed):
     """
@@ -119,6 +122,54 @@ def run_method(method, clients, global_model, val_loader,
         w       = true_scores[keep]
         weights = w / w.sum()
         weighted_fedavg(global_model, active, weights)
+
+    elif method == "ours_pf":
+        # Filter-exclusion correction ("pay-filtered"): aggregation is exactly
+        # that of "ours" (score-weighted over the clients the filter keeps),
+        # but a filtered client is still paid by its score. Clean runs have no
+        # slashing, so every client is paid.
+        agg_keep = filter_byzantine(true_scores, raw)
+        active   = [m for m, k in zip(local_models, agg_keep) if k]
+        w        = true_scores[agg_keep]
+        weighted_fedavg(global_model, active, w / w.sum())
+        keep     = np.ones(n, dtype=bool)
+        weights  = true_scores / true_scores.sum()
+
+    elif method == "ours_final":
+        # Final FairPoC rule (TNSE revision): median-clipped GradNorm; zero-update
+        # rule (update norm < 0.01 x round median -> slashed, any round); score
+        # threshold (share < 0.3/n -> slashed) from round 2 only (one-round
+        # warm-up); 2-sigma filter decides AGGREGATION only; every client not
+        # blacklisted is PAID by its score. State persists across rounds per run.
+        if rng_seed == 1 or id(clients) not in _FINAL_STATE:   # rng_seed is the round
+            _FINAL_STATE[id(clients)] = {"bl": np.zeros(n, bool), "t": 0}
+        st = _FINAL_STATE[id(clients)]
+        st["t"] += 1
+        mc_scores, mc_raw = compute_contribution_scores(
+            local_models, global_model, val_loader, device,
+            alpha=cfg["alpha_poc"], beta=cfg["beta_poc"], grad_norm_clip="median")
+        gvec  = flatten_params(global_model)
+        norms = np.array([(flatten_params(m) - gvec).norm().item()
+                          for m in local_models])
+        s_raw = mc_raw["raw"].copy()
+        zero  = norms < 0.01 * np.median(norms)
+        s_raw[zero] = 0.0
+        share = s_raw / (s_raw.sum() + 1e-12)
+        new   = zero | ((share < 0.3 / n) if st["t"] >= 2 else np.zeros(n, bool))
+        st["bl"] |= new
+        paid  = ~st["bl"]
+        if not paid.any():
+            paid = np.ones(n, bool)
+        agg   = (s_raw >= s_raw.mean() - 2.0 * s_raw.std()) & paid
+        if not agg.any():
+            agg = paid
+        active = [m for m, k in zip(local_models, agg) if k]
+        w      = s_raw[agg]
+        weighted_fedavg(global_model, active,
+                        w / w.sum() if w.sum() > 0 else np.ones(len(active)) / len(active))
+        keep    = paid
+        weights = s_raw[paid] / (s_raw[paid].sum() + 1e-12)
+        true_scores = s_raw / (s_raw.sum() + 1e-12)
 
     elif method == "ours_uniagg":
         # M3 ablation: FairPoC reward rule with FedAVG (uniform) aggregation.

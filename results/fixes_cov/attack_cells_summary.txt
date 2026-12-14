@@ -1,0 +1,25 @@
+cell         attack              acc |    dep x vs clean |   payf x vs clean | atk dropatk slshhon slsh
+cifar/42     none              0.731
+             adaptive_median   0.726 |     0.95     1.13 |     0.95     1.13 |       0%       0       0
+             stale_median      0.730 |     0.92     1.09 |     0.92     1.09 |       0%       0       0
+             adaptive_graze    0.698 |     0.67     0.80 |     0.67     0.80 |       0%       0       0
+             stale_graze       0.699 |     0.70     0.83 |     0.70     0.83 |       0%       0       0
+             adaptive_mimic    0.725 |     0.76     0.91 |     0.76     0.91 |       0%       0       0
+cifar/789    none              0.748
+             adaptive_median   0.721 |     1.05     1.04 |     1.04     1.04 |       0%       0       0
+             stale_median      0.714 |     0.99     0.99 |     0.99     0.99 |       0%       0       0
+             adaptive_graze    0.716 |     0.00     0.00 |     0.00     0.00 |     100%       1       0
+             stale_graze       0.707 |     0.78     0.78 |     0.78     0.78 |       0%       0       0
+             adaptive_mimic    0.754 |     1.06     1.05 |     1.06     1.05 |       0%       0       0
+fashi/42     none              0.886
+             adaptive_median   0.872 |     1.16     1.05 |     1.11     1.05 |       0%       0       0
+             stale_median      0.887 |     1.14     1.03 |     1.10     1.03 |       0%       0       0
+             adaptive_graze    0.883 |     1.09     0.99 |     1.04     0.98 |       0%       0       0
+             stale_graze       0.885 |     1.09     0.98 |     1.04     0.98 |       0%       0       0
+             adaptive_mimic    0.888 |     1.13     1.03 |     1.09     1.03 |       0%       0       0
+fashi/789    none              0.903
+             adaptive_median   0.907 |     1.23     1.26 |     1.17     1.27 |       0%       0       0
+             stale_median      0.906 |     1.22     1.25 |     1.15     1.25 |       0%       0       0
+             adaptive_graze    0.908 |     1.03     1.06 |     0.97     1.06 |       0%       0       0
+             stale_graze       0.907 |     1.03     1.06 |     0.97     1.06 |       0%       0       0
+             adaptive_mimic    0.892 |     0.71     0.73 |     0.70     0.76 |       0%       0       0

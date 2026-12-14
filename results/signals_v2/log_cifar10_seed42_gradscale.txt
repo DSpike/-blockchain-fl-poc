@@ -1,0 +1,6 @@
+  cifar10_seed42_gradscale round  10 | acc 0.2617 | active 10
+  cifar10_seed42_gradscale round  20 | acc 0.4019 | active 10
+  cifar10_seed42_gradscale round  30 | acc 0.3810 | active 10
+  cifar10_seed42_gradscale round  40 | acc 0.5077 | active 10
+  cifar10_seed42_gradscale round  50 | acc 0.5750 | active 10
+saved results/signals_v2\signals_cifar10_seed42_gradscale.csv

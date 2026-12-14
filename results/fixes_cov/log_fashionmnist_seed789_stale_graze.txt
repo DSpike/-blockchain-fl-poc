@@ -1,0 +1,6 @@
+  fashionmnist_seed789_stale_graze round  10 | acc 0.8769 | active 9
+  fashionmnist_seed789_stale_graze round  20 | acc 0.8946 | active 9
+  fashionmnist_seed789_stale_graze round  30 | acc 0.9024 | active 9
+  fashionmnist_seed789_stale_graze round  40 | acc 0.9060 | active 9
+  fashionmnist_seed789_stale_graze round  50 | acc 0.9066 | active 9
+saved results/fixes_cov\signals_fashionmnist_seed789_stale_graze.csv

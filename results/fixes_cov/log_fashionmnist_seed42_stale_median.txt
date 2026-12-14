@@ -1,0 +1,6 @@
+  fashionmnist_seed42_stale_median round  10 | acc 0.8394 | active 10
+  fashionmnist_seed42_stale_median round  20 | acc 0.8805 | active 10
+  fashionmnist_seed42_stale_median round  30 | acc 0.8872 | active 10
+  fashionmnist_seed42_stale_median round  40 | acc 0.8843 | active 9
+  fashionmnist_seed42_stale_median round  50 | acc 0.8871 | active 9
+saved results/fixes_cov\signals_fashionmnist_seed42_stale_median.csv

@@ -1,0 +1,6 @@
+  fashionmnist_seed42_freerider round  10 | acc 0.8372 | active 9
+  fashionmnist_seed42_freerider round  20 | acc 0.8725 | active 9
+  fashionmnist_seed42_freerider round  30 | acc 0.8819 | active 9
+  fashionmnist_seed42_freerider round  40 | acc 0.8691 | active 8
+  fashionmnist_seed42_freerider round  50 | acc 0.8740 | active 8
+saved results/signals_v2\signals_fashionmnist_seed42_freerider.csv

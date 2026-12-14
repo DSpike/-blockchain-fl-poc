@@ -1,0 +1,6 @@
+  fashionmnist_seed42_labelflip round  10 | acc 0.8343 | active 9
+  fashionmnist_seed42_labelflip round  20 | acc 0.8749 | active 10
+  fashionmnist_seed42_labelflip round  30 | acc 0.8733 | active 9
+  fashionmnist_seed42_labelflip round  40 | acc 0.8914 | active 10
+  fashionmnist_seed42_labelflip round  50 | acc 0.8891 | active 9
+saved results/signals_v2\signals_fashionmnist_seed42_labelflip.csv

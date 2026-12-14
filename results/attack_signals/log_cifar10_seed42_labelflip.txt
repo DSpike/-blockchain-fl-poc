@@ -1,0 +1,6 @@
+  cifar10_seed42_labelflip round  10 | acc 0.5111 | active 10
+  cifar10_seed42_labelflip round  20 | acc 0.6066 | active 10
+  cifar10_seed42_labelflip round  30 | acc 0.6752 | active 10
+  cifar10_seed42_labelflip round  40 | acc 0.7032 | active 10
+  cifar10_seed42_labelflip round  50 | acc 0.7323 | active 10
+saved results/attack_signals\signals_cifar10_seed42_labelflip.csv

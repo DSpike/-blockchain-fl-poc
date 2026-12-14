@@ -22,7 +22,10 @@ def get_fashionmnist_transforms():
 
 def build_client_loaders(alpha, num_clients, batch_size,
                          data_root="./data/cache", val_size=2000,
-                         partition_seed=42):
+                         partition_seed=42, num_workers=2):
+    # num_workers=0 is needed at large n on Windows (2 persistent workers
+    # per client exhausts process spawn); the default keeps earlier runs as is.
+    pw = num_workers > 0
     train_tf, test_tf = get_fashionmnist_transforms()
     train_ds = datasets.FashionMNIST(data_root, train=True,
                                      download=True, transform=train_tf)
@@ -34,14 +37,14 @@ def build_client_loaders(alpha, num_clients, batch_size,
 
     client_loaders = [
         DataLoader(Subset(train_ds, idxs), batch_size=batch_size,
-                   shuffle=True, num_workers=2, pin_memory=True, persistent_workers=True)
+                   shuffle=True, num_workers=num_workers, pin_memory=True, persistent_workers=pw)
         for idxs in partitions
     ]
     val_indices    = list(range(val_size))
     val_loader     = DataLoader(Subset(test_ds, val_indices), batch_size=256,
-                                shuffle=False, num_workers=2, pin_memory=True, persistent_workers=True)
+                                shuffle=False, num_workers=num_workers, pin_memory=True, persistent_workers=pw)
     full_val_loader = DataLoader(test_ds, batch_size=256,
-                                 shuffle=False, num_workers=2, pin_memory=True, persistent_workers=True)
+                                 shuffle=False, num_workers=num_workers, pin_memory=True, persistent_workers=pw)
 
     targets = np.array(train_ds.targets)
     return client_loaders, val_loader, partitions, full_val_loader, targets

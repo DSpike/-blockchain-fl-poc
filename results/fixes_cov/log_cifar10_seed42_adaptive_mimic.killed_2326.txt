@@ -1,0 +1,1 @@
+  cifar10_seed42_adaptive_mimic round  10 | acc 0.4993 | active 10

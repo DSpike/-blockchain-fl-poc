@@ -1,0 +1,6 @@
+  cifar10_seed5055_none round  10 | acc 0.4560 | active 9
+  cifar10_seed5055_none round  20 | acc 0.5756 | active 9
+  cifar10_seed5055_none round  30 | acc 0.6136 | active 9
+  cifar10_seed5055_none round  40 | acc 0.6456 | active 9
+  cifar10_seed5055_none round  50 | acc 0.6868 | active 9
+saved results/fixes_filter\signals_cifar10_seed5055_none.csv

@@ -21,27 +21,6 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{bagdasaryan2020backdoor}
-E.~Bagdasaryan, A.~Veit, Y.~Hua, D.~Estrin, and V.~Shmatikov, ``How to backdoor
-  federated learning,'' in \emph{International Conference on Artificial
-  Intelligence and Statistics (AISTATS)}.\hskip 1em plus 0.5em minus
-  0.4em\relax PMLR, 2020, pp. 2938--2948.
-
-\bibitem{bhagoji2019analyzing}
-A.~N. Bhagoji, S.~Chakraborty, P.~Mittal, and S.~Calo, ``Analyzing federated
-  learning through an adversarial lens,'' in \emph{International Conference on
-  Machine Learning (ICML)}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2019,
-  pp. 634--643.
-
-\bibitem{lin2019free}
-J.~Lin, M.~Du, and J.~Liu, ``Free-riders in federated learning: Attacks and
-  defenses,'' in \emph{arXiv preprint arXiv:1911.12560}, 2019.
-
-\bibitem{song2019profit}
-T.~Song, Y.~Tong, and S.~Wei, ``Profit allocation for federated learning,'' in
-  \emph{2019 IEEE International Conference on Big Data}.\hskip 1em plus 0.5em
-  minus 0.4em\relax IEEE, 2019, pp. 2577--2586.
-
 \bibitem{wang2020measure}
 G.~Wang, C.~Z. Dang, and Z.~Zhou, ``Measure contribution of participants in
   federated learning,'' in \emph{2020 IEEE International Conference on Big
@@ -52,9 +31,10 @@ X.~Xu, L.~Lyu, X.~Ma, C.~Miao, C.~S. Foo, and B.~K.~H. Low, ``Gradient-driven
   rewards to guarantee fairness in collaborative machine learning,'' in
   \emph{Advances in Neural Information Processing Systems}, vol.~34, 2021.
 
-\bibitem{buterin2014ethereum}
-V.~Buterin, ``A next-generation smart contract and decentralized application
-  platform,'' \emph{Ethereum White Paper}, 2014.
+\bibitem{pocl2024}
+A.~Sokhankhosh and S.~Rouhani, ``Proof-of-collaborative-learning: A
+  multi-winner federated learning consensus algorithm,'' \emph{arXiv preprint
+  arXiv:2407.13018}, 2024.
 
 \bibitem{kim2019blockchained}
 H.~Kim, J.~Park, M.~Bennis, and S.-L. Kim, ``Blockchained on-device federated
@@ -80,11 +60,20 @@ M.~R. Behera, S.~Upadhyay, S.~Sahu, S.~Swain, P.~Bhattacharya, and A.~K. Verma,
   ``Federated learning using smart contracts on blockchains, based on reward
   driven approach,'' \emph{arXiv preprint arXiv:2107.10243}, 2021.
 
-\bibitem{dong2022flock}
-N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
-  malicious behaviors in federated learning with blockchain,'' in
-  \emph{Distributed Machine Learning Workshop, NeurIPS}, 2022,
-  arXiv:2211.04344.
+\bibitem{blanchard2017krum}
+P.~Blanchard, E.~M. El~Mhamdi, R.~Guerraoui, and J.~Stainer, ``Machine learning
+  with adversaries: Byzantine tolerant gradient descent,'' in \emph{Advances in
+  Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017.
+
+\bibitem{cao2020fltrust}
+X.~Cao, M.~Fang, J.~Liu, and N.~Z. Gong, ``{FLTrust}: Byzantine-robust
+  federated learning via trust bootstrapping,'' in \emph{Network and
+  Distributed System Security Symposium (NDSS)}, 2022.
+
+\bibitem{chai2026flare}
+J.~Chai, M.~Chen, W.~Zhang, X.~Wang, and J.~Song, ``Federated learning with
+  assured privacy and reputation-driven incentives for internet of vehicles,''
+  \emph{Sensors}, vol.~26, no.~5, p. 1720, 2026.
 
 \bibitem{nguyen2026carpediem}
 T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
@@ -96,11 +85,45 @@ T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
 L.~S. Shapley, ``A value for $n$-person games,'' \emph{Contributions to the
   Theory of Games}, vol.~2, pp. 307--317, 1953.
 
+\bibitem{song2019profit}
+T.~Song, Y.~Tong, and S.~Wei, ``Profit allocation for federated learning,'' in
+  \emph{2019 IEEE International Conference on Big Data}.\hskip 1em plus 0.5em
+  minus 0.4em\relax IEEE, 2019, pp. 2577--2586.
+
 \bibitem{ghorbani2019data}
 A.~Ghorbani and J.~Zou, ``Data shapley: Equitable valuation of data for machine
   learning,'' in \emph{Proceedings of the 36th International Conference on
   Machine Learning (ICML)}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2019,
   pp. 2242--2251.
+
+\bibitem{liu2022gtg}
+Z.~Liu, Y.~Chen, H.~Yu, Y.~Liu, and L.~Cui, ``{GTG-Shapley}: Efficient and
+  accurate participant contribution evaluation in federated learning,''
+  \emph{ACM Transactions on Intelligent Systems and Technology}, vol.~13,
+  no.~4, pp. 1--21, 2022.
+
+\bibitem{sun2023shapleyfl}
+Q.~Sun, X.~Li, J.~Zhang, L.~Xiong, W.~Liu, J.~Liu, Z.~Qin, and K.~Ren,
+  ``{ShapleyFL}: Robust federated learning based on {Shapley} value,'' in
+  \emph{Proc. 29th ACM SIGKDD Conference on Knowledge Discovery and Data
+  Mining}, 2023, pp. 2096--2108.
+
+\bibitem{liu2024fairfed}
+Y.~Liu, S.~Chang, Y.~Liu, B.~Li, and C.~Wang, ``{FairFed}: Improving fairness
+  and efficiency of contribution evaluation in federated learning via
+  cooperative {Shapley} value,'' in \emph{Proc. IEEE INFOCOM 2024}, 2024, pp.
+  621--630.
+
+\bibitem{chen2024flce}
+Y.~Chen, K.~Li, G.~Li, and Y.~Wang, ``Contributions estimation in federated
+  learning: A comprehensive experimental evaluation,'' \emph{Proceedings of the
+  VLDB Endowment}, vol.~17, no.~8, pp. 2077--2090, 2024.
+
+\bibitem{tastan2024shapfed}
+N.~Tastan, S.~Fares, T.~Aremu, S.~Horv{\'a}th, and K.~Nandakumar, ``Redefining
+  contributions: Shapley-driven federated learning,'' in \emph{Proc. 33rd
+  International Joint Conference on Artificial Intelligence (IJCAI)}, 2024, pp.
+  5009--5017.
 
 \bibitem{zhan2021incentive}
 Y.~Zhan, J.~Zhang, Z.~Hong, L.~Wu, P.~Li, and S.~Guo, ``A survey of incentive
@@ -131,25 +154,28 @@ M.~M. Rashid, M.~P. Uddin, Y.~Xiang, K.~Sood, Y.~Zhang, and L.~Gao, ``{TAFL}:
   recovery,'' \emph{IEEE Transactions on Information Forensics and Security},
   2026, early access.
 
-\bibitem{chai2026flare}
-J.~Chai, M.~Chen, W.~Zhang, X.~Wang, and J.~Song, ``Federated learning with
-  assured privacy and reputation-driven incentives for internet of vehicles,''
-  \emph{Sensors}, vol.~26, no.~5, p. 1720, 2026.
+\bibitem{chen2024fdfl}
+Z.~Chen, H.~Zhang, X.~Li, Y.~Miao, X.~Zhang, M.~Zhang, S.~Ma, and R.~H. Deng,
+  ``{FDFL}: Fair and discrepancy-aware incentive mechanism for federated
+  learning,'' \emph{IEEE Transactions on Information Forensics and Security},
+  vol.~19, pp. 8140--8154, 2024.
 
-\bibitem{pocl2024}
-A.~Sokhankhosh and S.~Rouhani, ``Proof-of-collaborative-learning: A
-  multi-winner federated learning consensus algorithm,'' \emph{arXiv preprint
-  arXiv:2407.13018}, 2024.
+\bibitem{bornstein2024fact}
+M.~Bornstein, A.~S. Bedi, A.~Mohamed, and F.~Huang, ``{FACT} or fiction: Can
+  truthful mechanisms eliminate federated free riding?'' in \emph{Advances in
+  Neural Information Processing Systems 37}, 2024, pp. 69\,206--69\,229.
+
+\bibitem{lyu2020cffl}
+L.~Lyu, X.~Xu, Q.~Wang, and H.~Yu, ``Collaborative fairness in federated
+  learning,'' in \emph{Federated Learning: Privacy and Incentive}, ser. Lecture
+  Notes in Computer Science, vol. 12500.\hskip 1em plus 0.5em minus 0.4em\relax
+  Springer, 2020, pp. 189--204.
 
 \bibitem{weng2021deepchain}
 J.~Weng, J.~Weng, J.~Zhang, M.~Li, Y.~Zhang, and W.~Luo, ``{DeepChain}:
   Auditable and privacy-preserving deep learning with blockchain-based
   incentive,'' \emph{IEEE Transactions on Dependable and Secure Computing},
   vol.~18, no.~5, pp. 2438--2455, 2021.
-
-\bibitem{lyu2020cffl}
-L.~Lyu, X.~Xu, Q.~Wang, and H.~Yu, ``Collaborative fairness in federated
-  learning,'' \emph{arXiv preprint arXiv:2008.12161}, 2020.
 
 \bibitem{xu2020rffl}
 X.~Xu and L.~Lyu, ``{RFFL}: Reputation-based federated fairness learning,''
@@ -161,6 +187,12 @@ K.~Liu, H.~Tian, L.~Hua, and X.~Qiu, ``Proof of quality: A costless paradigm
   International Conference on Distributed Computing Systems (ICDCS)}.\hskip 1em
   plus 0.5em minus 0.4em\relax IEEE, 2023.
 
+\bibitem{dong2022flock}
+N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
+  malicious behaviors in federated learning with blockchain,'' in
+  \emph{Distributed Machine Learning Workshop, NeurIPS}, 2022,
+  arXiv:2211.04344.
+
 \bibitem{dong2024flock}
 N.~Dong, Z.~Wang, J.~Sun, M.~Kampffmeyer, W.~Knottenbelt, and E.~Xing,
   ``Defending against poisoning attacks in federated learning with
@@ -169,10 +201,21 @@ N.~Dong, Z.~Wang, J.~Sun, M.~Kampffmeyer, W.~Knottenbelt, and E.~Xing,
   (arXiv:2211.04344) with on-chain stake-and-slash via smart contracts and P2P
   model evaluation.
 
-\bibitem{blanchard2017krum}
-P.~Blanchard, E.~M. El~Mhamdi, R.~Guerraoui, and J.~Stainer, ``Machine learning
-  with adversaries: Byzantine tolerant gradient descent,'' in \emph{Advances in
-  Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017.
+\bibitem{bhagoji2019analyzing}
+A.~N. Bhagoji, S.~Chakraborty, P.~Mittal, and S.~Calo, ``Analyzing federated
+  learning through an adversarial lens,'' in \emph{International Conference on
+  Machine Learning (ICML)}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2019,
+  pp. 634--643.
+
+\bibitem{bagdasaryan2020backdoor}
+E.~Bagdasaryan, A.~Veit, Y.~Hua, D.~Estrin, and V.~Shmatikov, ``How to backdoor
+  federated learning,'' in \emph{International Conference on Artificial
+  Intelligence and Statistics (AISTATS)}.\hskip 1em plus 0.5em minus
+  0.4em\relax PMLR, 2020, pp. 2938--2948.
+
+\bibitem{lin2019free}
+J.~Lin, M.~Du, and J.~Liu, ``Free-riders in federated learning: Attacks and
+  defenses,'' in \emph{arXiv preprint arXiv:1911.12560}, 2019.
 
 \bibitem{yin2018byzantine}
 D.~Yin, Y.~Chen, R.~Kannan, and P.~Bartlett, ``Byzantine-robust distributed
@@ -202,20 +245,9 @@ B.~McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag{\"u}era~y Arcas,
   Artificial Intelligence and Statistics (AISTATS)}.\hskip 1em plus 0.5em minus
   0.4em\relax PMLR, 2017, pp. 1273--1282.
 
-\bibitem{cao2020fltrust}
-X.~Cao, M.~Fang, J.~Liu, and N.~Z. Gong, ``{FLTrust}: Byzantine-robust
-  federated learning via trust bootstrapping,'' in \emph{Network and
-  Distributed System Security Symposium (NDSS)}, 2022.
-
 \bibitem{jain1984fair}
 R.~K. Jain, D.-M.~W. Chiu, and W.~R. Hawe, ``A quantitative measure of fairness
   and discrimination for resource allocation,'' Digital Equipment Corporation,
   Tech. Rep. DEC-TR-301, 1984.
-
-\bibitem{feist2019slither}
-J.~Feist, G.~Grieco, and A.~Groce, ``Slither: A static analysis framework for
-  smart contracts,'' in \emph{2019 IEEE/ACM 2nd International Workshop on
-  Emerging Trends in Software Engineering for Blockchain (WETSEB)}.\hskip 1em
-  plus 0.5em minus 0.4em\relax IEEE, 2019, pp. 8--15.
 
 \end{thebibliography}

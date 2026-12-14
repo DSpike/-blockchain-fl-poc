@@ -1,0 +1,6 @@
+  cifar10_seed123_none round  10 | acc 0.5072 | active 10
+  cifar10_seed123_none round  20 | acc 0.6097 | active 10
+  cifar10_seed123_none round  30 | acc 0.6444 | active 10
+  cifar10_seed123_none round  40 | acc 0.6677 | active 10
+  cifar10_seed123_none round  50 | acc 0.6907 | active 10
+saved results/fixes_cov\signals_cifar10_seed123_none.csv

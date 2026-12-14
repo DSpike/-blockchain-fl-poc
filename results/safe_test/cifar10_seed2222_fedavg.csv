@@ -1,0 +1,2 @@
+n_clients,alpha_D,seed,method,final_acc,mean_gt_fairness,wall_s
+10,0.1,2222,fedavg,0.7704,0.5070278566818773,1546.0

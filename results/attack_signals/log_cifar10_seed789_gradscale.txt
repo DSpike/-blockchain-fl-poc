@@ -1,0 +1,6 @@
+  cifar10_seed789_gradscale round  10 | acc 0.4632 | active 10
+  cifar10_seed789_gradscale round  20 | acc 0.4841 | active 10
+  cifar10_seed789_gradscale round  30 | acc 0.4349 | active 10
+  cifar10_seed789_gradscale round  40 | acc 0.4655 | active 10
+  cifar10_seed789_gradscale round  50 | acc 0.4997 | active 10
+saved results/attack_signals\signals_cifar10_seed789_gradscale.csv

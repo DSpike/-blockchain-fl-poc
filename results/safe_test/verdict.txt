@@ -1,0 +1,15 @@
+cell               headr |  ours_pf     PoCL | off:corr off:PoCL off:depl | acc pf/PoCL/FedAVG
+fashi/1111         0.062 |   +76.4%   -90.4% |   +77.7%   +62.2%   -15.9% | 91.4 / 91.3 / -
+cifar/1111         0.045 |   +44.0%   -48.8% |   +45.7%    +5.9%   +45.7% | 69.6 / 68.0 / -
+fashi/2222         0.168 |   +31.3%   -59.1% |   +31.4%    -4.5%   +31.4% | 89.6 / 88.4 / -
+cifar/2222         0.493 |   +26.8%    -0.7% |   +12.6%   +36.1%   +27.3% | 78.2 / 76.4 / -
+fashi/3333         0.257 |    +5.8%    -7.8% |    +7.1%    -4.9%    +7.1% | 88.3 / 88.1 / -
+cifar/3333         0.238 |   +37.1%   +52.6% |   +40.7%   +51.2%   +40.7% | 69.8 / 68.1 / -
+fashi/4444         0.100 |    +6.7%   -78.6% |   -50.5%   -91.5%   -50.5% | 88.5 / 88.1 / -
+cifar/4444         0.234 |   +35.8%   +36.8% |   +38.0%   +38.3%   +36.3% | 66.6 / 67.1 / -
+
+scored 8 of 8
+mean   ours_pf +33.0  PoCL -24.5 | offline corrected +25.3  PoCL rule +11.6
+worst  ours_pf +5.8  PoCL -90.4 | offline corrected -50.5  PoCL rule -91.5
+wins vs PoCL as implemented 6/8 | offline corrected vs PoCL rule 5/8
+S1 True | S2 True | S3 True | S4 True
