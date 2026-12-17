@@ -1,0 +1,6 @@
+  cifar10 s42 freerider m1 fairpoc_clip round  10 | acc 0.4085 | attacker share x n 0.00
+  cifar10 s42 freerider m1 fairpoc_clip round  20 | acc 0.5152 | attacker share x n 0.00
+  cifar10 s42 freerider m1 fairpoc_clip round  30 | acc 0.5516 | attacker share x n 0.00
+  cifar10 s42 freerider m1 fairpoc_clip round  40 | acc 0.6207 | attacker share x n 0.00
+  cifar10 s42 freerider m1 fairpoc_clip round  50 | acc 0.6671 | attacker share x n 0.00
+saved results/final_attacks\cifar10_seed42_freerider_m1_fairpoc_clip.npz

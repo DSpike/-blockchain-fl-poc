@@ -1,0 +1,86 @@
+Locked-gt rescoring of every gt-dependent replay number in subsec:clean, subsec:ablation_beta and the supplement
+(tab:l1, tab:clipc, fig:ablation_beta, fig_clean_v3, fig_attack_fair), 2026-12-16.
+LOCKED gt family: gt_gamma = normalise(gamma n_i/max n + (1 - gamma) H_i), gamma = 0.5 headline.
+Re-runs, with only gt_of swapped for the locked definition (source patched in memory, files untouched):
+  evaluation/review3_replays.py   (M2 L1 / rank agreement / exact Shapley vs gt, M7 clip factor c)
+  evaluation/plot_paper_v3.py     (figures -> FIGDIR, NOT paper_tifs/figs)
+and a locked beta_p sweep (same protocol as evaluation/beta_sweep_final.py) with its figure -> FIGDIR.
+Usage: python evaluation/review8_locked_rescore.py FIGDIR   (writes results/review8_locked_rescore.txt, no overwrite)
+
+################ review3_replays.py under the LOCKED gt ################
+clean partitions: 26
+
+== M2: proportionality error L1(mean share, gt) [0 = exact, 2 = disjoint] and Spearman(cum. payment, gt), gamma 0.5 ==
+  FairPoC      L1 mean 0.303 median 0.298 worst 0.420 | rho median +0.70 mean +0.68 | zero-pay client-rounds  0.0%
+  FairPoC-max  L1 mean 0.259 median 0.263 worst 0.388 | rho median +0.80 mean +0.72 | zero-pay client-rounds  0.0%  | L1: FairPoC lower  1/26 Holm p=7.5e-07 | rho: FairPoC higher  7/26 Holm p=0.24
+  ShapFed      L1 mean 0.313 median 0.304 worst 0.471 | rho median +0.73 mean +0.62 | zero-pay client-rounds  0.0%  | L1: FairPoC lower 10/26 Holm p=0.86 | rho: FairPoC higher 11/26 Holm p=1
+  FLARE        L1 mean 0.290 median 0.290 worst 0.389 | rho median +0.88 mean +0.85 | zero-pay client-rounds  0.0%  | L1: FairPoC lower  9/26 Holm p=0.45 | rho: FairPoC higher  5/26 Holm p=0.003
+  PoCL         L1 mean 0.688 median 0.639 worst 1.018 | rho median +0.41 mean +0.36 | zero-pay client-rounds 50.0%  | L1: FairPoC lower 26/26 Holm p=3e-07 | rho: FairPoC higher 24/26 Holm p=0.00021
+  CGSV         L1 mean 0.621 median 0.610 worst 0.961 | rho median +0.55 mean +0.52 | zero-pay client-rounds  0.0%  | L1: FairPoC lower 25/26 Holm p=5.4e-07 | rho: FairPoC higher 16/26 Holm p=0.14
+  GTG          L1 mean 0.962 median 0.961 worst 1.271 | rho median +0.64 mean +0.62 | zero-pay client-rounds 55.3%  | L1: FairPoC lower 26/26 Holm p=3e-07 | rho: FairPoC higher 17/26 Holm p=0.14
+  CFFL         L1 mean 0.577 median 0.458 worst 1.215 | rho median +0.42 mean +0.43 | zero-pay client-rounds 19.3%  | L1: FairPoC lower 25/26 Holm p=2.2e-06 | rho: FairPoC higher 21/26 Holm p=0.0021
+  BLADE-FL     L1 mean 0.368 median 0.365 worst 0.476 | rho median +nan mean +0.43 | zero-pay client-rounds  0.3%  | L1: FairPoC lower 24/26 Holm p=1.2e-06 | rho: FairPoC higher  9/26 Holm p=1
+  FLTrust      L1 mean 0.969 median 0.899 worst 1.413 | rho median +0.22 mean +0.16 | zero-pay client-rounds 45.9%  | L1: FairPoC lower 26/26 Holm p=3e-07 | rho: FairPoC higher 24/26 Holm p=0.00026
+  Krum         L1 mean 0.676 median 0.682 worst 0.773 | rho median -0.71 mean -0.69 | zero-pay client-rounds 20.0%  | L1: FairPoC lower 26/26 Holm p=3e-07 | rho: FairPoC higher 26/26 Holm p=3e-07
+  EqualPay     L1 mean 0.370 median 0.365 worst 0.476
+  L1 by gamma (mean): g=0.00 FairPoC 0.248, ShapFed 0.254, FLARE 0.270, PoCL 0.663, GTG 1.050; g=0.50 FairPoC 0.303, ShapFed 0.313, FLARE 0.290, PoCL 0.688, GTG 0.962; g=1.00 FairPoC 0.468, ShapFed 0.481, FLARE 0.439, PoCL 0.777, GTG 0.893
+
+== M2: exact Shapley (rounds 10, 30, 50 summed) ==
+  Shapley vs gt(0.5) median rho +0.30; vs cumulative ValAcc +0.82; vs n_i +0.18; vs entropy +0.40
+
+== M7: clip factor c (GradNorm = min(norm, c med)/(c med)); clean kappa and gradscale attacker earnings ==
+  c=1.0   clean kappa mean +25.7 median +22.1 worst   +0.3  vs c=1 higher  0/26 p=nan | GS earn 0.59-0.79 (mean 0.67) honest kappa +35.1
+  c=1.25  clean kappa mean +32.2 median +29.0 worst   +6.4  vs c=1 higher 22/26 p=9.1e-06 | GS earn 0.61-0.84 (mean 0.72) honest kappa +40.1
+  c=1.5   clean kappa mean +33.6 median +29.9 worst   +2.3  vs c=1 higher 20/26 p=0.00017 | GS earn 0.64-0.89 (mean 0.76) honest kappa +40.8
+  c=2.0   clean kappa mean +31.1 median +24.3 worst   -5.0  vs c=1 higher 19/26 p=0.049 | GS earn 0.68-0.99 (mean 0.82) honest kappa +39.7
+  c=3.0   clean kappa mean +24.6 median +14.1 worst  -12.9  vs c=1 higher 14/26 p=0.88 | GS earn 0.68-1.13 (mean 0.90) honest kappa +36.1
+  c=max   clean kappa mean +33.1 median +26.0 worst   +1.7  vs c=1 higher 20/26 p=0.0039 | GS earn 0.74-1.33 (mean 1.01) honest kappa +32.2
+
+== M4 / Assumption 1: attacker ValAcc, gradscale run vs clean run of the same partition ==
+  cifar10       seed 42   attacker 0: mean ValAcc GS 0.098 clean 0.175; GS <= clean in 50/50 rounds; GS vs honest mean in own run 0.098 vs 0.319 (GS lower in 50/50 rounds)
+  cifar10       seed 789  attacker 0: mean ValAcc GS 0.103 clean 0.403; GS <= clean in 50/50 rounds; GS vs honest mean in own run 0.103 vs 0.381 (GS lower in 50/50 rounds)
+  fashionmnist  seed 42   attacker 0: mean ValAcc GS 0.114 clean 0.628; GS <= clean in 50/50 rounds; GS vs honest mean in own run 0.114 vs 0.605 (GS lower in 50/50 rounds)
+  fashionmnist  seed 789  attacker 0: mean ValAcc GS 0.145 clean 0.745; GS <= clean in 50/50 rounds; GS vs honest mean in own run 0.145 vs 0.644 (GS lower in 50/50 rounds)
+
+== minor: per-run attacker earnings and honest kappa (gamma 0.5) ==
+  labelflip FairPoC     earn 0.89 1.05 1.08 0.92  honest kappa mean   +35.7  runs +53.4 +51.4 +1.2 +36.9
+  labelflip FairPoC-max earn 0.86 1.01 1.07 0.93  honest kappa mean   +44.5  runs +65.1 +59.1 +9.9 +44.0
+  labelflip ShapFed     earn 0.61 0.86 1.08 0.87  honest kappa mean   +30.0  runs +47.5 +19.8 +26.5 +26.1
+  labelflip FLARE       earn 1.08 0.99 1.07 0.78  honest kappa mean   +26.9  runs +35.0 +24.9 +16.5 +31.0
+  labelflip PoCL        earn 0.00 1.59 1.23 1.12  honest kappa mean  -266.4  runs -192.8 -191.8 -325.8 -355.4
+  labelflip CGSV        earn 0.06 0.22 1.33 0.78  honest kappa mean  -155.6  runs -253.9 -100.6 -154.0 -114.0
+  labelflip GTG         earn 0.00 0.96 1.10 0.03  honest kappa mean  -328.6  runs -317.2 -198.3 -389.1 -409.8
+  labelflip CFFL        earn 0.18 1.07 1.01 1.10  honest kappa mean   -80.3  runs -284.9 +47.5 -80.7 -2.9
+  freerider FairPoC     earn 0.00 0.00 0.00 0.00  honest kappa mean   +33.3  runs +49.9 +51.4 -4.4 +36.2
+  freerider FairPoC-max earn 0.00 0.00 0.00 0.00  honest kappa mean   +44.3  runs +64.4 +59.3 +11.1 +42.4
+  freerider ShapFed     earn 0.92 0.85 0.84 0.81  honest kappa mean   +30.2  runs +52.7 +16.7 +25.8 +25.8
+  freerider FLARE       earn 0.00 0.00 0.00 0.00  honest kappa mean   +26.4  runs +34.1 +25.1 +16.7 +29.9
+  freerider PoCL        earn 0.00 0.00 0.00 0.00  honest kappa mean  -286.9  runs -255.0 -198.0 -337.3 -357.3
+  freerider CGSV        earn 0.02 0.01 0.01 0.01  honest kappa mean  -152.4  runs -269.2 -120.6 -147.8 -72.1
+  freerider GTG         earn 5.19 2.22 3.41 1.18  honest kappa mean  -355.4  runs -404.2 -204.5 -404.6 -408.1
+  freerider CFFL        earn 0.47 4.98 0.00 0.00  honest kappa mean  -210.4  runs -244.0 -124.8 -241.7 -231.0
+  gradscale FairPoC     earn 0.79 0.73 0.59 0.60  honest kappa mean   +35.1  runs +51.4 +48.3 +5.1 +35.6
+  gradscale FairPoC-max earn 1.33 1.15 0.80 0.74  honest kappa mean   +32.2  runs +59.4 +46.4 -9.5 +32.3
+  gradscale ShapFed     earn 1.08 1.50 1.25 1.04  honest kappa mean    +8.5  runs +3.7 -18.9 +16.1 +32.9
+  gradscale FLARE       earn 1.49 1.44 1.42 1.28  honest kappa mean   +18.0  runs +26.0 +18.5 +5.6 +21.8
+  gradscale PoCL        earn 0.00 0.00 0.00 0.00  honest kappa mean  -232.3  runs -193.7 -145.8 -290.0 -299.8
+  gradscale CGSV        earn 0.03 0.09 0.67 0.88  honest kappa mean   -26.1  runs -28.1 -14.5 -17.1 -44.5
+  gradscale GTG         earn 0.00 0.00 0.00 0.00  honest kappa mean  -149.8  runs -117.1 -51.8 -224.3 -206.1
+  gradscale CFFL        earn 0.08 0.06 0.04 0.08  honest kappa mean  -158.7  runs -299.1 +31.7 -148.0 -219.7
+
+################ plot_paper_v3.py under the LOCKED gt (figures -> C:/Users/Dspike/AppData/Local/Temp/claude/cf725b75a27b8e6c/e5073c70-4246-4ed0-83bc-ce256679bfa2/scratchpad/figs_locked) ################
+mean {'FairPoC': np.float64(25.7), 'FairPoC-max': np.float64(33.1), 'ShapFed': np.float64(18.3), 'FLARE': np.float64(29.8), 'PoCL': np.float64(-257.2), 'CFFL': np.float64(-79.4), 'CGSV': np.float64(-148.8), 'GTG': np.float64(-338.9)}
+worst {'FairPoC': np.float64(0.3), 'FairPoC-max': np.float64(1.7), 'ShapFed': np.float64(-64.6), 'FLARE': np.float64(1.7), 'PoCL': np.float64(-749.1), 'CFFL': np.float64(-519.7), 'CGSV': np.float64(-753.0), 'GTG': np.float64(-1145.7)}
+worst over gamma {'FairPoC': np.float64(-2.2), 'FairPoC-max': np.float64(-59.5), 'ShapFed': np.float64(-128.5), 'FLARE': np.float64(-49.2), 'PoCL': np.float64(-1726.9), 'CFFL': np.float64(-788.0), 'CGSV': np.float64(-1052.0), 'GTG': np.float64(-1845.8)}
+gradscale earn {'FairPoC': np.float64(0.67), 'FairPoC-max': np.float64(1.01), 'ShapFed': np.float32(1.22), 'FLARE': np.float64(1.41), 'PoCL': np.float64(0.0), 'CFFL': np.float64(0.06), 'CGSV': np.float64(0.42), 'GTG': np.float64(0.0)} honest {'FairPoC': np.float64(35.1), 'FairPoC-max': np.float64(32.2), 'ShapFed': np.float64(8.5), 'FLARE': np.float64(18.0), 'PoCL': np.float64(-232.3), 'CFFL': np.float64(-158.7), 'CGSV': np.float64(-26.1), 'GTG': np.float64(-149.8)}
+labelflip earn {'FairPoC': np.float64(0.98), 'FairPoC-max': np.float64(0.97), 'ShapFed': np.float32(0.85), 'FLARE': np.float64(0.98), 'PoCL': np.float64(0.98), 'CFFL': np.float64(0.84), 'CGSV': np.float64(0.6), 'GTG': np.float64(0.55)} honest {'FairPoC': np.float64(35.7), 'FairPoC-max': np.float64(44.5), 'ShapFed': np.float64(30.0), 'FLARE': np.float64(26.9), 'PoCL': np.float64(-266.4), 'CFFL': np.float64(-80.3), 'CGSV': np.float64(-155.6), 'GTG': np.float64(-318.8)}
+freerider earn {'FairPoC': np.float64(0.0), 'FairPoC-max': np.float64(0.0), 'ShapFed': np.float32(0.86), 'FLARE': np.float64(0.0), 'PoCL': np.float64(0.0), 'CFFL': np.float64(1.36), 'CGSV': np.float64(0.01), 'GTG': np.float64(3.13)} honest {'FairPoC': np.float64(33.3), 'FairPoC-max': np.float64(44.3), 'ShapFed': np.float64(30.2), 'FLARE': np.float64(26.4), 'PoCL': np.float64(-286.9), 'CFFL': np.float64(-210.4), 'CGSV': np.float64(-152.4), 'GTG': np.float64(-345.1)}
+
+################ beta_p sweep under the LOCKED gt ################
+beta  clean mean  worst(.5)  worst-all  below0(h>=.07, of 25)  gradscale earn mean  max
+0.0      -0.7     -51.3    -160.9    15                     0.07            0.12
+0.1     +11.6     -23.4     -67.2    10                     0.37            0.54
+0.2     +19.7      -5.5     -18.7     4                     0.57            0.68
+0.3     +25.7      +0.3      -2.2     0                     0.67            0.79
+0.4     +30.1      +2.8     -35.2     0                     0.77            0.87
+0.5     +33.4      +1.3     -38.4     0                     0.85            0.94

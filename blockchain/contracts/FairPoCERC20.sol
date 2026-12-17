@@ -52,7 +52,8 @@ contract FairPoCERC20 {
     event Slashed(address indexed client, uint256 amount, uint256 round,
                   uint256 scoreE4, uint256 thresholdE4);
     event Blacklisted(address indexed client, uint256 round);
-    event ScoreSubmitted(address indexed client, uint256 round, uint256 scoreE4);
+    event ScoreSubmitted(address indexed client, uint256 round, uint256 scoreE4, bytes32 updateHash);
+    event RoundCommitted(uint256 indexed round, bytes32 valSetHash, bytes32 modelHash);
 
     modifier onlyAggregator() {
         require(msg.sender == aggregator, "Only aggregator");
@@ -103,6 +104,7 @@ contract FairPoCERC20 {
     function stake(uint256 round) external {
         require(round >= currentRound && !settled[round], "Round closed");
         require(!blacklisted[msg.sender], "Client is blacklisted");
+        require(msg.sender != aggregator, "Aggregator cannot stake");
         require(balanceOf[msg.sender] >= STAKE_AMOUNT, "Insufficient balance to stake");
         _move(msg.sender, address(this), STAKE_AMOUNT);
         stakes[msg.sender] += STAKE_AMOUNT;
@@ -119,7 +121,11 @@ contract FairPoCERC20 {
     ) internal returns (uint256 slashPool, uint256 honestTotalScore) {
         uint256 n = clients.length;
         for (uint i = 0; i < n; i++) {
-            emit ScoreSubmitted(clients[i], round, scoresE4[i]);
+            // Only a client holding a stake for this round can be scored:
+            // the aggregator cannot pay an address that did not stake, a
+            // blacklisted client (whose stake was confiscated), itself, or
+            // the same client twice (its stake is cleared on first visit).
+            require(stakes[clients[i]] > 0, "Client has no stake");
             // Zero-update rule: the aggregator assigns score 0 to a client
             // whose update norm is below 1% of the round median (paper
             // Eq. zero_rule); a zero score is slashed in every round.
@@ -153,6 +159,17 @@ contract FairPoCERC20 {
         }
     }
 
+    function _commit(
+        address[] calldata clients,
+        uint256[] calldata scoresE4,
+        bytes32[] calldata updateHashes,
+        uint256            round
+    ) internal {
+        for (uint i = 0; i < clients.length; i++) {
+            emit ScoreSubmitted(clients[i], round, scoresE4[i], updateHashes[i]);
+        }
+    }
+
     function _distribute(
         address[] calldata clients,
         uint256[] calldata scoresE4,
@@ -177,11 +194,19 @@ contract FairPoCERC20 {
     function submitAndSettle(
         address[] calldata clients,
         uint256[] calldata scoresE4,
+        bytes32[] calldata updateHashes,
+        bytes32            valSetHash,
+        bytes32            modelHash,
         uint256            rewardPool,
         uint256            round
     ) external onlyAggregator {
         require(!settled[round], "Round already settled");
-        require(clients.length == scoresE4.length, "Length mismatch");
+        require(clients.length == scoresE4.length &&
+                clients.length == updateHashes.length, "Length mismatch");
+        // Commitments: the hash of each scored update, of the shared validation set and of the round's starting
+        // model, so that anyone holding the data can recompute a score and compare it with the one paid.
+        emit RoundCommitted(round, valSetHash, modelHash);
+        _commit(clients, scoresE4, updateHashes, round);
         require(balanceOf[aggregator] >= rewardPool, "Insufficient reward pool");
 
         uint256 n = clients.length;

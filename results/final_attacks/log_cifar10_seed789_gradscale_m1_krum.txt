@@ -1,0 +1,6 @@
+  cifar10 s789 gradscale m1 krum round  10 | acc 0.5555 | attacker share x n 0.00
+  cifar10 s789 gradscale m1 krum round  20 | acc 0.6356 | attacker share x n 0.00
+  cifar10 s789 gradscale m1 krum round  30 | acc 0.6887 | attacker share x n 0.00
+  cifar10 s789 gradscale m1 krum round  40 | acc 0.6955 | attacker share x n 0.00
+  cifar10 s789 gradscale m1 krum round  50 | acc 0.7119 | attacker share x n 0.00
+saved results/final_attacks\cifar10_seed789_gradscale_m1_krum.npz

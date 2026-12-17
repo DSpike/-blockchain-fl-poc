@@ -1,0 +1,6 @@
+  fashionmnist s789 gradscale round  10 | acc 0.8465 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s789 gradscale round  20 | acc 0.8760 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s789 gradscale round  30 | acc 0.8849 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s789 gradscale round  40 | acc 0.8845 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s789 gradscale round  50 | acc 0.8856 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+saved results/screen_scores\fashionmnist_seed789_gradscale.npz

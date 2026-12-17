@@ -1,0 +1,68 @@
+Three offline checks requested by the user (2026-12-16) in answer to the 2026-12-15 peer review, all under the
+LOCKED gt family (gt_gamma = normalise(gamma n_i/max n + (1 - gamma) H_i), gamma = 0.5 headline, five gammas for the
+worst case). No training: results/signals_v2 (26 clean partitions + 12 attack runs) and results/screen_scores.
+
+A. Equal-pay mixing (review M7, last bullet): W_mix = (1 - lam) W_rule + lam / n for lam in 0..1. Does any mixed rule
+   match FairPoC's mean kappa while having a worst case (over 26 partitions x 5 gammas) at least as good? Attacker pay
+   under mixing is (1 - lam) e + lam equal shares, computed from each rule's measured gradscale earnings.
+B. 2x2 separation ablation (review M5): score {AccOnly = ValAcc, Full = 0.7 ValAcc + 0.3 clipnorm} x
+   {coupled = clients outside the round's 2-sigma filter on the score are paid 0 that round, separated = paid anyway};
+   all four share FairPoC's slashing (zero rule any round, share < 0.3/n from round 2). Clean kappa and attacker pay.
+C. Reviewer's multiplicative score (review rec. 1): s = clipnorm x max(ValAcc - 1/C, 0), C = 10, FairPoC pipeline.
+   Clean kappa, the three logged attacks, and the disguised attacks (noisemed, replay, small-noise noisyfree) on the
+   screening trajectories.
+Writes results/review7_offline_checks.txt (refuses to overwrite).
+sanity: max |Full/separated - FairPoC replay| over 26 partitions = 4.16e-17
+
+== A. Equal-pay mixing: kappa mean (gamma .5) / worst (gamma .5) / worst (all gammas) ==
+FairPoC unmixed: mean +25.7  worst +0.3  worst-all -2.2
+FairPoC      unmixed mean  +25.7 worst-all     -2.2 | best worst-all at mean>=FairPoC: lam 0.00 mean  +25.7 worst-all    -2.2 | dominates FairPoC on clean: YES lam 0.00 | gradscale pay at lam 0.00: 0.59-0.79
+FairPoC-max  unmixed mean  +33.1 worst-all    -59.5 | best worst-all at mean>=FairPoC: lam 0.25 mean  +26.7 worst-all   -34.4 | dominates FairPoC on clean: no
+ShapFed      unmixed mean  +18.3 worst-all   -128.5 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+FLARE        unmixed mean  +29.8 worst-all    -49.2 | best worst-all at mean>=FairPoC: lam 0.15 mean  +26.5 worst-all   -35.9 | dominates FairPoC on clean: no
+PoCL         unmixed mean -257.2 worst-all  -1726.9 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+CGSV         unmixed mean -148.8 worst-all  -1052.0 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+GTG          unmixed mean -348.6 worst-all  -1990.2 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+CFFL         unmixed mean  -79.4 worst-all   -788.0 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+BLADE-FL     unmixed mean   -1.1 worst-all    -21.0 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+FLTrust      unmixed mean -314.1 worst-all  -1760.1 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+Krum         unmixed mean  -89.9 worst-all   -574.7 | no lam reaches FairPoC's mean | dominates FairPoC on clean: no
+DataSize     unmixed mean  +17.2 worst-all   -652.1 | best worst-all at mean>=FairPoC: lam 0.80 mean  +30.6 worst-all    -1.7 | dominates FairPoC on clean: YES lam 0.80
+NormProp     unmixed mean  +49.6 worst-all   -538.6 | best worst-all at mean>=FairPoC: lam 0.70 mean  +26.2 worst-all   -67.8 | dominates FairPoC on clean: no
+NormOnly     unmixed mean  +24.4 worst-all   -209.0 | best worst-all at mean>=FairPoC: lam 0.45 mean  +26.4 worst-all   -38.2 | dominates FairPoC on clean: no
+FairPoC mixed with equal pay, for reference:
+   lam 0.1: mean +23.8  worst +0.8  worst-all -1.9
+   lam 0.2: mean +21.6  worst +1.1  worst-all -1.6
+   lam 0.3: mean +19.3  worst +1.4  worst-all -1.3
+
+== B/C. Clean partitions (26): kappa mean / worst at gamma .5 / worst over all gammas ==
+   Full/separated     mean  +25.7  worst    +0.3  worst-all     -2.2
+   Full/coupled       mean  +12.1  worst   -55.4  worst-all    -55.4
+   AccOnly/separated  mean   -0.7  worst   -51.3  worst-all   -160.9
+   AccOnly/coupled    mean  -19.2  worst  -111.2  worst-all   -162.9
+   Mult (review)      mean  -27.0  worst  -289.7  worst-all   -417.3
+
+== B/C. Logged attack runs: attacker earnings (x equal share), min-max over 4 runs; honest kappa mean ==
+   gradscale  Full/separated     earn 0.59-0.79  honest kappa +35.1
+   gradscale  Full/coupled       earn 0.10-0.79  honest kappa +34.0
+   gradscale  AccOnly/separated  earn 0.02-0.12  honest kappa +21.9
+   gradscale  AccOnly/coupled    earn 0.01-0.07  honest kappa -8.7
+   gradscale  Mult (review)      earn 0.00-0.02  honest kappa -24.9
+   labelflip  Full/separated     earn 0.89-1.08  honest kappa +35.7
+   labelflip  Full/coupled       earn 0.89-1.15  honest kappa +0.5
+   labelflip  AccOnly/separated  earn 0.58-1.13  honest kappa +15.4
+   labelflip  AccOnly/coupled    earn 0.56-1.19  honest kappa -18.9
+   labelflip  Mult (review)      earn 0.34-1.28  honest kappa -40.2
+   freerider  Full/separated     earn 0.00-0.00  honest kappa +33.3
+   freerider  Full/coupled       earn 0.00-0.00  honest kappa -2.8
+   freerider  AccOnly/separated  earn 0.00-0.00  honest kappa +14.6
+   freerider  AccOnly/coupled    earn 0.00-0.00  honest kappa -17.5
+   freerider  Mult (review)      earn 0.00-0.00  honest kappa -32.6
+
+== C. Disguised attacks on the screening trajectories (results/screen_scores): attacker earnings ==
+   noisyfree  Full/separated   earn 0.01 0.83 0.89 0.90
+   noisyfree  Mult (review)    earn 0.00 0.00 0.00 0.00
+   noisemed   Full/separated   earn 1.27 1.31 1.25 1.24
+   noisemed   Mult (review)    earn 0.00 1.93 1.64 1.68
+   replay     Full/separated   earn 1.23 1.17 1.24 1.22
+   replay     Mult (review)    earn 1.80 1.42 1.60 1.66

@@ -1,0 +1,6 @@
+  fashionmnist s42 labelflip m1 fairpoc_noclip round  10 | acc 0.8601 | attacker share x n 0.50
+  fashionmnist s42 labelflip m1 fairpoc_noclip round  20 | acc 0.8854 | attacker share x n 0.49
+  fashionmnist s42 labelflip m1 fairpoc_noclip round  30 | acc 0.8908 | attacker share x n 0.47
+  fashionmnist s42 labelflip m1 fairpoc_noclip round  40 | acc 0.8901 | attacker share x n 0.48
+  fashionmnist s42 labelflip m1 fairpoc_noclip round  50 | acc 0.8908 | attacker share x n 0.47
+saved results/final_attacks\fashionmnist_seed42_labelflip_m1_fairpoc_noclip.npz

@@ -1,0 +1,6 @@
+  cifar10 s42 labelflip round  10 | acc 0.4003 | attacker rank (1=best) val_acc 10 align 7 loo_acc 2 loo_loss 3
+  cifar10 s42 labelflip round  20 | acc 0.4818 | attacker rank (1=best) val_acc 10 align 7 loo_acc 2 loo_loss 8
+  cifar10 s42 labelflip round  30 | acc 0.5505 | attacker rank (1=best) val_acc 10 align 6 loo_acc 2 loo_loss 8
+  cifar10 s42 labelflip round  40 | acc 0.5797 | attacker rank (1=best) val_acc 10 align 5 loo_acc 3 loo_loss 9
+  cifar10 s42 labelflip round  50 | acc 0.6181 | attacker rank (1=best) val_acc 10 align 8 loo_acc 5 loo_loss 10
+saved results/screen_scores\cifar10_seed42_labelflip.npz

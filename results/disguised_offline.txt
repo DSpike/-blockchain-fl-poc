@@ -1,0 +1,30 @@
+Offline check (2026-12-16): what does each reward rule pay a disguised free-rider at honest update magnitude?
+Attacks: noisemed (global + isotropic noise rescaled to the honest median norm) and replay (global + last global update
+rescaled to the median norm); none (clean) as the reference. Trajectories: results/screen_scores/*.npz, one neutral
+trajectory per run (uniform, median-clipped aggregation over all clients), so every rule is scored on identical
+submissions. Rules computable from the logged signals (val_acc, update norm, partition sizes):
+  FairPoC      0.7 val_acc + 0.3 min(norm, med)/med, zero rule any round, slash share < 0.3/n from round 2
+  FairPoC-max  same pipeline with norm/max
+  NormOnly     same pipeline with min(norm, med)/med only
+  NormProp     pay ~ raw norm
+  FLARE        evaluation.replay_final.flare_payments, c = 0.001 (as in review2_replays)
+  AccProp      pay ~ val_acc, zero rule, clients below mean - 2 std withheld that round (PoCL-style filter)
+  DataSize     pay ~ n_i (blind to the update)
+Rules that need per-client gradients or server-side updates (ShapFed, CGSV, GTG, CFFL, FLTrust, Krum, BLADE-FL) are
+not computable from these logs. Earnings are mean over rounds of attacker share x n; the same client's earnings on
+the clean trajectory of the same partition are reported for reference.
+Writes results/disguised_offline.txt (refuses to overwrite).
+
+== noisemed: attacker earnings (x equal share) / rounds above equal share; clean same client in brackets ==
+run                     FairPoC             FairPoC-max         NormOnly            NormProp            FLARE               AccProp             DataSize            
+cifar10 s42             1.27/48 [0.92]      1.22/44 [0.84]      1.11/50 [1.16]      0.86/ 0 [1.16]      0.98/ 3 [1.07]      1.44/45 [0.60]      1.21/50 [1.21]      
+cifar10 s789            1.31/49 [1.04]      1.29/47 [1.00]      1.12/50 [1.00]      1.05/49 [0.89]      1.02/50 [0.97]      1.49/47 [1.09]      0.68/ 0 [0.68]      
+fashionmnist s42        1.25/49 [1.07]      1.20/49 [1.08]      1.07/50 [1.12]      0.71/ 0 [1.17]      0.94/ 0 [1.08]      1.39/49 [1.10]      1.09/50 [1.09]      
+fashionmnist s789       1.24/49 [0.91]      1.18/48 [0.91]      1.13/50 [0.54]      0.90/ 2 [0.42]      0.99/10 [0.77]      1.36/48 [1.17]      0.20/ 0 [0.20]      
+
+== replay: attacker earnings (x equal share) / rounds above equal share; clean same client in brackets ==
+run                     FairPoC             FairPoC-max         NormOnly            NormProp            FLARE               AccProp             DataSize            
+cifar10 s42             1.23/49 [0.92]      1.17/43 [0.84]      1.11/50 [1.16]      0.87/ 0 [1.16]      0.98/ 3 [1.07]      1.36/46 [0.60]      1.21/50 [1.21]      
+cifar10 s789            1.17/46 [1.04]      1.14/43 [1.00]      1.12/50 [1.00]      1.05/49 [0.89]      1.02/50 [0.97]      1.21/42 [1.09]      0.68/ 0 [0.68]      
+fashionmnist s42        1.24/49 [1.07]      1.18/49 [1.08]      1.07/50 [1.12]      0.68/ 0 [1.17]      0.93/ 0 [1.08]      1.38/49 [1.10]      1.09/50 [1.09]      
+fashionmnist s789       1.22/49 [0.91]      1.17/49 [0.91]      1.13/50 [0.54]      0.89/ 3 [0.42]      0.99/ 7 [0.77]      1.34/49 [1.17]      0.20/ 0 [0.20]      

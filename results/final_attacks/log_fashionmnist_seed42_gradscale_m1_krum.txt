@@ -1,0 +1,6 @@
+  fashionmnist s42 gradscale m1 krum round  10 | acc 0.8598 | attacker share x n 0.00
+  fashionmnist s42 gradscale m1 krum round  20 | acc 0.8750 | attacker share x n 0.00
+  fashionmnist s42 gradscale m1 krum round  30 | acc 0.8844 | attacker share x n 0.00
+  fashionmnist s42 gradscale m1 krum round  40 | acc 0.8870 | attacker share x n 0.00
+  fashionmnist s42 gradscale m1 krum round  50 | acc 0.8911 | attacker share x n 0.00
+saved results/final_attacks\fashionmnist_seed42_gradscale_m1_krum.npz

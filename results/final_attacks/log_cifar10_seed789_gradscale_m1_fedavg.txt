@@ -1,0 +1,6 @@
+  cifar10 s789 gradscale m1 fedavg round  10 | acc 0.2194 | attacker share x n 1.00
+  cifar10 s789 gradscale m1 fedavg round  20 | acc 0.4516 | attacker share x n 1.00
+  cifar10 s789 gradscale m1 fedavg round  30 | acc 0.5312 | attacker share x n 1.00
+  cifar10 s789 gradscale m1 fedavg round  40 | acc 0.5401 | attacker share x n 1.00
+  cifar10 s789 gradscale m1 fedavg round  50 | acc 0.4223 | attacker share x n 1.00
+saved results/final_attacks\cifar10_seed789_gradscale_m1_fedavg.npz

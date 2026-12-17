@@ -1,0 +1,6 @@
+  cifar10 s789 labelflip m1 fairpoc_clip round  10 | acc 0.5042 | attacker share x n 0.79
+  cifar10 s789 labelflip m1 fairpoc_clip round  20 | acc 0.5964 | attacker share x n 0.76
+  cifar10 s789 labelflip m1 fairpoc_clip round  30 | acc 0.6477 | attacker share x n 0.76
+  cifar10 s789 labelflip m1 fairpoc_clip round  40 | acc 0.6743 | attacker share x n 0.76
+  cifar10 s789 labelflip m1 fairpoc_clip round  50 | acc 0.7001 | attacker share x n 0.75
+saved results/final_attacks\cifar10_seed789_labelflip_m1_fairpoc_clip.npz

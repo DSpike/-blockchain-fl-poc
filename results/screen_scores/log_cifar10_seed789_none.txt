@@ -1,0 +1,6 @@
+  cifar10 s789 none round  10 | acc 0.5329 | attacker rank (1=best) val_acc -1 align -1 loo_acc -1 loo_loss -1
+  cifar10 s789 none round  20 | acc 0.6104 | attacker rank (1=best) val_acc -1 align -1 loo_acc -1 loo_loss -1
+  cifar10 s789 none round  30 | acc 0.6749 | attacker rank (1=best) val_acc -1 align -1 loo_acc -1 loo_loss -1
+  cifar10 s789 none round  40 | acc 0.7036 | attacker rank (1=best) val_acc -1 align -1 loo_acc -1 loo_loss -1
+  cifar10 s789 none round  50 | acc 0.7258 | attacker rank (1=best) val_acc -1 align -1 loo_acc -1 loo_loss -1
+saved results/screen_scores\cifar10_seed789_none.npz

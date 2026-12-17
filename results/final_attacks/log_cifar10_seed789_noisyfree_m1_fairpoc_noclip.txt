@@ -1,0 +1,6 @@
+  cifar10 s789 noisyfree m1 fairpoc_noclip round  10 | acc 0.5521 | attacker share x n 0.84
+  cifar10 s789 noisyfree m1 fairpoc_noclip round  20 | acc 0.6409 | attacker share x n 0.89
+  cifar10 s789 noisyfree m1 fairpoc_noclip round  30 | acc 0.6820 | attacker share x n 0.95
+  cifar10 s789 noisyfree m1 fairpoc_noclip round  40 | acc 0.7197 | attacker share x n 0.94
+  cifar10 s789 noisyfree m1 fairpoc_noclip round  50 | acc 0.7301 | attacker share x n 0.96
+saved results/final_attacks\cifar10_seed789_noisyfree_m1_fairpoc_noclip.npz

@@ -1,0 +1,6 @@
+  cifar10 s789 labelflip m1 krum round  10 | acc 0.4533 | attacker share x n 1.11
+  cifar10 s789 labelflip m1 krum round  20 | acc 0.4992 | attacker share x n 1.11
+  cifar10 s789 labelflip m1 krum round  30 | acc 0.5623 | attacker share x n 1.11
+  cifar10 s789 labelflip m1 krum round  40 | acc 0.5627 | attacker share x n 1.11
+  cifar10 s789 labelflip m1 krum round  50 | acc 0.6165 | attacker share x n 1.11
+saved results/final_attacks\cifar10_seed789_labelflip_m1_krum.npz

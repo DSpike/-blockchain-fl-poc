@@ -1,0 +1,6 @@
+  cifar10 s789 noisyfree m1 krum round  10 | acc 0.4621 | attacker share x n 1.11
+  cifar10 s789 noisyfree m1 krum round  20 | acc 0.5572 | attacker share x n 1.11
+  cifar10 s789 noisyfree m1 krum round  30 | acc 0.6192 | attacker share x n 1.11
+  cifar10 s789 noisyfree m1 krum round  40 | acc 0.6320 | attacker share x n 1.11
+  cifar10 s789 noisyfree m1 krum round  50 | acc 0.6521 | attacker share x n 1.11
+saved results/final_attacks\cifar10_seed789_noisyfree_m1_krum.npz

@@ -1,0 +1,6 @@
+  cifar10 s42 gradscale m1 fairpoc_clip round  10 | acc 0.4457 | attacker share x n 0.84
+  cifar10 s42 gradscale m1 fairpoc_clip round  20 | acc 0.5438 | attacker share x n 0.81
+  cifar10 s42 gradscale m1 fairpoc_clip round  30 | acc 0.5988 | attacker share x n 0.73
+  cifar10 s42 gradscale m1 fairpoc_clip round  40 | acc 0.6524 | attacker share x n 0.75
+  cifar10 s42 gradscale m1 fairpoc_clip round  50 | acc 0.6862 | attacker share x n 0.73
+saved results/final_attacks\cifar10_seed42_gradscale_m1_fairpoc_clip.npz

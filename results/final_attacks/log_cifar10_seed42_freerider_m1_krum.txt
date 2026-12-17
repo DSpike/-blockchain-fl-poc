@@ -1,0 +1,6 @@
+  cifar10 s42 freerider m1 krum round  10 | acc 0.3796 | attacker share x n 1.11
+  cifar10 s42 freerider m1 krum round  20 | acc 0.4640 | attacker share x n 1.11
+  cifar10 s42 freerider m1 krum round  30 | acc 0.5341 | attacker share x n 1.11
+  cifar10 s42 freerider m1 krum round  40 | acc 0.5508 | attacker share x n 1.11
+  cifar10 s42 freerider m1 krum round  50 | acc 0.6007 | attacker share x n 1.11
+saved results/final_attacks\cifar10_seed42_freerider_m1_krum.npz

@@ -37,6 +37,8 @@ def main():
     ap.add_argument("--dataset", default="cifar10",
                     choices=["cifar10", "fashionmnist"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--dump", default=None,
+                    help="optional .npz path with {method}: per-round payments, accuracy and gt")
     a = ap.parse_args()
 
     methods = [m for m in a.methods.split(",") if m.strip()]
@@ -56,6 +58,8 @@ def main():
         "alpha_dirichlet":    a.alpha,
         "num_workers":        a.workers,
     }
+    if a.dump:
+        cfg["dump_rewards"] = a.dump
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     print("dataset=%s clients=%d alpha=%s seed=%d methods=%s workers=%d rounds=%d"

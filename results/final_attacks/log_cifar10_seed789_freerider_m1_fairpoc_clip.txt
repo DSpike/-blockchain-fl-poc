@@ -1,0 +1,6 @@
+  cifar10 s789 freerider m1 fairpoc_clip round  10 | acc 0.5328 | attacker share x n 0.00
+  cifar10 s789 freerider m1 fairpoc_clip round  20 | acc 0.6329 | attacker share x n 0.00
+  cifar10 s789 freerider m1 fairpoc_clip round  30 | acc 0.6705 | attacker share x n 0.00
+  cifar10 s789 freerider m1 fairpoc_clip round  40 | acc 0.7178 | attacker share x n 0.00
+  cifar10 s789 freerider m1 fairpoc_clip round  50 | acc 0.7346 | attacker share x n 0.00
+saved results/final_attacks\cifar10_seed789_freerider_m1_fairpoc_clip.npz

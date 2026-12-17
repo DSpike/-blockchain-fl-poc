@@ -1,0 +1,177 @@
+% Section IV redesign draft (option 1, 2026-12-15). NOT included in main.tex.
+% Variant A (alignment) and Variant B (leave-one-out loss) of subsec:poc_def are both drafted; the screening
+% (results/screen_scores, criteria in notes/tnse_rewrite_plan_2026_12_15_low_regret.md) selects one, the other is
+% deleted. Signal-independent subsections are written to final standard. Bib keys still to add and verify:
+% xu2021cgsv (NeurIPS 2021), cheng2026hgs (arXiv 2611.40268, DAI 2026).
+
+\section{Non-IID-Aware Proof of Contribution}
+\label{sec:poc}
+
+\subsection{Motivation: Why Existing Scoring Signals Fail Under Non-IID}
+\label{subsec:poc_motivation}
+
+Three signals are in common use for scoring contributions, and under
+non-IID data each fails in a way that constrains the score that
+replaces them.
+
+\textbf{Cosine similarity (BLADE-FL~\cite{bladefl2022}).}
+Cosine similarity measures the angular alignment between a client's
+update and the average update.
+Under non-IID partitioning, clients holding rare classes produce
+updates that diverge from the mean, so a cosine filter systematically
+penalises the clients whose data are most valuable; in our runs the
+cosine of an honest update with the mean of the other updates turned
+negative after the first rounds on both datasets.
+This suits BLADE-FL's Byzantine-detection goal but not an incentive
+goal.
+
+\textbf{Validation accuracy of the local model.}
+Scoring a client by the accuracy of its own model on a shared
+validation set, as CFFL~\cite{lyu2020cffl} and the first version of
+FairPoC did, rewards inaction.
+Local training on a skewed partition pulls the model towards the
+client's classes, so once training is under way an honest local model
+scores lower on a balanced validation set than the global model it
+started from, and a client that skips training and returns the global
+model plus Gaussian noise scores highest of all.
+Scaling that noise to the median update norm also saturates any
+norm-based term.
+In four runs of 50 rounds, such a client obtained a mean validation
+accuracy of $0.49$ to $0.87$ against $0.30$ to $0.64$ for the honest
+clients and was paid $1.23$ to $1.31$ equal shares, above an equal
+share in 48 or more of the 50 rounds, without ever being slashed.
+
+\textbf{Leave-one-out and Shapley values on accuracy.}
+The leave-one-out (LOO) contribution
+$\delta_i^t = \mathrm{Acc}(\theta^t) - \mathrm{Acc}(\theta_{-i}^t)$
+measures how much the global accuracy drops when client $i$ is removed.
+As the model converges, the marginal accuracy that any single client
+adds shrinks towards the resolution of the measurement: in our runs the
+LOO margins on FashionMNIST were about $0.01$ and their ranking of
+clients changed from one checkpoint to the next
+(Section~\ref{subsec:stability}).
+TMC-Shapley~\cite{ghorbani2019data} and GTG-Shapley~\cite{liu2022gtg}
+inherit this limitation and cost many model evaluations per round:
+GTG-Shapley evaluated 843 subset models per round in our runs
+(Section~\ref{subsec:clean}).
+
+Together the three failures specify what is needed: a signal that
+credits a client for what its update does to the federated model
+rather than for how its own model performs, that is zero in
+expectation for an update carrying no information about the task,
+including one disguised as noise of honest magnitude, that varies
+continuously rather than in steps of one validation sample, and that
+is computable with $O(n)$ model evaluations per round.
+
+%======================================================================
+% VARIANT A: alignment with the validation gradient (keep if A wins)
+%======================================================================
+\subsection{PoC Score Definition}
+\label{subsec:poc_def}
+
+FairPoC credits each client with the first-order decrease of the
+validation loss that its update produces.
+With $L_{\mathrm{val}}$ the loss of the global model $\theta^{(t-1)}$
+on the shared server-side validation set and
+$\Delta w_i = \theta_i^{(t)} - \theta^{(t-1)}$ the update of client
+$i$, the contribution signal is
+\begin{equation}
+  u_i = -\left\langle \Delta w_i ,\,
+        \nabla L_{\mathrm{val}}\!\left(\theta^{(t-1)}\right) \right\rangle .
+  \label{eq:align}
+\end{equation}
+Since the aggregate update is a weighted sum of client updates, the
+first-order change of the validation loss after aggregation is the
+same weighted sum of the $u_i$; $u_i$ is therefore the exact Shapley
+value of client $i$ in the linearised game whose value is the
+validation-loss decrease of the aggregate, and it costs one backward
+pass over the validation set per round, independent of $n$.
+The same projection is used by HGS-Shapley~\cite{cheng2026hgs} to
+divide value within a cluster of clients; FairPoC uses it as the
+payment signal and adds the clip and slashing rules below.
+The score is the clipped positive part
+\begin{equation}
+  s_i = \frac{\min\!\left(u_i^{+},\, \bar{u}\right)}{\bar{u}} ,
+  \qquad \bar{u} \triangleq \mathrm{med}\{u_j : u_j > 0\} ,
+  \label{eq:poc}
+\end{equation}
+with $u^{+} = \max(u, 0)$.
+% [beta_p term: keep "+ beta_p GradNorm" here only if the H_align variant is selected]
+
+%======================================================================
+% VARIANT B: leave-one-out validation loss (keep if B wins)
+%======================================================================
+\subsection{PoC Score Definition}
+\label{subsec:poc_def_B}
+
+FairPoC credits each client with the increase of the validation loss
+that removing its update from the round's aggregate would cause.
+With $\bar{\theta}^{(t)}$ the uniform aggregate of all submitted updates
+and $\bar{\theta}_{-i}^{(t)}$ the aggregate without client $i$, the
+contribution signal is
+\begin{equation}
+  u_i = L_{\mathrm{val}}\!\left(\bar{\theta}_{-i}^{(t)}\right)
+      - L_{\mathrm{val}}\!\left(\bar{\theta}^{(t)}\right) ,
+  \label{eq:align}
+\end{equation}
+which costs $n+1$ forward passes over the validation set per round,
+the same order as scoring each local model.
+Measuring the loss rather than the accuracy is what separates
+\eqref{eq:align} from the accuracy LOO criticised above: the loss
+moves with every validation sample's confidence rather than in steps of
+one sample, so the signal keeps resolving clients near convergence.
+The score is the clipped positive part
+\begin{equation}
+  s_i = \frac{\min\!\left(u_i^{+},\, \bar{u}\right)}{\bar{u}} ,
+  \qquad \bar{u} \triangleq \mathrm{med}\{u_j : u_j > 0\} .
+  \label{eq:poc_B}
+\end{equation}
+
+%======================================================================
+% Common to both variants
+%======================================================================
+A client whose update carries no information receives no score,
+\begin{equation}
+  s_i \leftarrow 0 \quad \text{if} \quad
+  \|\Delta w_i\|_2 < \epsilon_0 \, \mathrm{med}_j \|\Delta w_j\|_2 ,
+  \label{eq:zero_rule}
+\end{equation}
+with $\epsilon_0 = 0.01$, so a client that returns the global model
+unchanged is slashed in the round it does so.
+% [slashing rule: per-round tau_s/n (current) or running-mean variant; fill from screening; keep the
+%  30,500 honest client-rounds evidence only if re-measured under the new score]
+
+\begin{proposition}[Noise Earns Nothing in Expectation]
+\label{prop:noise}
+Let client $a$ submit $\Delta w_a = \xi$, with $\xi$ drawn from an
+isotropic distribution independent of the validation set, for any norm
+$\|\xi\|_2$.
+Under \eqref{eq:align} in its first-order form, $\mathbb{E}[u_a] = 0$
+and the standard deviation of $u_a$ is
+$\|\xi\|_2 \|\nabla L_{\mathrm{val}}\|_2 / \sqrt{d}$, where $d$ is the
+number of model parameters.
+\end{proposition}
+% [proof: E<xi, g> = 0 by isotropy; Var = ||xi||^2 ||g||^2 / d. For variant B add the second-order term
+%  -(1/2n^2) xi^T H xi, which is non-positive in expectation where H is PSD, so the noise client's LOO loss is
+%  negative in expectation. Numbers to quote: d for ResNet-8 and SimpleCNN; measured |cos| <= 0.0022.]
+
+\subsection{Median Clipping of the Contribution Signal}
+\label{subsec:amplification}
+
+% [Lemma lem:amplification and Corollary cor:mc_fix carry over with GradNorm replaced by s_i of eq:poc:
+%  u_i scales linearly with S under first-order (variant A) and approximately linearly for small steps
+%  (variant B), so max-normalisation is again self-amplifying and the median clip again removes it.
+%  Re-derive the limit in eq:weight_amplification without the ValAcc term: under max-normalisation the
+%  attacker's score tends to 1 and every honest score to q_a/S, so its share tends to 1 (not 0.171).
+%  FairPoC-max numbers must be re-measured.]
+
+\subsection{Separating Aggregation from Payment}
+\label{subsec:decouple}
+
+% [unchanged text from main.tex lines 992-1044, with two edits:
+%  (1) "A client holding a rare class slice produces a low validation accuracy on the shared validation set"
+%      -> "a small or negative contribution signal in rounds where its classes are not the ones the
+%      validation loss is most sensitive to" (verify against screening data before writing);
+%  (2) Remark: "the adversary is paid for its validation accuracy rather than for the size of its update"
+%      -> "the adversary is paid at most the honest median contribution, however far it inflates".
+%  The 92% / -15.4% -> +13.8% numbers must be re-measured under the new score.]

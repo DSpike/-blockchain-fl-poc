@@ -1,0 +1,6 @@
+  fashionmnist s42 labelflip m1 krum round  10 | acc 0.7781 | attacker share x n 1.11
+  fashionmnist s42 labelflip m1 krum round  20 | acc 0.8297 | attacker share x n 1.11
+  fashionmnist s42 labelflip m1 krum round  30 | acc 0.8410 | attacker share x n 1.11
+  fashionmnist s42 labelflip m1 krum round  40 | acc 0.8364 | attacker share x n 1.11
+  fashionmnist s42 labelflip m1 krum round  50 | acc 0.8403 | attacker share x n 1.11
+saved results/final_attacks\fashionmnist_seed42_labelflip_m1_krum.npz

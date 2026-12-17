@@ -1,0 +1,6 @@
+  fashionmnist s42 noisyfree m1 krum round  10 | acc 0.8048 | attacker share x n 1.11
+  fashionmnist s42 noisyfree m1 krum round  20 | acc 0.8405 | attacker share x n 1.11
+  fashionmnist s42 noisyfree m1 krum round  30 | acc 0.8495 | attacker share x n 1.11
+  fashionmnist s42 noisyfree m1 krum round  40 | acc 0.8559 | attacker share x n 1.11
+  fashionmnist s42 noisyfree m1 krum round  50 | acc 0.8588 | attacker share x n 1.11
+saved results/final_attacks\fashionmnist_seed42_noisyfree_m1_krum.npz

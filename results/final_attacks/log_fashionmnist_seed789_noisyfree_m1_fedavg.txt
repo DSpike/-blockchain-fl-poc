@@ -1,0 +1,6 @@
+  fashionmnist s789 noisyfree m1 fedavg round  10 | acc 0.8633 | attacker share x n 1.00
+  fashionmnist s789 noisyfree m1 fedavg round  20 | acc 0.8865 | attacker share x n 1.00
+  fashionmnist s789 noisyfree m1 fedavg round  30 | acc 0.8972 | attacker share x n 1.00
+  fashionmnist s789 noisyfree m1 fedavg round  40 | acc 0.8997 | attacker share x n 1.00
+  fashionmnist s789 noisyfree m1 fedavg round  50 | acc 0.9006 | attacker share x n 1.00
+saved results/final_attacks\fashionmnist_seed789_noisyfree_m1_fedavg.npz

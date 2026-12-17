@@ -59,7 +59,9 @@ def pred_profile(model, loader, device, n_classes):
 STALE = ("stale_median", "stale_graze")
 
 
-def run(dataset, seed, attack, outdir, rounds, num_workers=None):
+def run(dataset, seed, attack, outdir, rounds, num_workers=None, v2=None):
+    """v2 (2026-12-15, score redesign): if given, FairPoC v2 (fl/fairpoc_v2.py) decides slashing and aggregates
+    (uniform over non-slashed clients, median-clipped), and its signals, scores and payments are logged too."""
     tag = "%s_seed%d_%s" % (dataset, seed, attack)
     sig_path = os.path.join(outdir, "signals_%s.csv" % tag)
     if os.path.exists(sig_path):
@@ -97,6 +99,10 @@ def run(dataset, seed, attack, outdir, rounds, num_workers=None):
                         local_epochs=LOCAL_EPOCHS, device=device)
                for i in range(n)]
 
+    rule = None
+    if v2 is not None:
+        from fl.fairpoc_v2 import FairPoCV2, signal as v2_signal
+        rule = FairPoCV2(n, **v2); bl_prev = np.zeros(n, bool)
     slash_thr = adv.SLASH_THRESHOLD / n
     blacklisted = np.zeros(n, dtype=bool)
     prev_dir, prev_med = None, None
@@ -141,11 +147,12 @@ def run(dataset, seed, attack, outdir, rounds, num_workers=None):
         # in float16 (deltas, not models, so subtraction keeps precision), integer buffers as is.
         import shutil
         _free_gb = shutil.disk_usage(outdir).free / 1e9
-        if os.path.basename(os.path.normpath(outdir)) == "signals_v2" and _free_gb < 20:
+        _snap = os.path.basename(os.path.normpath(outdir)) in ("signals_v2", "signals_v3")
+        if _snap and _free_gb < 20:
             if rnd == 1:
                 print("  snapshots SKIPPED: only %.1f GB free" % _free_gb, flush=True)
                 open(os.path.join(outdir, "SNAPSHOTS_SKIPPED_%s.txt" % tag), "w").write("%.1f GB free\n" % _free_gb)
-        elif os.path.basename(os.path.normpath(outdir)) == "signals_v2":
+        elif _snap:
             mdir = os.path.join(outdir, "models_" + tag); os.makedirs(mdir, exist_ok=True)
             g_sd = {k: v.detach().cpu().clone() for k, v in global_model.state_dict().items()}
             deltas = []
@@ -168,9 +175,18 @@ def run(dataset, seed, attack, outdir, rounds, num_workers=None):
         prof = [pred_profile(m, val_loader, device, n_classes)
                 for m in local_models]
 
-        act_models = [m for m, k in zip(local_models, active) if k]
-        weighted_fedavg(global_model, act_models,
-                        np.ones(len(act_models)) / len(act_models))
+        if rule is None:
+            act_models = [m for m, k in zip(local_models, active) if k]
+            weighted_fedavg(global_model, act_models,
+                            np.ones(len(act_models)) / len(act_models))
+            v2cols = [[] for _ in range(n)]
+        else:
+            other = "align" if rule.kind == "loo_loss" else "loo_loss"
+            u_other = v2_signal(other, local_models, global_model, val_loader, device)
+            pay, s_v2, u_v2, _, w_v2 = rule.round(local_models, global_model, val_loader, device)
+            active = w_v2 > 0; slashed = rule.bl & ~bl_prev; bl_prev = rule.bl.copy()
+            sig = {rule.kind: u_v2, other: u_other}
+            v2cols = [[sig["loo_loss"][i], sig["align"][i], s_v2[i], pay[i]] for i in range(n)]
         acc = accuracy(global_model, full_val_loader, device)
         accs.append((rnd, acc))
 
@@ -179,7 +195,7 @@ def run(dataset, seed, attack, outdir, rounds, num_workers=None):
                          raw["val_acc"][i], raw["grad_norm"][i], raw_norm[i],
                          loo[i], scores[i], int(active[i]), int(slashed[i]),
                          cos_mean[i], flt[i], int(krum_keep[i])]
-                        + list(prof[i][0]) + list(prof[i][1]))
+                        + list(prof[i][0]) + list(prof[i][1]) + v2cols[i])
         if rnd % 10 == 0 or rnd == rounds:
             print("  %s round %3d | acc %.4f | active %d" %
                   (tag, rnd, acc, int(active.sum())), flush=True)
@@ -190,7 +206,8 @@ def run(dataset, seed, attack, outdir, rounds, num_workers=None):
                     "raw_norm", "loo", "legacy_score", "active", "slashed",
                     "cos_mean", "fltrust", "krum_keep"]
                    + ["ph%d" % k for k in range(n_classes)]
-                   + ["rc%d" % k for k in range(n_classes)])
+                   + ["rc%d" % k for k in range(n_classes)]
+                   + (["loo_loss", "align", "v2_score", "v2_pay"] if rule is not None else []))
         w.writerows(rows)
     with open(os.path.join(outdir, "acc_%s.csv" % tag), "w", newline="") as f:
         w = csv.writer(f)
@@ -208,5 +225,12 @@ if __name__ == "__main__":
     ap.add_argument("--outdir", default="results/fixes")
     ap.add_argument("--rounds", type=int, default=NUM_ROUNDS)
     ap.add_argument("--num_workers", type=int, default=None)
+    ap.add_argument("--rule", default="legacy", choices=["legacy", "v2"])
+    ap.add_argument("--signal", default="loo_loss", choices=["loo_loss", "align"])
+    ap.add_argument("--slash", default="cum", choices=["cum", "round"])
+    ap.add_argument("--r0", type=int, default=5)
+    ap.add_argument("--hybrid_beta", type=float, default=0.0)
     a = ap.parse_args()
-    run(a.dataset, a.seed, a.attack, a.outdir, a.rounds, a.num_workers)
+    v2 = None if a.rule == "legacy" else dict(kind=a.signal, slash=a.slash, agg="uniform",
+                                                 hybrid_beta=a.hybrid_beta, r0=a.r0)
+    run(a.dataset, a.seed, a.attack, a.outdir, a.rounds, a.num_workers, v2=v2)

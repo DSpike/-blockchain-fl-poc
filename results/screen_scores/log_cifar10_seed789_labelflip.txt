@@ -1,0 +1,6 @@
+  cifar10 s789 labelflip round  10 | acc 0.4480 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s789 labelflip round  20 | acc 0.5490 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s789 labelflip round  30 | acc 0.5972 | attacker rank (1=best) val_acc 10 align 10 loo_acc 9 loo_loss 10
+  cifar10 s789 labelflip round  40 | acc 0.6318 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s789 labelflip round  50 | acc 0.6521 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+saved results/screen_scores\cifar10_seed789_labelflip.npz

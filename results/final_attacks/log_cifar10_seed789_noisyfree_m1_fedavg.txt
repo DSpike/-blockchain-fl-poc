@@ -1,0 +1,6 @@
+  cifar10 s789 noisyfree m1 fedavg round  10 | acc 0.5402 | attacker share x n 1.00
+  cifar10 s789 noisyfree m1 fedavg round  20 | acc 0.6214 | attacker share x n 1.00
+  cifar10 s789 noisyfree m1 fedavg round  30 | acc 0.6793 | attacker share x n 1.00
+  cifar10 s789 noisyfree m1 fedavg round  40 | acc 0.6897 | attacker share x n 1.00
+  cifar10 s789 noisyfree m1 fedavg round  50 | acc 0.7030 | attacker share x n 1.00
+saved results/final_attacks\cifar10_seed789_noisyfree_m1_fedavg.npz

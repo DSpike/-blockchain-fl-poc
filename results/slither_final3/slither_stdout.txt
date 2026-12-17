@@ -1,0 +1,12 @@
+'C:/Users/Dspike/.solcx/solc-v0.8.20/solc.exe --version' running
+'C:/Users/Dspike/.solcx/solc-v0.8.20/solc.exe blockchain/contracts/FairPoCERC20.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,C:\Users\Dspike\Documents\PhD\blockchain-fl-poc\blockchain\contracts' running
+
+Detector: solc-version
+Version constraint 0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- 0.8.20 (blockchain/contracts/FairPoCERC20.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+blockchain/contracts/FairPoCERC20.sol analyzed (1 contracts with 101 detectors), 1 result(s) found

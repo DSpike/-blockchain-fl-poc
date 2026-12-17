@@ -171,6 +171,11 @@ L.~Lyu, X.~Xu, Q.~Wang, and H.~Yu, ``Collaborative fairness in federated
   Notes in Computer Science, vol. 12500.\hskip 1em plus 0.5em minus 0.4em\relax
   Springer, 2020, pp. 189--204.
 
+\bibitem{liu2020fedcoin}
+Y.~Liu, S.~Sun, Z.~Ai, S.~Zhang, Z.~Liu, and H.~Yu, ``{FedCoin}: A peer-to-peer
+  payment system for federated learning,'' arXiv preprint arXiv:2002.11711,
+  2020.
+
 \bibitem{weng2021deepchain}
 J.~Weng, J.~Weng, J.~Zhang, M.~Li, Y.~Zhang, and W.~Luo, ``{DeepChain}:
   Auditable and privacy-preserving deep learning with blockchain-based
@@ -187,6 +192,11 @@ K.~Liu, H.~Tian, L.~Hua, and X.~Qiu, ``Proof of quality: A costless paradigm
   International Conference on Distributed Computing Systems (ICDCS)}.\hskip 1em
   plus 0.5em minus 0.4em\relax IEEE, 2023.
 
+\bibitem{lin2024refiner}
+H.~Lin, K.~Chen, D.~Jiang, L.~Shou, and G.~Chen, ``Refiner: A reliable and
+  efficient incentive-driven federated learning system powered by blockchain,''
+  \emph{The VLDB Journal}, vol.~33, no.~3, pp. 807--831, 2024.
+
 \bibitem{dong2022flock}
 N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
   malicious behaviors in federated learning with blockchain,'' in
@@ -197,9 +207,7 @@ N.~Dong, J.~Sun, Z.~Wang, S.~Zhang, and S.~Zheng, ``{FLock}: Defending
 N.~Dong, Z.~Wang, J.~Sun, M.~Kampffmeyer, W.~Knottenbelt, and E.~Xing,
   ``Defending against poisoning attacks in federated learning with
   blockchain,'' \emph{IEEE Transactions on Artificial Intelligence}, 2024,
-  arXiv:2307.00543; extends the FLock NeurIPS-DMLW 2022 workshop paper
-  (arXiv:2211.04344) with on-chain stake-and-slash via smart contracts and P2P
-  model evaluation.
+  arXiv:2307.00543.
 
 \bibitem{bhagoji2019analyzing}
 A.~N. Bhagoji, S.~Chakraborty, P.~Mittal, and S.~Calo, ``Analyzing federated
@@ -222,6 +230,16 @@ D.~Yin, Y.~Chen, R.~Kannan, and P.~Bartlett, ``Byzantine-robust distributed
   learning: Towards optimal statistical rates,'' in \emph{International
   Conference on Machine Learning (ICML)}.\hskip 1em plus 0.5em minus
   0.4em\relax PMLR, 2018, pp. 5650--5659.
+
+\bibitem{nguyen2022flame}
+T.~D. Nguyen, P.~Rieger \emph{et~al.}, ``{FLAME}: Taming backdoors in federated
+  learning,'' in \emph{Proc. 31st USENIX Security Symp.}, Boston, MA, USA,
+  2022, pp. 1415--1432.
+
+\bibitem{fraboni2021freerider}
+Y.~Fraboni, R.~Vidal, and M.~Lorenzi, ``Free-rider attacks on model aggregation
+  in federated learning,'' in \emph{Proc. 24th Int. Conf. Artif. Intell.
+  Statist. (AISTATS)}, ser. PMLR, vol. 130, 2021, pp. 1846--1854.
 
 \bibitem{krizhevsky2009learning}
 A.~Krizhevsky, ``Learning multiple layers of features from tiny images,''

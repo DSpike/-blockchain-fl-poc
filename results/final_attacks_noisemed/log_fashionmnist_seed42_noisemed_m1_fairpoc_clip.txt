@@ -1,0 +1,6 @@
+  fashionmnist s42 noisemed m1 fairpoc_clip round  10 | acc 0.7996 | attacker share x n 1.31
+  fashionmnist s42 noisemed m1 fairpoc_clip round  20 | acc 0.8345 | attacker share x n 1.28
+  fashionmnist s42 noisemed m1 fairpoc_clip round  30 | acc 0.8246 | attacker share x n 1.25
+  fashionmnist s42 noisemed m1 fairpoc_clip round  40 | acc 0.8421 | attacker share x n 1.27
+  fashionmnist s42 noisemed m1 fairpoc_clip round  50 | acc 0.8348 | attacker share x n 1.22
+saved results/final_attacks_noisemed\fashionmnist_seed42_noisemed_m1_fairpoc_clip.npz

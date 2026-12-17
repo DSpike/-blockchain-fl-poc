@@ -1,0 +1,6 @@
+  fashionmnist s789 gradscale m3 fairpoc_noclip round  10 | acc 0.5437 | attacker share x n 0.67
+  fashionmnist s789 gradscale m3 fairpoc_noclip round  20 | acc 0.7629 | attacker share x n 0.63
+  fashionmnist s789 gradscale m3 fairpoc_noclip round  30 | acc 0.6634 | attacker share x n 0.62
+  fashionmnist s789 gradscale m3 fairpoc_noclip round  40 | acc 0.6829 | attacker share x n 0.61
+  fashionmnist s789 gradscale m3 fairpoc_noclip round  50 | acc 0.6838 | attacker share x n 0.60
+saved results/final_attacks\fashionmnist_seed789_gradscale_m3_fairpoc_noclip.npz

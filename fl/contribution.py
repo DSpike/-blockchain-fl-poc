@@ -211,6 +211,22 @@ def compute_data_quality_gt(partitions, all_targets, num_classes=10, gamma=0.5):
     return gt
 
 
+def compute_data_quality_gt_balanced(partitions, all_targets, num_classes=10, gamma=0.5):
+    """
+    Balanced ground truth, LOCKED 2026-12-15 for the score redesign (third review M3), before any v2 result:
+
+        gt_i = gamma * (n_i / max_j n_j)  +  (1-gamma) * H_i ,   then normalised to sum to 1
+
+    Both terms lie in [0, 1] (largest client = 1, uniform class mix = 1), so gamma = 0.5 weights volume and
+    diversity equally. The original compute_data_quality_gt uses n_i / sum_j n_j (mean 1/n), so entropy supplied
+    76-84% of it at gamma = 0.5. Kept unchanged for reproducing earlier results.
+    """
+    vol_frac, entropy = data_quality_components(partitions, all_targets,
+                                                num_classes=num_classes)
+    gt = gamma * vol_frac / vol_frac.max() + (1.0 - gamma) * entropy
+    return gt / gt.sum()
+
+
 def fltrust_scores(local_models, global_model, root_loader, device,
                    lr=1e-3, local_epochs=1):
     """

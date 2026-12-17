@@ -1,0 +1,6 @@
+  cifar10 s42 noisemed m1 fairpoc_clip round  10 | acc 0.4000 | attacker share x n 1.21
+  cifar10 s42 noisemed m1 fairpoc_clip round  20 | acc 0.4942 | attacker share x n 1.30
+  cifar10 s42 noisemed m1 fairpoc_clip round  30 | acc 0.5382 | attacker share x n 1.33
+  cifar10 s42 noisemed m1 fairpoc_clip round  40 | acc 0.6043 | attacker share x n 1.36
+  cifar10 s42 noisemed m1 fairpoc_clip round  50 | acc 0.6469 | attacker share x n 1.40
+saved results/final_attacks_noisemed\cifar10_seed42_noisemed_m1_fairpoc_clip.npz

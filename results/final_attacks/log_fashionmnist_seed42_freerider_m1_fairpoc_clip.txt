@@ -1,0 +1,6 @@
+  fashionmnist s42 freerider m1 fairpoc_clip round  10 | acc 0.8062 | attacker share x n 0.00
+  fashionmnist s42 freerider m1 fairpoc_clip round  20 | acc 0.8392 | attacker share x n 0.00
+  fashionmnist s42 freerider m1 fairpoc_clip round  30 | acc 0.8495 | attacker share x n 0.00
+  fashionmnist s42 freerider m1 fairpoc_clip round  40 | acc 0.8598 | attacker share x n 0.00
+  fashionmnist s42 freerider m1 fairpoc_clip round  50 | acc 0.8564 | attacker share x n 0.00
+saved results/final_attacks\fashionmnist_seed42_freerider_m1_fairpoc_clip.npz

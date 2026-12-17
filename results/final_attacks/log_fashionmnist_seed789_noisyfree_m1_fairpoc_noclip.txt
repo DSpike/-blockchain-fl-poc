@@ -1,0 +1,6 @@
+  fashionmnist s789 noisyfree m1 fairpoc_noclip round  10 | acc 0.8751 | attacker share x n 0.93
+  fashionmnist s789 noisyfree m1 fairpoc_noclip round  20 | acc 0.8940 | attacker share x n 0.89
+  fashionmnist s789 noisyfree m1 fairpoc_noclip round  30 | acc 0.9019 | attacker share x n 0.89
+  fashionmnist s789 noisyfree m1 fairpoc_noclip round  40 | acc 0.9032 | attacker share x n 0.89
+  fashionmnist s789 noisyfree m1 fairpoc_noclip round  50 | acc 0.9051 | attacker share x n 0.88
+saved results/final_attacks\fashionmnist_seed789_noisyfree_m1_fairpoc_noclip.npz

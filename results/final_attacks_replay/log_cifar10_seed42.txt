@@ -1,0 +1,6 @@
+  cifar10 s42 replay m1 fairpoc_clip round  10 | acc 0.4185 | attacker share x n 1.19
+  cifar10 s42 replay m1 fairpoc_clip round  20 | acc 0.5435 | attacker share x n 1.15
+  cifar10 s42 replay m1 fairpoc_clip round  30 | acc 0.6414 | attacker share x n 1.40
+  cifar10 s42 replay m1 fairpoc_clip round  40 | acc 0.6776 | attacker share x n 1.37
+  cifar10 s42 replay m1 fairpoc_clip round  50 | acc 0.6964 | attacker share x n 1.30
+saved results/final_attacks_replay\cifar10_seed42_replay_m1_fairpoc_clip.npz

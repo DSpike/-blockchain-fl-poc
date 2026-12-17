@@ -1,0 +1,6 @@
+  fashionmnist s42 labelflip round  10 | acc 0.8019 | attacker rank (1=best) val_acc 10 align 10 loo_acc 9 loo_loss 10
+  fashionmnist s42 labelflip round  20 | acc 0.8374 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 labelflip round  30 | acc 0.8547 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 labelflip round  40 | acc 0.8552 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 labelflip round  50 | acc 0.8626 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+saved results/screen_scores\fashionmnist_seed42_labelflip.npz

@@ -1,0 +1,98 @@
+% FairPoC system architecture and one-round workflow (presentation style of Fig. 2 in Nguyen et al., TNSE 2026).
+% Compile standalone: pdflatex fig_system.tex -> fig_system.pdf, included in main.tex.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,backgrounds}
+\definecolor{agg}{HTML}{1F5FA8}
+\definecolor{chain}{HTML}{C8591A}
+\definecolor{cli}{HTML}{B0222B}
+\definecolor{lite}{HTML}{EEF3FA}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, >={Latex[length=1.6mm]},
+  server/.pic={
+    \foreach \y in {0,0.25,0.5}{
+      \draw[agg, fill=white, rounded corners=0.6pt] (-0.36,\y) rectangle (0.36,\y+0.21);
+      \fill[agg] (-0.25,\y+0.105) circle (0.03); \fill[agg] (-0.16,\y+0.105) circle (0.03);
+      \draw[agg] (0.02,\y+0.105) -- (0.27,\y+0.105);}
+  },
+  validator/.pic={
+    \draw[chain, fill=white, rounded corners=0.6pt] (-0.2,0) rectangle (0.2,0.36);
+    \fill[chain] (-0.1,0.26) circle (0.03); \draw[chain] (-0.03,0.26) -- (0.12,0.26);
+    \fill[chain] (-0.1,0.1) circle (0.03); \draw[chain] (-0.03,0.1) -- (0.12,0.1);
+  },
+  device/.pic={
+    \draw[black!70, fill=white, rounded corners=0.5pt] (-0.36,0.14) rectangle (0.36,0.62);
+    \fill[black!12] (-0.3,0.2) rectangle (0.3,0.56);
+    \draw[black!70] (-0.09,0.14) -- (-0.12,0.05) -- (0.12,0.05) -- (0.09,0.14);
+    \draw[black!70] (-0.19,0.05) -- (0.19,0.05);
+  },
+  data/.pic={
+    \node[cylinder, shape border rotate=90, draw=black!60, fill=black!8, aspect=0.25,
+          minimum width=0.34cm, minimum height=0.42cm, inner sep=0pt] {};
+  },
+  coin/.pic={
+    \draw[chain!80!black, fill=yellow!55!orange!45] (0,0) circle (0.13);
+    \node[font=\tiny\bfseries, text=chain!70!black] at (0,0) {T};
+  },
+  sn/.style={circle, draw, fill=white, inner sep=0.4pt, font=\tiny\bfseries, minimum size=3.4mm},
+  lbl/.style={font=\tiny, fill=white, inner sep=0.8pt},
+]
+
+% ================= aggregator layer
+\pic at (0.45,4.55) {server};
+\node[font=\scriptsize\bfseries, text=agg, anchor=south west, inner sep=0pt] at (1.1,5.3) {Aggregator (task owner), off-chain};
+\node[draw=agg, fill=lite, rounded corners=2pt, anchor=north west, inner sep=0pt, minimum width=6.9cm, minimum height=1.12cm]
+  (aggbox) at (1.1,5.22) {};
+\node[anchor=west] at (1.2,5.03)  {\tikz[baseline=-0.6ex]\node[sn]{4}; score each update, $s_i = 0.7\,\mathrm{ValAcc}_i + 0.3\,\mathrm{GradNorm}^{\mathrm{mc}}_i$};
+\node[anchor=west] at (1.2,4.75) {\tikz[baseline=-0.6ex]\node[sn]{5}; filter: which updates are aggregated};
+\node[anchor=west] at (1.2,4.47) {\tikz[baseline=-0.6ex]\node[sn]{7}; aggregate admitted updates, clipped to the median norm};
+
+% ================= blockchain layer
+\begin{scope}[on background layer]
+  \draw[chain, dashed, rounded corners=3pt, fill=chain!6] (0.85,2.35) rectangle (8.0,3.75);
+\end{scope}
+\node[font=\scriptsize\bfseries, text=chain, anchor=south west, inner sep=1pt] at (0.9,3.78) {Consortium blockchain};
+\pic at (1.45,2.95) {validator}; \pic at (2.05,2.95) {validator}; \pic at (2.65,2.95) {validator};
+\draw[chain, thick] (1.65,3.13) -- (1.85,3.13) (2.25,3.13) -- (2.45,3.13);
+\node[font=\tiny, text=chain!80!black] at (2.05,2.7) {QBFT validators};
+\node[draw=chain, fill=white, rounded corners=1.5pt, anchor=west, align=left, inner sep=2.5pt] (sc) at (3.45,3.05)
+  {\textbf{\texttt{FairPoCERC20.sol}}\\[0.5pt]
+   escrow stakes; log scores and update hashes\\
+   slash and blacklist; pay $r_i \propto s_i$};
+
+% ================= clients
+\foreach \x/\name in {1.3/Client 1, 3.9/Client 2, 6.9/Client $n$}{
+  \pic at (\x,0.35) {device};
+  \pic at (\x+0.58,0.45) {data};
+  \node[font=\scriptsize\bfseries, text=cli] at (\x+0.2,0.12) {\name};
+  \node[sn] at (\x-0.55,0.85) {3};
+}
+\node at (5.4,0.6) {\large$\cdots$};
+\node[font=\tiny, text=black!60] at (5.4,0.12) {local training};
+
+% ================= arrows
+% (2) global model, left edge
+\draw[->, agg, thick] (0.45,4.5) -- (0.45,1.2) -- (0.85,1.2);
+\node[sn] at (0.45,3.3) {2};
+\node[lbl, text=agg] at (0.45,2.65) {$\theta^{(t-1)}$};
+% (4) updates, right edge
+\draw[->, black!75, thick] (7.55,0.85) -- (8.35,0.85) -- (8.35,4.45) -- (8.0,4.45);
+\node[sn] at (8.35,3.3) {3};
+\node[lbl] at (8.35,2.65) {$\Delta w_i$};
+% (1) stake
+\draw[->, cli, thick] (4.05,1.05) -- (4.05,2.6);
+\node[sn] at (4.05,1.6) {1};
+\node[lbl, text=cli, anchor=west] at (4.2,1.6) {stake $\delta$};
+% (6) scores and hashes
+\draw[->, agg, thick] (6.0,4.1) -- (6.0,3.48);
+\node[sn] at (6.0,3.82) {6};
+\node[lbl, text=agg, anchor=west] at (6.15,3.82) {$\mathbf{s}$, hashes};
+% (6) tokens
+\draw[->, chain, thick] (6.4,2.6) -- (6.4,1.6) -- (6.95,1.6) -- (6.95,1.05);
+\pic at (6.68,1.6) {coin};
+\node[sn] at (6.4,2.15) {6};
+\node[lbl, text=chain, anchor=east] at (6.25,2.15) {rewards, slash};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,6 @@
+  fashionmnist s789 freerider m1 fedavg round  10 | acc 0.8662 | attacker share x n 1.00
+  fashionmnist s789 freerider m1 fedavg round  20 | acc 0.8865 | attacker share x n 1.00
+  fashionmnist s789 freerider m1 fedavg round  30 | acc 0.8986 | attacker share x n 1.00
+  fashionmnist s789 freerider m1 fedavg round  40 | acc 0.8985 | attacker share x n 1.00
+  fashionmnist s789 freerider m1 fedavg round  50 | acc 0.8996 | attacker share x n 1.00
+saved results/final_attacks\fashionmnist_seed789_freerider_m1_fedavg.npz

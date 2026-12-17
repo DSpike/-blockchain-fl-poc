@@ -1,0 +1,6 @@
+  fashionmnist s789 noisyfree round  10 | acc 0.8513 | attacker rank (1=best) val_acc 1 align 6 loo_acc 7 loo_loss 7
+  fashionmnist s789 noisyfree round  20 | acc 0.8812 | attacker rank (1=best) val_acc 1 align 5 loo_acc 9 loo_loss 8
+  fashionmnist s789 noisyfree round  30 | acc 0.8892 | attacker rank (1=best) val_acc 1 align 6 loo_acc 9 loo_loss 8
+  fashionmnist s789 noisyfree round  40 | acc 0.8919 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+  fashionmnist s789 noisyfree round  50 | acc 0.8947 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+saved results/screen_scores\fashionmnist_seed789_noisyfree.npz

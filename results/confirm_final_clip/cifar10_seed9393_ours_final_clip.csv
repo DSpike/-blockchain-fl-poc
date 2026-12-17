@@ -1,0 +1,2 @@
+n_clients,alpha_D,seed,method,final_acc,mean_gt_fairness,wall_s
+10,0.1,9393,ours_final_clip,0.6471,0.7511630472003199,1945.8

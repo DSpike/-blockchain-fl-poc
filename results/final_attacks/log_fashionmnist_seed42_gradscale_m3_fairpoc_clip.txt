@@ -1,0 +1,6 @@
+  fashionmnist s42 gradscale m3 fairpoc_clip round  10 | acc 0.8476 | attacker share x n 0.75
+  fashionmnist s42 gradscale m3 fairpoc_clip round  20 | acc 0.8714 | attacker share x n 0.64
+  fashionmnist s42 gradscale m3 fairpoc_clip round  30 | acc 0.8769 | attacker share x n 0.65
+  fashionmnist s42 gradscale m3 fairpoc_clip round  40 | acc 0.8901 | attacker share x n 0.69
+  fashionmnist s42 gradscale m3 fairpoc_clip round  50 | acc 0.8892 | attacker share x n 0.62
+saved results/final_attacks\fashionmnist_seed42_gradscale_m3_fairpoc_clip.npz

@@ -1,0 +1,6 @@
+  cifar10 s789 freerider m1 fedavg round  10 | acc 0.5414 | attacker share x n 1.00
+  cifar10 s789 freerider m1 fedavg round  20 | acc 0.6244 | attacker share x n 1.00
+  cifar10 s789 freerider m1 fedavg round  30 | acc 0.6784 | attacker share x n 1.00
+  cifar10 s789 freerider m1 fedavg round  40 | acc 0.6875 | attacker share x n 1.00
+  cifar10 s789 freerider m1 fedavg round  50 | acc 0.7031 | attacker share x n 1.00
+saved results/final_attacks\cifar10_seed789_freerider_m1_fedavg.npz

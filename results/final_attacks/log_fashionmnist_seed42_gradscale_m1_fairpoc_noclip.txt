@@ -1,0 +1,6 @@
+  fashionmnist s42 gradscale m1 fairpoc_noclip round  10 | acc 0.8671 | attacker share x n 0.57
+  fashionmnist s42 gradscale m1 fairpoc_noclip round  20 | acc 0.8814 | attacker share x n 0.58
+  fashionmnist s42 gradscale m1 fairpoc_noclip round  30 | acc 0.8881 | attacker share x n 0.59
+  fashionmnist s42 gradscale m1 fairpoc_noclip round  40 | acc 0.8931 | attacker share x n 0.60
+  fashionmnist s42 gradscale m1 fairpoc_noclip round  50 | acc 0.8937 | attacker share x n 0.57
+saved results/final_attacks\fashionmnist_seed42_gradscale_m1_fairpoc_noclip.npz

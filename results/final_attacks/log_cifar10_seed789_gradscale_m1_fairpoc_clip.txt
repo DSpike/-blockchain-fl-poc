@@ -1,0 +1,6 @@
+  cifar10 s789 gradscale m1 fairpoc_clip round  10 | acc 0.5678 | attacker share x n 0.78
+  cifar10 s789 gradscale m1 fairpoc_clip round  20 | acc 0.6563 | attacker share x n 0.72
+  cifar10 s789 gradscale m1 fairpoc_clip round  30 | acc 0.7008 | attacker share x n 0.71
+  cifar10 s789 gradscale m1 fairpoc_clip round  40 | acc 0.7419 | attacker share x n 0.69
+  cifar10 s789 gradscale m1 fairpoc_clip round  50 | acc 0.7644 | attacker share x n 0.68
+saved results/final_attacks\cifar10_seed789_gradscale_m1_fairpoc_clip.npz

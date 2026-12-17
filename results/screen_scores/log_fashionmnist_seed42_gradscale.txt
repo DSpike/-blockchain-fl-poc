@@ -1,0 +1,6 @@
+  fashionmnist s42 gradscale round  10 | acc 0.8141 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 gradscale round  20 | acc 0.8502 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 gradscale round  30 | acc 0.8606 | attacker rank (1=best) val_acc 10 align 9 loo_acc 10 loo_loss 10
+  fashionmnist s42 gradscale round  40 | acc 0.8637 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  fashionmnist s42 gradscale round  50 | acc 0.8733 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+saved results/screen_scores\fashionmnist_seed42_gradscale.npz

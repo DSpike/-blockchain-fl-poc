@@ -1,0 +1,6 @@
+  cifar10 s789 gradscale round  10 | acc 0.5601 | attacker rank (1=best) val_acc 10 align 7 loo_acc 10 loo_loss 10
+  cifar10 s789 gradscale round  20 | acc 0.6343 | attacker rank (1=best) val_acc 10 align 1 loo_acc 10 loo_loss 10
+  cifar10 s789 gradscale round  30 | acc 0.6950 | attacker rank (1=best) val_acc 10 align 1 loo_acc 10 loo_loss 10
+  cifar10 s789 gradscale round  40 | acc 0.7278 | attacker rank (1=best) val_acc 10 align 1 loo_acc 10 loo_loss 10
+  cifar10 s789 gradscale round  50 | acc 0.7411 | attacker rank (1=best) val_acc 10 align 1 loo_acc 10 loo_loss 10
+saved results/screen_scores\cifar10_seed789_gradscale.npz

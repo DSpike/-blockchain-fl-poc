@@ -1,0 +1,6 @@
+  fashionmnist s42 replay m1 fairpoc_clip round  10 | acc 0.8171 | attacker share x n 1.30
+  fashionmnist s42 replay m1 fairpoc_clip round  20 | acc 0.8189 | attacker share x n 1.20
+  fashionmnist s42 replay m1 fairpoc_clip round  30 | acc 0.8336 | attacker share x n 1.21
+  fashionmnist s42 replay m1 fairpoc_clip round  40 | acc 0.8454 | attacker share x n 1.22
+  fashionmnist s42 replay m1 fairpoc_clip round  50 | acc 0.8469 | attacker share x n 1.21
+saved results/final_attacks_replay\fashionmnist_seed42_replay_m1_fairpoc_clip.npz

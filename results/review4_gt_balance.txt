@@ -1,0 +1,225 @@
+clean partitions: 26
+
+== M5: kappa (%%) by gamma; mean / median / worst / partitions where FairPoC is fairer ==
+gamma=0.00  headroom median 0.380 (min 0.032)
+   FairPoC      mean   +17.8  median    +7.7  worst     -2.2  FairPoC fairer  0/26
+   ShapFed      mean   +14.5  median   +17.2  worst   -128.5  FairPoC fairer 12/26
+   FLARE        mean    +7.2  median    +3.5  worst    -49.2  FairPoC fairer 17/26
+   PoCL         mean  -310.9  median   -67.4  worst  -1726.9  FairPoC fairer 24/26
+   CGSV         mean  -160.1  median    -1.6  worst  -1029.7  FairPoC fairer 16/26
+   GTG          mean  -400.7  median   -89.8  worst  -1845.8  FairPoC fairer 24/26
+   CFFL         mean   -63.0  median    +1.4  worst   -788.0  FairPoC fairer 18/26
+   BLADE-FL     mean    +0.3  median    -0.0  worst     -4.0  FairPoC fairer 23/26
+   FLTrust      mean  -375.9  median   -95.0  worst  -1760.1  FairPoC fairer 24/26
+   Krum         mean  -120.4  median   -26.7  worst   -574.7  FairPoC fairer 26/26
+   FairPoC-max  mean   +20.6  median   +13.7  worst    -59.5  FairPoC fairer  3/26
+   DataSize     mean  -114.5  median   -12.0  worst   -652.1  FairPoC fairer 21/26
+   NormOnly     mean   -18.5  median    -2.5  worst   -209.0  FairPoC fairer 21/26
+   NormProp     mean   -27.9  median    +5.5  worst   -538.6  FairPoC fairer 18/26
+gamma=0.25  headroom median 0.311 (min 0.032)
+   FairPoC      mean   +20.4  median   +12.8  worst     -1.9  FairPoC fairer  0/26
+   ShapFed      mean   +17.3  median   +20.4  worst   -126.9  FairPoC fairer 11/26
+   FLARE        mean   +11.5  median    +4.5  worst    -26.3  FairPoC fairer 17/26
+   PoCL         mean  -315.5  median   -82.1  worst  -1718.4  FairPoC fairer 24/26
+   CGSV         mean  -162.2  median   -37.3  worst  -1065.5  FairPoC fairer 19/26
+   GTG          mean  -407.7  median  -138.0  worst  -1833.4  FairPoC fairer 25/26
+   CFFL         mean   -63.2  median    -6.0  worst   -713.7  FairPoC fairer 20/26
+   BLADE-FL     mean    +0.2  median    -0.0  worst     -4.3  FairPoC fairer 24/26
+   FLTrust      mean  -380.6  median  -128.4  worst  -1763.3  FairPoC fairer 25/26
+   Krum         mean  -121.1  median   -38.9  worst   -581.8  FairPoC fairer 26/26
+   FairPoC-max  mean   +25.2  median   +20.3  worst    -38.5  FairPoC fairer  5/26
+   DataSize     mean   -97.7  median   -13.1  worst   -582.0  FairPoC fairer 19/26
+   NormOnly     mean   -13.0  median    -0.6  worst   -187.7  FairPoC fairer 21/26
+   NormProp     mean   -16.2  median   +12.7  worst   -477.4  FairPoC fairer 17/26
+gamma=0.50  headroom median 0.236 (min 0.036)
+   FairPoC      mean   +23.9  median   +21.5  worst     -0.8  FairPoC fairer  0/26
+   ShapFed      mean   +20.3  median   +21.7  worst   -115.5  FairPoC fairer 13/26
+   FLARE        mean   +17.6  median    +8.7  worst     -9.5  FairPoC fairer 14/26
+   PoCL         mean  -307.9  median  -144.3  worst  -1482.4  FairPoC fairer 25/26
+   CGSV         mean  -160.5  median  -102.5  worst  -1062.5  FairPoC fairer 23/26
+   GTG          mean  -401.0  median  -226.6  worst  -1635.9  FairPoC fairer 25/26
+   CFFL         mean   -64.1  median   -20.6  worst   -559.1  FairPoC fairer 22/26
+   BLADE-FL     mean    -0.1  median    -0.0  worst     -4.4  FairPoC fairer 24/26
+   FLTrust      mean  -372.7  median  -186.7  worst  -1539.1  FairPoC fairer 26/26
+   Krum         mean  -116.3  median   -54.0  worst   -512.7  FairPoC fairer 26/26
+   FairPoC-max  mean   +31.2  median   +29.0  worst     -5.9  FairPoC fairer  5/26
+   DataSize     mean   -65.4  median   -23.4  worst   -401.3  FairPoC fairer 20/26
+   NormOnly     mean    -3.5  median    +1.6  worst   -128.3  FairPoC fairer 21/26
+   NormProp     mean    +4.0  median   +17.3  worst   -323.8  FairPoC fairer 15/26
+gamma=0.75  headroom median 0.170 (min 0.057)
+   FairPoC      mean   +26.9  median   +24.0  worst     +1.0  FairPoC fairer  0/26
+   ShapFed      mean   +20.5  median   +20.6  worst    -72.0  FairPoC fairer 13/26
+   FLARE        mean   +27.2  median   +23.0  worst     -3.4  FairPoC fairer 11/26
+   PoCL         mean  -276.3  median  -237.6  worst   -836.2  FairPoC fairer 26/26
+   CGSV         mean  -151.3  median  -110.9  worst   -813.9  FairPoC fairer 26/26
+   GTG          mean  -363.1  median  -271.5  worst  -1238.7  FairPoC fairer 26/26
+   CFFL         mean   -73.0  median   -47.9  worst   -467.4  FairPoC fairer 24/26
+   BLADE-FL     mean    -1.0  median    -0.0  worst    -12.7  FairPoC fairer 26/26
+   FLTrust      mean  -337.8  median  -265.2  worst   -910.1  FairPoC fairer 26/26
+   Krum         mean   -99.2  median   -73.5  worst   -295.4  FairPoC fairer 26/26
+   FairPoC-max  mean   +35.3  median   +27.9  worst     +2.2  FairPoC fairer  5/26
+   DataSize     mean    -5.6  median   +14.2  worst   -145.0  FairPoC fairer 17/26
+   NormOnly     mean   +15.9  median   +12.3  worst    -39.7  FairPoC fairer 13/26
+   NormProp     mean   +38.6  median   +39.7  worst    -74.2  FairPoC fairer  7/26
+gamma=1.00  headroom median 0.581 (min 0.156)
+   FairPoC      mean    +6.8  median    +4.5  worst     -0.5  FairPoC fairer  0/26
+   ShapFed      mean    +2.1  median    +1.4  worst    -18.5  FairPoC fairer 19/26
+   FLARE        mean    +9.2  median    +6.1  worst     +1.1  FairPoC fairer  7/26
+   PoCL         mean   -43.7  median   -17.5  worst   -262.3  FairPoC fairer 16/26
+   CGSV         mean   -23.1  median    -4.9  worst   -279.5  FairPoC fairer 14/26
+   GTG          mean   -52.3  median   -23.8  worst   -411.4  FairPoC fairer 16/26
+   CFFL         mean   -19.2  median    -2.9  worst   -189.6  FairPoC fairer 21/26
+   BLADE-FL     mean    +0.3  median    -0.0  worst     -3.8  FairPoC fairer 23/26
+   FLTrust      mean   -55.9  median   -22.9  worst   -293.8  FairPoC fairer 22/26
+   Krum         mean   -15.0  median    -7.7  worst    -66.2  FairPoC fairer 26/26
+   FairPoC-max  mean    +8.3  median    +4.3  worst     -0.1  FairPoC fairer 13/26
+   DataSize     mean  +100.0  median  +100.0  worst   +100.0  FairPoC fairer  0/26
+   NormOnly     mean   +29.2  median   +26.6  worst     -3.1  FairPoC fairer  3/26
+   NormProp     mean   +31.2  median   +25.9  worst     +5.0  FairPoC fairer  0/26
+
+worst kappa over all gamma and partitions: {'FairPoC': np.float64(-2.2), 'ShapFed': np.float64(-128.5), 'FLARE': np.float64(-49.2), 'PoCL': np.float64(-1726.9), 'CGSV': np.float64(-1065.5), 'GTG': np.float64(-1845.8), 'CFFL': np.float64(-788.0), 'BLADE-FL': np.float64(-12.7), 'FLTrust': np.float64(-1763.3), 'Krum': np.float64(-581.8), 'FairPoC-max': np.float64(-59.5), 'DataSize': np.float64(-652.1), 'NormOnly': np.float64(-209.0), 'NormProp': np.float64(-538.6)}
+
+== M6: paired tests at gamma = 0.5, FairPoC minus rule, Holm over the 13 comparisons ==
+   vs ShapFed      median diff    -2.9  mean diff    +3.6  FairPoC higher 13/26  Wilcoxon p=0.86 (Holm 0.86)  sign p=1 (Holm 1)
+   vs FLARE        median diff   +12.2  mean diff    +6.3  FairPoC higher 14/26  Wilcoxon p=0.08 (Holm 0.24)  sign p=0.85 (Holm 1)
+   vs PoCL         median diff  +160.9  mean diff  +331.8  FairPoC higher 25/26  Wilcoxon p=6e-08 (Holm 6.6e-07)  sign p=8e-07 (Holm 8.9e-06)
+   vs CGSV         median diff  +127.7  mean diff  +184.4  FairPoC higher 23/26  Wilcoxon p=3.3e-06 (Holm 2.6e-05)  sign p=8.8e-05 (Holm 0.0007)
+   vs GTG          median diff  +242.8  mean diff  +424.8  FairPoC higher 25/26  Wilcoxon p=6e-08 (Holm 6.6e-07)  sign p=8e-07 (Holm 8.9e-06)
+   vs CFFL         median diff   +47.1  mean diff   +88.0  FairPoC higher 22/26  Wilcoxon p=9.5e-05 (Holm 0.00057)  sign p=0.00053 (Holm 0.0037)
+   vs BLADE-FL     median diff   +21.4  mean diff   +24.0  FairPoC higher 24/26  Wilcoxon p=5.7e-07 (Holm 5.1e-06)  sign p=1e-05 (Holm 9.4e-05)
+   vs FLTrust      median diff  +216.0  mean diff  +396.6  FairPoC higher 26/26  Wilcoxon p=3e-08 (Holm 3.9e-07)  sign p=3e-08 (Holm 3.9e-07)
+   vs Krum         median diff   +80.6  mean diff  +140.1  FairPoC higher 26/26  Wilcoxon p=3e-08 (Holm 3.9e-07)  sign p=3e-08 (Holm 3.9e-07)
+   vs FairPoC-max  median diff    -7.4  mean diff    -7.3  FairPoC higher  5/26  Wilcoxon p=0.0024 (Holm 0.0096)  sign p=0.0025 (Holm 0.015)
+   vs DataSize     median diff   +37.1  mean diff   +89.3  FairPoC higher 20/26  Wilcoxon p=0.001 (Holm 0.0052)  sign p=0.0094 (Holm 0.037)
+   vs NormOnly     median diff   +21.4  mean diff   +27.3  FairPoC higher 21/26  Wilcoxon p=5.2e-05 (Holm 0.00036)  sign p=0.0025 (Holm 0.015)
+   vs NormProp     median diff    +3.5  mean diff   +19.8  FairPoC higher 15/26  Wilcoxon p=0.38 (Holm 0.76)  sign p=0.56 (Holm 1)
+
+== new rules under attack: attacker earnings (x equal share) and honest kappa (gamma 0.5) ==
+   gradscale  FairPoC   earn 0.59-0.79  honest kappa mean +43.3
+   gradscale  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   gradscale  NormOnly  earn 1.12-1.16  honest kappa mean +30.2
+   gradscale  NormProp  earn 2.42-4.18  honest kappa mean +28.9
+   labelflip  FairPoC   earn 0.89-1.08  honest kappa mean +43.9
+   labelflip  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   labelflip  NormOnly  earn 0.53-1.15  honest kappa mean +37.8
+   labelflip  NormProp  earn 0.43-1.23  honest kappa mean +39.6
+   freerider  FairPoC   earn 0.00-0.00  honest kappa mean +41.3
+   freerider  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   freerider  NormOnly  earn 0.00-0.00  honest kappa mean +31.8
+   freerider  NormProp  earn 0.00-0.00  honest kappa mean +35.9
+clean partitions: 26
+
+== Share of gt contributed by entropy (mean over clients), and the gamma at which the two terms balance ==
+  entropy share at gamma 0.5: mean 0.80, range 0.76-0.84 | balancing gamma: mean 0.80, range 0.76-0.84
+
+== G_orig  (paper, g=0.5) | headroom 1-J(1/gt): mean 0.236 median 0.236 min 0.036 max 0.719 | EqualPay L1 0.308 ==
+  FairPoC-max  kappa mean   +31.2 median   +29.0 worst     -5.9 | L1 mean 0.208 | FairPoC higher  5/26, Holm p=0.0096
+  FairPoC      kappa mean   +23.9 median   +21.5 worst     -0.8 | L1 mean 0.242
+  ShapFed      kappa mean   +20.3 median   +21.7 worst   -115.5 | L1 mean 0.250 | FairPoC higher 13/26, Holm p=0.86
+  FLARE        kappa mean   +17.6 median    +8.7 worst     -9.5 | L1 mean 0.251 | FairPoC higher 14/26, Holm p=0.24
+  NormProp     kappa mean    +4.0 median   +17.3 worst   -323.8 | L1 mean 0.241 | FairPoC higher 15/26, Holm p=0.76
+  BLADE-FL     kappa mean    -0.1 median    -0.0 worst     -4.4 | L1 mean 0.305 | FairPoC higher 24/26, Holm p=5.1e-06
+  NormOnly     kappa mean    -3.5 median    +1.6 worst   -128.3 | L1 mean 0.271 | FairPoC higher 21/26, Holm p=0.00036
+  CFFL         kappa mean   -64.1 median   -20.6 worst   -559.1 | L1 mean 0.543 | FairPoC higher 22/26, Holm p=0.00057
+  DataSize     kappa mean   -65.4 median   -23.4 worst   -401.3 | L1 mean 0.383 | FairPoC higher 20/26, Holm p=0.0052
+  Krum         kappa mean  -116.3 median   -54.0 worst   -512.7 | L1 mean 0.593 | FairPoC higher 26/26, Holm p=3.9e-07
+  CGSV         kappa mean  -160.5 median  -102.5 worst  -1062.5 | L1 mean 0.598 | FairPoC higher 23/26, Holm p=2.6e-05
+  PoCL         kappa mean  -307.9 median  -144.3 worst  -1482.4 | L1 mean 0.666 | FairPoC higher 25/26, Holm p=6.6e-07
+  FLTrust      kappa mean  -372.7 median  -186.7 worst  -1539.1 | L1 mean 1.010 | FairPoC higher 26/26, Holm p=3.9e-07
+  GTG          kappa mean  -415.2 median  -227.4 worst  -1706.4 | L1 mean 1.015 | FairPoC higher 25/26, Holm p=6.6e-07
+
+== G_max   (n/max n, g=0.5) | headroom 1-J(1/gt): mean 0.208 median 0.173 min 0.061 max 0.550 | EqualPay L1 0.370 ==
+  NormProp     kappa mean   +49.6 median   +53.8 worst    -20.2 | L1 mean 0.190 | FairPoC higher  4/26, Holm p=0.0028
+  FairPoC-max  kappa mean   +33.1 median   +26.0 worst     +1.7 | L1 mean 0.259 | FairPoC higher  6/26, Holm p=0.02
+  FLARE        kappa mean   +29.8 median   +26.1 worst     +1.7 | L1 mean 0.290 | FairPoC higher 10/26, Holm p=1
+  FairPoC      kappa mean   +25.7 median   +22.1 worst     +0.3 | L1 mean 0.303
+  NormOnly     kappa mean   +24.4 median   +25.4 worst    -24.0 | L1 mean 0.283 | FairPoC higher 13/26, Holm p=1
+  ShapFed      kappa mean   +18.3 median   +19.3 worst    -64.6 | L1 mean 0.313 | FairPoC higher 11/26, Holm p=1
+  DataSize     kappa mean   +17.2 median   +25.8 worst   -117.5 | L1 mean 0.228 | FairPoC higher 13/26, Holm p=1
+  BLADE-FL     kappa mean    -1.1 median    -0.0 worst    -21.0 | L1 mean 0.368 | FairPoC higher 26/26, Holm p=3.9e-07
+  CFFL         kappa mean   -79.4 median   -46.5 worst   -519.7 | L1 mean 0.577 | FairPoC higher 24/26, Holm p=2.1e-06
+  Krum         kappa mean   -89.9 median   -80.7 worst   -266.7 | L1 mean 0.676 | FairPoC higher 26/26, Holm p=3.9e-07
+  CGSV         kappa mean  -148.8 median  -129.9 worst   -753.0 | L1 mean 0.621 | FairPoC higher 25/26, Holm p=4.8e-07
+  PoCL         kappa mean  -257.2 median  -225.3 worst   -749.1 | L1 mean 0.688 | FairPoC higher 26/26, Holm p=3.9e-07
+  FLTrust      kappa mean  -314.1 median  -287.4 worst   -792.7 | L1 mean 0.969 | FairPoC higher 26/26, Holm p=3.9e-07
+  GTG          kappa mean  -348.6 median  -318.5 worst  -1161.3 | L1 mean 0.962 | FairPoC higher 26/26, Holm p=3.9e-07
+
+== G_mean  (mean-normalised, g=0.5) | headroom 1-J(1/gt): mean 0.205 median 0.179 min 0.072 max 0.485 | EqualPay L1 0.370 ==
+  NormProp     kappa mean   +48.1 median   +50.8 worst     -0.3 | L1 mean 0.195 | FairPoC higher  6/26, Holm p=0.0035
+  FairPoC-max  kappa mean   +33.2 median   +26.0 worst     +1.9 | L1 mean 0.258 | FairPoC higher  6/26, Holm p=0.0047
+  FLARE        kappa mean   +28.6 median   +24.2 worst     -0.7 | L1 mean 0.290 | FairPoC higher 10/26, Holm p=1
+  FairPoC      kappa mean   +25.6 median   +22.6 worst     +0.6 | L1 mean 0.301
+  NormOnly     kappa mean   +21.9 median   +17.9 worst    -28.4 | L1 mean 0.285 | FairPoC higher 12/26, Holm p=1
+  ShapFed      kappa mean   +19.1 median   +20.8 worst    -50.9 | L1 mean 0.312 | FairPoC higher 12/26, Holm p=1
+  DataSize     kappa mean   +17.3 median   +21.4 worst    -67.5 | L1 mean 0.238 | FairPoC higher 14/26, Holm p=1
+  BLADE-FL     kappa mean    -1.2 median    -0.0 worst    -22.1 | L1 mean 0.367 | FairPoC higher 26/26, Holm p=3.9e-07
+  CFFL         kappa mean   -74.3 median   -52.2 worst   -550.2 | L1 mean 0.574 | FairPoC higher 25/26, Holm p=2.1e-06
+  Krum         kappa mean   -86.5 median   -78.3 worst   -219.9 | L1 mean 0.674 | FairPoC higher 26/26, Holm p=3.9e-07
+  CGSV         kappa mean  -137.5 median  -116.7 worst   -626.4 | L1 mean 0.618 | FairPoC higher 26/26, Holm p=3.9e-07
+  PoCL         kappa mean  -246.9 median  -214.5 worst   -627.7 | L1 mean 0.686 | FairPoC higher 26/26, Holm p=3.9e-07
+  FLTrust      kappa mean  -304.7 median  -261.2 worst   -718.7 | L1 mean 0.969 | FairPoC higher 26/26, Holm p=3.9e-07
+  GTG          kappa mean  -334.3 median  -300.6 worst   -967.7 | L1 mean 0.963 | FairPoC higher 26/26, Holm p=3.9e-07
+
+== G_mean  g=0.25 | headroom 1-J(1/gt): mean 0.223 median 0.211 min 0.044 max 0.665 | EqualPay L1 0.317 ==
+  FairPoC-max  kappa mean   +32.6 median   +29.4 worst     +2.3 | L1 mean 0.212 | FairPoC higher  5/26, Holm p=0.0047
+  FairPoC      kappa mean   +24.4 median   +23.9 worst     -0.4 | L1 mean 0.250
+  ShapFed      kappa mean   +21.1 median   +23.2 worst   -104.0 | L1 mean 0.258 | FairPoC higher 12/26, Holm p=1
+  FLARE        kappa mean   +20.4 median   +11.3 worst     -6.5 | L1 mean 0.253 | FairPoC higher 13/26, Holm p=0.65
+  NormProp     kappa mean   +15.7 median   +17.5 worst   -202.5 | L1 mean 0.226 | FairPoC higher 12/26, Holm p=1
+  NormOnly     kappa mean    +1.9 median    +3.1 worst    -87.4 | L1 mean 0.270 | FairPoC higher 18/26, Holm p=0.004
+  BLADE-FL     kappa mean    -0.3 median    -0.0 worst     -4.7 | L1 mean 0.314 | FairPoC higher 26/26, Holm p=3.9e-07
+  DataSize     kappa mean   -45.2 median    -5.3 worst   -271.7 | L1 mean 0.357 | FairPoC higher 21/26, Holm p=0.0047
+  CFFL         kappa mean   -63.7 median   -25.9 worst   -481.1 | L1 mean 0.548 | FairPoC higher 22/26, Holm p=0.00026
+  Krum         kappa mean  -108.6 median   -65.0 worst   -422.2 | L1 mean 0.607 | FairPoC higher 26/26, Holm p=3.9e-07
+  CGSV         kappa mean  -151.7 median  -114.2 worst  -1018.1 | L1 mean 0.600 | FairPoC higher 24/26, Holm p=3.3e-06
+  PoCL         kappa mean  -290.1 median  -176.1 worst  -1206.6 | L1 mean 0.668 | FairPoC higher 25/26, Holm p=5.4e-07
+  FLTrust      kappa mean  -353.5 median  -225.0 worst  -1265.8 | L1 mean 1.002 | FairPoC higher 26/26, Holm p=3.9e-07
+  GTG          kappa mean  -393.7 median  -278.0 worst  -1579.7 | L1 mean 1.006 | FairPoC higher 26/26, Holm p=3.9e-07
+
+== G_mean  g=0.75 | headroom 1-J(1/gt): mean 0.286 median 0.250 min 0.112 max 0.699 | EqualPay L1 0.440 ==
+  DataSize     kappa mean   +71.3 median   +67.8 worst    +49.4 | L1 mean 0.119 | FairPoC higher  0/26, Holm p=3.9e-07
+  NormProp     kappa mean   +61.1 median   +58.5 worst    +18.8 | L1 mean 0.226 | FairPoC higher  1/26, Holm p=7.2e-07
+  NormOnly     kappa mean   +35.5 median   +40.0 worst    -16.4 | L1 mean 0.339 | FairPoC higher  7/26, Holm p=0.0027
+  FLARE        kappa mean   +28.0 median   +25.2 worst     +6.4 | L1 mean 0.356 | FairPoC higher  9/26, Holm p=0.1
+  FairPoC-max  kappa mean   +21.9 median   +18.7 worst    -15.8 | L1 mean 0.335 | FairPoC higher  8/26, Holm p=0.1
+  FairPoC      kappa mean   +18.8 median   +14.9 worst     +1.4 | L1 mean 0.379
+  ShapFed      kappa mean   +10.6 median   +13.2 worst    -39.1 | L1 mean 0.388 | FairPoC higher 14/26, Holm p=0.27
+  BLADE-FL     kappa mean    -0.5 median    -0.0 worst    -15.8 | L1 mean 0.437 | FairPoC higher 25/26, Holm p=7.2e-07
+  Krum         kappa mean   -50.2 median   -44.3 worst   -120.4 | L1 mean 0.747 | FairPoC higher 26/26, Holm p=3.9e-07
+  CFFL         kappa mean   -61.5 median   -24.6 worst   -469.5 | L1 mean 0.624 | FairPoC higher 24/26, Holm p=2.5e-06
+  CGSV         kappa mean   -89.1 median   -61.4 worst   -343.8 | L1 mean 0.642 | FairPoC higher 22/26, Holm p=1.6e-05
+  PoCL         kappa mean  -151.1 median  -127.8 worst   -400.0 | L1 mean 0.724 | FairPoC higher 25/26, Holm p=5.4e-07
+  FLTrust      kappa mean  -191.0 median  -167.2 worst   -413.3 | L1 mean 0.940 | FairPoC higher 26/26, Holm p=3.9e-07
+  GTG          kappa mean  -202.2 median  -159.4 worst   -555.8 | L1 mean 0.925 | FairPoC higher 26/26, Holm p=3.9e-07
+
+== G_vol   (volume only) | headroom 1-J(1/gt): mean 0.571 median 0.581 min 0.156 max 0.896 | EqualPay L1 0.522 ==
+  DataSize     kappa mean  +100.0 median  +100.0 worst   +100.0 | L1 mean 0.000 | FairPoC higher  0/26, Holm p=3.9e-07
+  NormProp     kappa mean   +31.2 median   +25.9 worst     +5.0 | L1 mean 0.305 | FairPoC higher  0/26, Holm p=3.9e-07
+  NormOnly     kappa mean   +29.2 median   +26.6 worst     -3.1 | L1 mean 0.412 | FairPoC higher  3/26, Holm p=6.2e-05
+  FLARE        kappa mean    +9.2 median    +6.1 worst     +1.1 | L1 mean 0.439 | FairPoC higher  7/26, Holm p=0.14
+  FairPoC-max  kappa mean    +8.3 median    +4.3 worst     -0.1 | L1 mean 0.430 | FairPoC higher 13/26, Holm p=0.41
+  FairPoC      kappa mean    +6.8 median    +4.5 worst     -0.5 | L1 mean 0.468
+  ShapFed      kappa mean    +2.1 median    +1.4 worst    -18.5 | L1 mean 0.481 | FairPoC higher 19/26, Holm p=0.047
+  BLADE-FL     kappa mean    +0.3 median    -0.0 worst     -3.8 | L1 mean 0.521 | FairPoC higher 23/26, Holm p=0.00054
+  Krum         kappa mean   -15.0 median    -7.7 worst    -66.2 | L1 mean 0.823 | FairPoC higher 26/26, Holm p=3.9e-07
+  CFFL         kappa mean   -19.2 median    -2.9 worst   -189.6 | L1 mean 0.693 | FairPoC higher 21/26, Holm p=0.0073
+  CGSV         kappa mean   -23.1 median    -4.9 worst   -279.5 | L1 mean 0.684 | FairPoC higher 14/26, Holm p=0.25
+  PoCL         kappa mean   -43.7 median   -17.5 worst   -262.3 | L1 mean 0.777 | FairPoC higher 16/26, Holm p=0.04
+  GTG          kappa mean   -54.9 median   -26.2 worst   -411.4 | L1 mean 0.893 | FairPoC higher 16/26, Holm p=0.065
+  FLTrust      kappa mean   -55.9 median   -22.9 worst   -293.8 | L1 mean 0.921 | FairPoC higher 22/26, Holm p=0.0015
+
+== G_ent   (entropy only) | headroom 1-J(1/gt): mean 0.349 median 0.380 min 0.032 max 0.859 | EqualPay L1 0.302 ==
+  FairPoC-max  kappa mean   +20.6 median   +13.7 worst    -59.5 | L1 mean 0.222 | FairPoC higher  3/26, Holm p=0.021
+  FairPoC      kappa mean   +17.8 median    +7.7 worst     -2.2 | L1 mean 0.248
+  ShapFed      kappa mean   +14.5 median   +17.2 worst   -128.5 | L1 mean 0.254 | FairPoC higher 12/26, Holm p=0.45
+  FLARE        kappa mean    +7.2 median    +3.5 worst    -49.2 | L1 mean 0.270 | FairPoC higher 17/26, Holm p=0.026
+  BLADE-FL     kappa mean    +0.3 median    -0.0 worst     -4.0 | L1 mean 0.299 | FairPoC higher 23/26, Holm p=0.00014
+  NormOnly     kappa mean   -18.5 median    -2.5 worst   -209.0 | L1 mean 0.297 | FairPoC higher 21/26, Holm p=0.00041
+  NormProp     kappa mean   -27.9 median    +5.5 worst   -538.6 | L1 mean 0.304 | FairPoC higher 18/26, Holm p=0.087
+  CFFL         kappa mean   -63.0 median    +1.4 worst   -788.0 | L1 mean 0.547 | FairPoC higher 18/26, Holm p=0.035
+  DataSize     kappa mean  -114.5 median   -12.0 worst   -652.1 | L1 mean 0.476 | FairPoC higher 21/26, Holm p=0.012
+  Krum         kappa mean  -120.4 median   -26.7 worst   -574.7 | L1 mean 0.562 | FairPoC higher 26/26, Holm p=3.9e-07
+  CGSV         kappa mean  -160.1 median    -1.6 worst  -1029.7 | L1 mean 0.590 | FairPoC higher 16/26, Holm p=0.087
+  PoCL         kappa mean  -310.9 median   -67.4 worst  -1726.9 | L1 mean 0.663 | FairPoC higher 24/26, Holm p=6.2e-05
+  FLTrust      kappa mean  -375.9 median   -95.0 worst  -1760.1 | L1 mean 1.043 | FairPoC higher 24/26, Holm p=4.6e-06
+  GTG          kappa mean  -415.7 median   -90.8 worst  -1990.2 | L1 mean 1.050 | FairPoC higher 24/26, Holm p=3.6e-06

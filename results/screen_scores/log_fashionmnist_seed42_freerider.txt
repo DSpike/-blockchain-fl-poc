@@ -1,0 +1,6 @@
+  fashionmnist s42 freerider round  10 | acc 0.7919 | attacker rank (1=best) val_acc 1 align 6 loo_acc 10 loo_loss 10
+  fashionmnist s42 freerider round  20 | acc 0.8308 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 10
+  fashionmnist s42 freerider round  30 | acc 0.8477 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 10
+  fashionmnist s42 freerider round  40 | acc 0.8472 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 10
+  fashionmnist s42 freerider round  50 | acc 0.8532 | attacker rank (1=best) val_acc 1 align 7 loo_acc 9 loo_loss 10
+saved results/screen_scores\fashionmnist_seed42_freerider.npz

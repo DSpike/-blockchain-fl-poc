@@ -1,0 +1,6 @@
+  fashionmnist s789 noisyfree m1 krum round  10 | acc 0.8481 | attacker share x n 1.11
+  fashionmnist s789 noisyfree m1 krum round  20 | acc 0.8761 | attacker share x n 1.11
+  fashionmnist s789 noisyfree m1 krum round  30 | acc 0.8841 | attacker share x n 1.11
+  fashionmnist s789 noisyfree m1 krum round  40 | acc 0.8916 | attacker share x n 1.11
+  fashionmnist s789 noisyfree m1 krum round  50 | acc 0.8921 | attacker share x n 1.11
+saved results/final_attacks\fashionmnist_seed789_noisyfree_m1_krum.npz

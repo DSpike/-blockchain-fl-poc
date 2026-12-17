@@ -37,4 +37,16 @@ X.~Cao, M.~Fang, J.~Liu, and N.~Z. Gong, ``{FLTrust}: Byzantine-robust
   federated learning via trust bootstrapping,'' in \emph{Network and
   Distributed System Security Symposium (NDSS)}, 2022.
 
+\bibitem{bladefl2022}
+J.~Li, Y.~Shao, K.~Wei, M.~Ding, C.~Ma, L.~Shi, Z.~Han, and H.~V. Poor,
+  ``Blockchain assisted decentralized federated learning ({BLADE-FL}):
+  Performance analysis and resource allocation,'' \emph{IEEE Transactions on
+  Parallel and Distributed Systems}, vol.~33, no.~10, pp. 2401--2415, 2022.
+
+\bibitem{nguyen2026carpediem}
+T.~L. Nguyen, D.~T. Hoang, D.~N. Nguyen, and Q.-V. Pham, ``Carpe diem: Critical
+  learning period-aware contract-based incentives for federated learning,''
+  \emph{IEEE Transactions on Network Science and Engineering}, vol.~13, pp.
+  10\,863--10\,881, 2026.
+
 \end{thebibliography}

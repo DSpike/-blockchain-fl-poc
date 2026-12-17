@@ -1,0 +1,6 @@
+  cifar10 s42 gradscale m3 fairpoc_noclip round  10 | acc 0.1234 | attacker share x n 0.87
+  cifar10 s42 gradscale m3 fairpoc_noclip round  20 | acc 0.1638 | attacker share x n 0.79
+  cifar10 s42 gradscale m3 fairpoc_noclip round  30 | acc 0.1991 | attacker share x n 0.77
+  cifar10 s42 gradscale m3 fairpoc_noclip round  40 | acc 0.2292 | attacker share x n 0.76
+  cifar10 s42 gradscale m3 fairpoc_noclip round  50 | acc 0.2172 | attacker share x n 0.74
+saved results/final_attacks\cifar10_seed42_gradscale_m3_fairpoc_noclip.npz

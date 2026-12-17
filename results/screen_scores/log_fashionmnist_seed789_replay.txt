@@ -1,0 +1,6 @@
+  fashionmnist s789 replay round  10 | acc 0.8603 | attacker rank (1=best) val_acc 1 align 5 loo_acc 6 loo_loss 8
+  fashionmnist s789 replay round  20 | acc 0.8811 | attacker rank (1=best) val_acc 1 align 6 loo_acc 5 loo_loss 8
+  fashionmnist s789 replay round  30 | acc 0.8879 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+  fashionmnist s789 replay round  40 | acc 0.8925 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 7
+  fashionmnist s789 replay round  50 | acc 0.8954 | attacker rank (1=best) val_acc 1 align 6 loo_acc 5 loo_loss 7
+saved results/screen_scores\fashionmnist_seed789_replay.npz

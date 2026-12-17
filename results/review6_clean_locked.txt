@@ -1,0 +1,31 @@
+C:\Users\Dspike\Documents\PhD\blockchain-fl-poc\evaluation\review6_clean_locked.py:48: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  RA = {k: np.array([spearmanr(W[k].sum(0), gt_g(v, e, G)).correlation for _, _, v, e, W in clean]) for k in RULES}
+26 clean partitions, LOCKED gt (gamma 0.5): headroom 0.061 to 0.550; partitions with headroom >= 0.07: 25
+
+rule            mean  median    worst | below EP (h>=.07)  | FairPoC fairer |     L1 rankAg
+NormProp       +49.6   +53.8    -20.2 |  1/25 (min  -20.2)   |  4/26 Holm p=0.0028 | 0.190 (p 1.2e-06)   0.88
+FairPoC-max    +33.1   +26.0     +1.7 |  0/25 (min   +1.7)   |  6/26 Holm p=0.02 | 0.259 (p 1.2e-06)   0.80
+FLARE          +29.8   +26.1     +1.7 |  0/25 (min   +1.7)   | 10/26 Holm p=1 | 0.290 (p 0.45)   0.88
+FairPoC        +25.7   +22.1     +0.3 |  0/25 (min   +0.3)   |                | 0.303    0.70
+NormOnly       +24.4   +25.4    -24.0 |  5/25 (min  -24.0)   | 13/26 Holm p=1 | 0.283 (p 0.15)   0.87
+ShapFed        +18.3   +19.3    -64.6 |  2/25 (min  -31.8)   | 11/26 Holm p=1 | 0.313 (p 0.86)   0.73
+DataSize       +17.2   +25.8   -117.5 |  8/25 (min  -51.6)   | 13/26 Holm p=1 | 0.228 (p 0.0042)   0.90
+BLADE-FL        -1.1    -0.0    -21.0 | 22/25 (min  -21.0)   | 26/26 Holm p=3.9e-07 | 0.368 (p 1.8e-06)    nan
+CFFL           -79.4   -46.5   -519.7 | 20/25 (min -519.7)   | 24/26 Holm p=2.1e-06 | 0.577 (p 3.7e-06)   0.42
+Krum           -89.9   -80.7   -266.7 | 25/25 (min -227.8)   | 26/26 Holm p=3.9e-07 | 0.676 (p 3.9e-07)  -0.71
+CGSV          -148.8  -129.9   -753.0 | 23/25 (min -378.6)   | 25/26 Holm p=4.8e-07 | 0.621 (p 8e-07)   0.55
+PoCL          -257.2  -225.3   -749.1 | 25/25 (min -643.0)   | 26/26 Holm p=3.9e-07 | 0.688 (p 3.9e-07)   0.41
+FLTrust       -314.1  -287.4   -792.7 | 25/25 (min -736.1)   | 26/26 Holm p=3.9e-07 | 0.969 (p 3.9e-07)   0.22
+GTG           -348.6  -318.5  -1161.3 | 25/25 (min -772.4)   | 26/26 Holm p=3.9e-07 | 0.962 (p 3.9e-07)   0.64
+Equal payment L1 0.370
+FairPoC - ShapFed: median diff -1.3, mean diff +7.4
+FairPoC - FLARE: median diff -6.7, mean diff -4.1
+FairPoC below equal payment on partitions with headroom >= 0.07: []
+
+== gamma sweep (locked family) : kappa mean per rule ==
+  gamma 0.00: FairPoC-max +20.6, FairPoC +17.8, ShapFed +14.5, FLARE +7.2, BLADE-FL +0.3, NormOnly -18.5 | FairPoC +17.8 (rank 2)
+  gamma 0.25: FairPoC-max +33.6, FairPoC +25.5, FLARE +21.3, ShapFed +21.0, NormProp +14.9, NormOnly +2.1 | FairPoC +25.5 (rank 2)
+  gamma 0.50: NormProp +49.6, FairPoC-max +33.1, FLARE +29.8, FairPoC +25.7, NormOnly +24.4, ShapFed +18.3 | FairPoC +25.7 (rank 4)
+  gamma 0.75: DataSize +72.8, NormProp +61.5, NormOnly +36.5, FLARE +27.8, FairPoC-max +21.4, FairPoC +18.3 | FairPoC +18.3 (rank 6)
+  gamma 1.00: DataSize +100.0, NormProp +31.2, NormOnly +29.2, FLARE +9.2, FairPoC-max +8.3, FairPoC +6.8 | FairPoC +6.8 (rank 6)
+  worst kappa over all gammas and partitions: FairPoC -2.2, BLADE-FL -21.0, FLARE -49.2, FairPoC-max -59.5, ShapFed -128.5, NormOnly -209.0, NormProp -538.6, Krum -574.7, DataSize -652.1, CFFL -788.0, CGSV -1052.0, PoCL -1726.9, FLTrust -1760.1, GTG -1990.2

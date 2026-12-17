@@ -53,6 +53,22 @@ from evaluation.byzantine import inject_byzantine
 # aggregation strategies
 # ---------------------------------------------------------------------------
 
+def _clipped_fedavg(global_model, models, w, norms):
+    """parameters: global + sum_i w_i min(1, med/norm_i) delta_i with med the median update norm of `models`;
+    non-parameter floating buffers: weighted mean (as weighted_fedavg); integer buffers: kept from the global model."""
+    import torch
+    g = {k: v.detach().clone() for k, v in global_model.state_dict().items()}
+    pn = set(k for k, _ in global_model.named_parameters())
+    med = float(np.median(norms)); c = np.minimum(1.0, med / np.maximum(norms, 1e-12))
+    sds = [m.state_dict() for m in models]; new = dict(g)
+    for k, v in g.items():
+        if k in pn:
+            new[k] = v + sum(float(w[i] * c[i]) * (sds[i][k].float() - v.float()) for i in range(len(models))).to(v.dtype)
+        elif v.is_floating_point():
+            new[k] = sum(float(w[i]) * sds[i][k].float() for i in range(len(models))).to(v.dtype)
+    global_model.load_state_dict(new)
+
+
 _FINAL_STATE = {}   # per-run blacklist/round state for "ours_final"
 
 
@@ -135,7 +151,13 @@ def run_method(method, clients, global_model, val_loader,
         keep     = np.ones(n, dtype=bool)
         weights  = true_scores / true_scores.sum()
 
-    elif method == "ours_final":
+    elif method in ("ours_final", "ours_final_clip", "ours_final_max_clip"):
+        # "ours_final_max_clip" (simulated TNSE review M1, 2026-12-14): FairPoC-max live, i.e. "ours_final_clip" with
+        # the max-normalised GradNorm in the score; everything else (zero rule, warm-up, filter, clipped aggregation,
+        # payment) identical.
+        # "ours_final_clip" (review 2026-12-14, paper Eq. aggregate): identical, except that every admitted update
+        # is clipped to the median update norm of the admitted set before the score-weighted combination
+        # (FLAME-style); "ours_final" (Table IV runs of 2026-12-12) aggregates the raw updates.
         # Final FairPoC rule (TNSE revision): median-clipped GradNorm; zero-update
         # rule (update norm < 0.01 x round median -> slashed, any round); score
         # threshold (share < 0.3/n -> slashed) from round 2 only (one-round
@@ -147,7 +169,8 @@ def run_method(method, clients, global_model, val_loader,
         st["t"] += 1
         mc_scores, mc_raw = compute_contribution_scores(
             local_models, global_model, val_loader, device,
-            alpha=cfg["alpha_poc"], beta=cfg["beta_poc"], grad_norm_clip="median")
+            alpha=cfg["alpha_poc"], beta=cfg["beta_poc"],
+            grad_norm_clip="max" if method == "ours_final_max_clip" else "median")
         gvec  = flatten_params(global_model)
         norms = np.array([(flatten_params(m) - gvec).norm().item()
                           for m in local_models])
@@ -165,11 +188,65 @@ def run_method(method, clients, global_model, val_loader,
             agg = paid
         active = [m for m, k in zip(local_models, agg) if k]
         w      = s_raw[agg]
-        weighted_fedavg(global_model, active,
-                        w / w.sum() if w.sum() > 0 else np.ones(len(active)) / len(active))
+        wn     = w / w.sum() if w.sum() > 0 else np.ones(len(active)) / len(active)
+        if method in ("ours_final_clip", "ours_final_max_clip"):
+            _clipped_fedavg(global_model, active, wn, norms[agg])
+        else:
+            weighted_fedavg(global_model, active, wn)
         keep    = paid
         weights = s_raw[paid] / (s_raw[paid].sum() + 1e-12)
         true_scores = s_raw / (s_raw.sum() + 1e-12)
+
+    elif method == "shapfed_live":
+        # ShapFed (Tastan et al., IJCAI 2024) live, simulated TNSE review M1. Same rule as the replay
+        # (evaluation/baseline_shapfed.py, variant "paper"): aggregate with the current weights (uniform in round 1),
+        # class-wise cosine of each client's last-layer update with that weighted aggregate, sv = mu sv + (1-mu) sv_t
+        # with mu = 0.9, gamma = (1 + sv)/2 normalised (paper Eq. 6) = this round's payment and next round's weights.
+        import torch.nn.functional as F
+        if rng_seed == 1 or ("shapfed", id(clients)) not in _FINAL_STATE:
+            _FINAL_STATE[("shapfed", id(clients))] = {"w": np.ones(n) / n, "sv": None}
+        st = _FINAL_STATE[("shapfed", id(clients))]
+        w_cur = st["w"] / st["w"].sum()
+        gsd = global_model.state_dict()
+        lin = [k for k, v in gsd.items() if k.endswith("weight") and v.dim() == 2][-1]
+        bkey = lin[:-len("weight")] + "bias"
+        G = [((m.state_dict()[lin].float() - gsd[lin].float()).cpu(),
+              (m.state_dict()[bkey].float() - gsd[bkey].float()).cpu()) for m in local_models]
+        aW = sum(float(w_cur[i]) * G[i][0] for i in range(n)); aB = sum(float(w_cur[i]) * G[i][1] for i in range(n))
+        C = aW.shape[0]; sim = np.zeros((n, C))
+        for c in range(C):
+            v1 = F.normalize(torch.cat([aW[c].view(-1), aB[c].view(-1)]).view(1, -1), p=2)
+            for i in range(n):
+                v2 = F.normalize(torch.cat([G[i][0][c].view(-1), G[i][1][c].view(-1)]).view(1, -1), p=2)
+                sim[i, c] = F.cosine_similarity(v1, v2).item()
+        sv_t = sim.mean(1)
+        st["sv"] = sv_t.copy() if st["sv"] is None else 0.9 * st["sv"] + 0.1 * sv_t
+        weighted_fedavg(global_model, local_models, w_cur)
+        gamma = (1.0 + st["sv"]) / 2.0
+        st["w"] = gamma / gamma.sum()
+        keep = np.ones(n, dtype=bool)
+        weights = st["w"].copy()
+
+    elif method == "flare_live":
+        # FLARE (Chai et al., 2026) live, simulated TNSE review M1. Same rule as the replay
+        # (evaluation/replay_final.flare_payments, c = 0.001): S_i = ||delta_i||^2, theta_t = c * median_j S_j^(t-1)
+        # (same round in round 1), pay ln(1 + S_i/theta) over C' = {S_i >= theta}, nothing to the others.
+        # FLARE specifies no aggregation rule, so C' is averaged uniformly, as FedAVG is here.
+        if rng_seed == 1 or ("flare", id(clients)) not in _FINAL_STATE:
+            _FINAL_STATE[("flare", id(clients))] = {"prev": None}
+        st = _FINAL_STATE[("flare", id(clients))]
+        gvec = flatten_params(global_model)
+        sq = np.array([((flatten_params(m) - gvec).norm().item()) ** 2 for m in local_models])
+        theta = 0.001 * np.median(st["prev"] if st["prev"] is not None else sq)
+        st["prev"] = sq.copy()
+        keep = sq >= theta if theta > 0 else sq > 0
+        if keep.any():
+            phi = np.log1p(sq[keep] / max(theta, 1e-300)); weights = phi / phi.sum()
+            active = [m for m, k in zip(local_models, keep) if k]
+            weighted_fedavg(global_model, active, np.ones(len(active)) / len(active))
+        else:
+            weights = np.zeros(0)
+            weighted_fedavg(global_model, local_models, np.ones(n) / n)
 
     elif method == "ours_uniagg":
         # M3 ablation: FairPoC reward rule with FedAVG (uniform) aggregation.
@@ -327,6 +404,9 @@ def run_comparison(cfg, save_csv=True):
         trackers[method].grad_norm_history = grad_norm_history
         trackers[method].loo_history       = loo_history
         trackers[method].reward_history    = reward_history
+        if cfg.get("dump_rewards"):   # optional (review M1 runs): per-round payment vectors and accuracy
+            np.savez(cfg["dump_rewards"].replace("{method}", method), W=np.array(reward_history),
+                     acc=np.array(trackers[method].accuracies), gt=np.asarray(data_gt))
 
         final_acc[method]  = trackers[method].accuracies[-1]
         final_fair[method] = np.mean(trackers[method].fairness)

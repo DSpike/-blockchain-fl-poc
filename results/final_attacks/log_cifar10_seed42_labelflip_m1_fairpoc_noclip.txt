@@ -1,0 +1,6 @@
+  cifar10 s42 labelflip m1 fairpoc_noclip round  10 | acc 0.5002 | attacker share x n 0.71
+  cifar10 s42 labelflip m1 fairpoc_noclip round  20 | acc 0.5906 | attacker share x n 0.66
+  cifar10 s42 labelflip m1 fairpoc_noclip round  30 | acc 0.6375 | attacker share x n 0.64
+  cifar10 s42 labelflip m1 fairpoc_noclip round  40 | acc 0.6861 | attacker share x n 0.62
+  cifar10 s42 labelflip m1 fairpoc_noclip round  50 | acc 0.7111 | attacker share x n 0.61
+saved results/final_attacks\cifar10_seed42_labelflip_m1_fairpoc_noclip.npz

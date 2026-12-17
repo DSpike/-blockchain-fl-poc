@@ -1,0 +1,6 @@
+  cifar10 s42 gradscale round  10 | acc 0.4194 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s42 gradscale round  20 | acc 0.5003 | attacker rank (1=best) val_acc 10 align 9 loo_acc 10 loo_loss 10
+  cifar10 s42 gradscale round  30 | acc 0.5557 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s42 gradscale round  40 | acc 0.6110 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+  cifar10 s42 gradscale round  50 | acc 0.6398 | attacker rank (1=best) val_acc 10 align 10 loo_acc 10 loo_loss 10
+saved results/screen_scores\cifar10_seed42_gradscale.npz

@@ -1,0 +1,141 @@
+clean partitions: 26
+
+== M5: kappa (%%) by gamma; mean / median / worst / partitions where FairPoC is fairer ==
+gamma=0.00  headroom median 0.380 (min 0.032)
+   FairPoC      mean   +17.8  median    +7.7  worst     -2.2  FairPoC fairer  0/26
+   ShapFed      mean   +14.5  median   +17.2  worst   -128.5  FairPoC fairer 12/26
+   FLARE        mean    +7.2  median    +3.5  worst    -49.2  FairPoC fairer 17/26
+   PoCL         mean  -310.9  median   -67.4  worst  -1726.9  FairPoC fairer 24/26
+   CGSV         mean  -160.1  median    -1.6  worst  -1029.7  FairPoC fairer 16/26
+   GTG          mean  -400.7  median   -89.8  worst  -1845.8  FairPoC fairer 24/26
+   CFFL         mean   -63.0  median    +1.4  worst   -788.0  FairPoC fairer 18/26
+   BLADE-FL     mean    +0.3  median    -0.0  worst     -4.0  FairPoC fairer 23/26
+   FLTrust      mean  -375.9  median   -95.0  worst  -1760.1  FairPoC fairer 24/26
+   Krum         mean  -120.4  median   -26.7  worst   -574.7  FairPoC fairer 26/26
+   FairPoC-max  mean   +20.6  median   +13.7  worst    -59.5  FairPoC fairer  3/26
+   DataSize     mean  -114.5  median   -12.0  worst   -652.1  FairPoC fairer 21/26
+   NormOnly     mean   -18.5  median    -2.5  worst   -209.0  FairPoC fairer 21/26
+   NormProp     mean   -27.9  median    +5.5  worst   -538.6  FairPoC fairer 18/26
+gamma=0.25  headroom median 0.311 (min 0.032)
+   FairPoC      mean   +20.4  median   +12.8  worst     -1.9  FairPoC fairer  0/26
+   ShapFed      mean   +17.3  median   +20.4  worst   -126.9  FairPoC fairer 11/26
+   FLARE        mean   +11.5  median    +4.5  worst    -26.3  FairPoC fairer 17/26
+   PoCL         mean  -315.5  median   -82.1  worst  -1718.4  FairPoC fairer 24/26
+   CGSV         mean  -162.2  median   -37.3  worst  -1065.5  FairPoC fairer 19/26
+   GTG          mean  -407.7  median  -138.0  worst  -1833.4  FairPoC fairer 25/26
+   CFFL         mean   -63.2  median    -6.0  worst   -713.7  FairPoC fairer 20/26
+   BLADE-FL     mean    +0.2  median    -0.0  worst     -4.3  FairPoC fairer 24/26
+   FLTrust      mean  -380.6  median  -128.4  worst  -1763.3  FairPoC fairer 25/26
+   Krum         mean  -121.1  median   -38.9  worst   -581.8  FairPoC fairer 26/26
+   FairPoC-max  mean   +25.2  median   +20.3  worst    -38.5  FairPoC fairer  5/26
+   DataSize     mean   -97.7  median   -13.1  worst   -582.0  FairPoC fairer 19/26
+   NormOnly     mean   -13.0  median    -0.6  worst   -187.7  FairPoC fairer 21/26
+   NormProp     mean   -16.2  median   +12.7  worst   -477.4  FairPoC fairer 17/26
+gamma=0.50  headroom median 0.236 (min 0.036)
+   FairPoC      mean   +23.9  median   +21.5  worst     -0.8  FairPoC fairer  0/26
+   ShapFed      mean   +20.3  median   +21.7  worst   -115.5  FairPoC fairer 13/26
+   FLARE        mean   +17.6  median    +8.7  worst     -9.5  FairPoC fairer 14/26
+   PoCL         mean  -307.9  median  -144.3  worst  -1482.4  FairPoC fairer 25/26
+   CGSV         mean  -160.5  median  -102.5  worst  -1062.5  FairPoC fairer 23/26
+   GTG          mean  -401.0  median  -226.6  worst  -1635.9  FairPoC fairer 25/26
+   CFFL         mean   -64.1  median   -20.6  worst   -559.1  FairPoC fairer 22/26
+   BLADE-FL     mean    -0.1  median    -0.0  worst     -4.4  FairPoC fairer 24/26
+   FLTrust      mean  -372.7  median  -186.7  worst  -1539.1  FairPoC fairer 26/26
+   Krum         mean  -116.3  median   -54.0  worst   -512.7  FairPoC fairer 26/26
+   FairPoC-max  mean   +31.2  median   +29.0  worst     -5.9  FairPoC fairer  5/26
+   DataSize     mean   -65.4  median   -23.4  worst   -401.3  FairPoC fairer 20/26
+   NormOnly     mean    -3.5  median    +1.6  worst   -128.3  FairPoC fairer 21/26
+   NormProp     mean    +4.0  median   +17.3  worst   -323.8  FairPoC fairer 15/26
+gamma=0.75  headroom median 0.170 (min 0.057)
+   FairPoC      mean   +26.9  median   +24.0  worst     +1.0  FairPoC fairer  0/26
+   ShapFed      mean   +20.5  median   +20.6  worst    -72.0  FairPoC fairer 13/26
+   FLARE        mean   +27.2  median   +23.0  worst     -3.4  FairPoC fairer 11/26
+   PoCL         mean  -276.3  median  -237.6  worst   -836.2  FairPoC fairer 26/26
+   CGSV         mean  -151.3  median  -110.9  worst   -813.9  FairPoC fairer 26/26
+   GTG          mean  -363.1  median  -271.5  worst  -1238.7  FairPoC fairer 26/26
+   CFFL         mean   -73.0  median   -47.9  worst   -467.4  FairPoC fairer 24/26
+   BLADE-FL     mean    -1.0  median    -0.0  worst    -12.7  FairPoC fairer 26/26
+   FLTrust      mean  -337.8  median  -265.2  worst   -910.1  FairPoC fairer 26/26
+   Krum         mean   -99.2  median   -73.5  worst   -295.4  FairPoC fairer 26/26
+   FairPoC-max  mean   +35.3  median   +27.9  worst     +2.2  FairPoC fairer  5/26
+   DataSize     mean    -5.6  median   +14.2  worst   -145.0  FairPoC fairer 17/26
+   NormOnly     mean   +15.9  median   +12.3  worst    -39.7  FairPoC fairer 13/26
+   NormProp     mean   +38.6  median   +39.7  worst    -74.2  FairPoC fairer  7/26
+gamma=1.00  headroom median 0.581 (min 0.156)
+   FairPoC      mean    +6.8  median    +4.5  worst     -0.5  FairPoC fairer  0/26
+   ShapFed      mean    +2.1  median    +1.4  worst    -18.5  FairPoC fairer 19/26
+   FLARE        mean    +9.2  median    +6.1  worst     +1.1  FairPoC fairer  7/26
+   PoCL         mean   -43.7  median   -17.5  worst   -262.3  FairPoC fairer 16/26
+   CGSV         mean   -23.1  median    -4.9  worst   -279.5  FairPoC fairer 14/26
+   GTG          mean   -52.3  median   -23.8  worst   -411.4  FairPoC fairer 16/26
+   CFFL         mean   -19.2  median    -2.9  worst   -189.6  FairPoC fairer 21/26
+   BLADE-FL     mean    +0.3  median    -0.0  worst     -3.8  FairPoC fairer 23/26
+   FLTrust      mean   -55.9  median   -22.9  worst   -293.8  FairPoC fairer 22/26
+   Krum         mean   -15.0  median    -7.7  worst    -66.2  FairPoC fairer 26/26
+   FairPoC-max  mean    +8.3  median    +4.3  worst     -0.1  FairPoC fairer 13/26
+   DataSize     mean  +100.0  median  +100.0  worst   +100.0  FairPoC fairer  0/26
+   NormOnly     mean   +29.2  median   +26.6  worst     -3.1  FairPoC fairer  3/26
+   NormProp     mean   +31.2  median   +25.9  worst     +5.0  FairPoC fairer  0/26
+
+worst kappa over all gamma and partitions: {'FairPoC': np.float64(-2.2), 'ShapFed': np.float64(-128.5), 'FLARE': np.float64(-49.2), 'PoCL': np.float64(-1726.9), 'CGSV': np.float64(-1065.5), 'GTG': np.float64(-1845.8), 'CFFL': np.float64(-788.0), 'BLADE-FL': np.float64(-12.7), 'FLTrust': np.float64(-1763.3), 'Krum': np.float64(-581.8), 'FairPoC-max': np.float64(-59.5), 'DataSize': np.float64(-652.1), 'NormOnly': np.float64(-209.0), 'NormProp': np.float64(-538.6)}
+
+== M6: paired tests at gamma = 0.5, FairPoC minus rule, Holm over the 13 comparisons ==
+   vs ShapFed      median diff    -2.9  mean diff    +3.6  FairPoC higher 13/26  Wilcoxon p=0.86 (Holm 0.86)  sign p=1 (Holm 1)
+   vs FLARE        median diff   +12.2  mean diff    +6.3  FairPoC higher 14/26  Wilcoxon p=0.08 (Holm 0.24)  sign p=0.85 (Holm 1)
+   vs PoCL         median diff  +160.9  mean diff  +331.8  FairPoC higher 25/26  Wilcoxon p=6e-08 (Holm 6.6e-07)  sign p=8e-07 (Holm 8.9e-06)
+   vs CGSV         median diff  +127.7  mean diff  +184.4  FairPoC higher 23/26  Wilcoxon p=3.3e-06 (Holm 2.6e-05)  sign p=8.8e-05 (Holm 0.0007)
+   vs GTG          median diff  +242.8  mean diff  +424.8  FairPoC higher 25/26  Wilcoxon p=6e-08 (Holm 6.6e-07)  sign p=8e-07 (Holm 8.9e-06)
+   vs CFFL         median diff   +47.1  mean diff   +88.0  FairPoC higher 22/26  Wilcoxon p=9.5e-05 (Holm 0.00057)  sign p=0.00053 (Holm 0.0037)
+   vs BLADE-FL     median diff   +21.4  mean diff   +24.0  FairPoC higher 24/26  Wilcoxon p=5.7e-07 (Holm 5.1e-06)  sign p=1e-05 (Holm 9.4e-05)
+   vs FLTrust      median diff  +216.0  mean diff  +396.6  FairPoC higher 26/26  Wilcoxon p=3e-08 (Holm 3.9e-07)  sign p=3e-08 (Holm 3.9e-07)
+   vs Krum         median diff   +80.6  mean diff  +140.1  FairPoC higher 26/26  Wilcoxon p=3e-08 (Holm 3.9e-07)  sign p=3e-08 (Holm 3.9e-07)
+   vs FairPoC-max  median diff    -7.4  mean diff    -7.3  FairPoC higher  5/26  Wilcoxon p=0.0024 (Holm 0.0096)  sign p=0.0025 (Holm 0.015)
+   vs DataSize     median diff   +37.1  mean diff   +89.3  FairPoC higher 20/26  Wilcoxon p=0.001 (Holm 0.0052)  sign p=0.0094 (Holm 0.037)
+   vs NormOnly     median diff   +21.4  mean diff   +27.3  FairPoC higher 21/26  Wilcoxon p=5.2e-05 (Holm 0.00036)  sign p=0.0025 (Holm 0.015)
+   vs NormProp     median diff    +3.5  mean diff   +19.8  FairPoC higher 15/26  Wilcoxon p=0.38 (Holm 0.76)  sign p=0.56 (Holm 1)
+
+== new rules under attack: attacker earnings (x equal share) and honest kappa (gamma 0.5) ==
+   gradscale  FairPoC   earn 0.59-0.79  honest kappa mean +43.3
+   gradscale  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   gradscale  NormOnly  earn 1.12-1.16  honest kappa mean +30.2
+   gradscale  NormProp  earn 2.42-4.18  honest kappa mean +28.9
+   labelflip  FairPoC   earn 0.89-1.08  honest kappa mean +43.9
+   labelflip  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   labelflip  NormOnly  earn 0.53-1.15  honest kappa mean +37.8
+   labelflip  NormProp  earn 0.43-1.23  honest kappa mean +39.6
+   freerider  FairPoC   earn 0.00-0.00  honest kappa mean +41.3
+   freerider  DataSize  earn 0.20-1.21  honest kappa mean -61.3
+   freerider  NormOnly  earn 0.00-0.00  honest kappa mean +31.8
+   freerider  NormProp  earn 0.00-0.00  honest kappa mean +35.9
+Locked gt: normalise(0.5 n/max n + 0.5 H). Clean: 26 partitions. Attack runs per attack: 4
+
+rule            clean kappa | gradscale earn (hon.k) labelflip earn (hon.k) freerider earn (hon.k)
+NormProp      +49.6 (n=26) | 2.42-4.18 ( +25.1)     0.43-1.23 ( +53.4)     0.00-0.00 ( +50.6)    
+FairPoC-max   +33.1 (n=26) | 0.74-1.33 ( +32.2)     0.86-1.07 ( +44.5)     0.00-0.00 ( +44.3)    
+FLARE         +29.8 (n=26) | 1.28-1.49 ( +18.0)     0.78-1.08 ( +26.9)     0.00-0.00 ( +26.4)    
+FairPoC       +25.7 (n=26) | 0.59-0.79 ( +35.1)     0.89-1.08 ( +35.7)     0.00-0.00 ( +33.3)    
+NormOnly      +24.4 (n=26) | 1.12-1.16 ( +27.6)     0.53-1.15 ( +38.3)     0.00-0.00 ( +35.5)    
+ShapFed       +18.3 (n=26) | 1.04-1.50 (  +8.5)     0.61-1.08 ( +30.0)     0.81-0.92 ( +30.2)    
+DataSize      +17.2 (n=26) | 0.20-1.21 (  +8.8)     0.20-1.21 (  +8.8)     0.20-1.21 (  +8.8)    
+BLADE-FL       -1.1 (n=26) | 1.00-1.04 ( -13.3)     1.00-1.00 (  -0.6)     0.52-0.98 (  -0.0)    
+CFFL          -79.4 (n=26) | 0.04-0.08 (-158.7)     0.18-1.10 ( -80.3)     0.00-4.98 (-210.4)    
+Krum          -89.9 (n=26) | 0.00-0.03 ( -49.3)     1.23-1.25 (-101.1)     1.25-1.25 (-101.5)    
+CGSV         -148.8 (n=26) | 0.03-0.88 ( -26.1)     0.06-1.33 (-155.6)     0.01-0.02 (-152.4)    
+PoCL         -257.2 (n=26) | 0.00-0.00 (-232.3)     0.00-1.59 (-266.4)     0.00-0.00 (-286.9)    
+FLTrust      -314.1 (n=26) | 0.00-0.97 (-136.3)     0.03-1.60 (-327.6)     0.00-0.00 (-321.2)    
+GTG          -348.6 (n=26) | 0.00-0.00 (-149.8)     0.00-1.10 (-328.6)     1.18-5.19 (-355.4)    
+
+Non-dominance of FairPoC: a rule dominates FairPoC if it has clean kappa >= FairPoC's AND pays every attacker no more (max earnings over the 4 runs) under all three attacks.
+  FairPoC-max  clean  +33.1 vs  +25.7 | pays more than FairPoC under: gradscale                        | dominates: False
+  FLARE        clean  +29.8 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip             | dominates: False
+  ShapFed      clean  +18.3 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip, freerider  | dominates: False
+  CGSV         clean -148.8 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip, freerider  | dominates: False
+  GTG          clean -348.6 vs  +25.7 | pays more than FairPoC under: labelflip, freerider             | dominates: False
+  PoCL         clean -257.2 vs  +25.7 | pays more than FairPoC under: labelflip                        | dominates: False
+  CFFL         clean  -79.4 vs  +25.7 | pays more than FairPoC under: labelflip, freerider             | dominates: False
+  BLADE-FL     clean   -1.1 vs  +25.7 | pays more than FairPoC under: gradscale, freerider             | dominates: False
+  FLTrust      clean -314.1 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip             | dominates: False
+  Krum         clean  -89.9 vs  +25.7 | pays more than FairPoC under: labelflip, freerider             | dominates: False
+  DataSize     clean  +17.2 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip, freerider  | dominates: False
+  NormProp     clean  +49.6 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip             | dominates: False
+  NormOnly     clean  +24.4 vs  +25.7 | pays more than FairPoC under: gradscale, labelflip             | dominates: False

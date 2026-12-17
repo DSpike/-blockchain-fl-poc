@@ -1,0 +1,6 @@
+  fashionmnist s42 replay round  10 | acc 0.8057 | attacker rank (1=best) val_acc 1 align 5 loo_acc 10 loo_loss 10
+  fashionmnist s42 replay round  20 | acc 0.8350 | attacker rank (1=best) val_acc 1 align 6 loo_acc 9 loo_loss 10
+  fashionmnist s42 replay round  30 | acc 0.8539 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 10
+  fashionmnist s42 replay round  40 | acc 0.8591 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 10
+  fashionmnist s42 replay round  50 | acc 0.8584 | attacker rank (1=best) val_acc 1 align 7 loo_acc 10 loo_loss 9
+saved results/screen_scores\fashionmnist_seed42_replay.npz

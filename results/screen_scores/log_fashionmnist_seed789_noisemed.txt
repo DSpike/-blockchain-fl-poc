@@ -1,0 +1,6 @@
+  fashionmnist s789 noisemed round  10 | acc 0.8529 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 7
+  fashionmnist s789 noisemed round  20 | acc 0.8804 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+  fashionmnist s789 noisemed round  30 | acc 0.8898 | attacker rank (1=best) val_acc 1 align 6 loo_acc 9 loo_loss 8
+  fashionmnist s789 noisemed round  40 | acc 0.8912 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+  fashionmnist s789 noisemed round  50 | acc 0.8957 | attacker rank (1=best) val_acc 1 align 6 loo_acc 8 loo_loss 8
+saved results/screen_scores\fashionmnist_seed789_noisemed.npz
