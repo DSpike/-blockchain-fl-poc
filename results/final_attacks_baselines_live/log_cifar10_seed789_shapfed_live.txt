@@ -1,0 +1,6 @@
+  cifar10 s789 gradscale m1 shapfed_live round  10 | acc 0.1254 | attacker share x n 1.31
+  cifar10 s789 gradscale m1 shapfed_live round  20 | acc 0.1274 | attacker share x n 1.25
+  cifar10 s789 gradscale m1 shapfed_live round  30 | acc 0.2999 | attacker share x n 1.25
+  cifar10 s789 gradscale m1 shapfed_live round  40 | acc 0.2849 | attacker share x n 1.26
+  cifar10 s789 gradscale m1 shapfed_live round  50 | acc 0.3518 | attacker share x n 1.27
+saved results/final_attacks_baselines_live\cifar10_seed789_gradscale_m1_shapfed_live.npz

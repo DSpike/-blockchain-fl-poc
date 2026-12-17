@@ -1,0 +1,6 @@
+  fashionmnist s789 gradscale m1 shapfed_live round  10 | acc 0.8355 | attacker share x n 1.08
+  fashionmnist s789 gradscale m1 shapfed_live round  20 | acc 0.8536 | attacker share x n 1.01
+  fashionmnist s789 gradscale m1 shapfed_live round  30 | acc 0.8827 | attacker share x n 0.94
+  fashionmnist s789 gradscale m1 shapfed_live round  40 | acc 0.8864 | attacker share x n 0.91
+  fashionmnist s789 gradscale m1 shapfed_live round  50 | acc 0.8966 | attacker share x n 0.88
+saved results/final_attacks_baselines_live\fashionmnist_seed789_gradscale_m1_shapfed_live.npz

@@ -370,3 +370,47 @@ Killed my hung runs and the old pass-2 loops; crashed logs kept as *.failed_0626
 Relaunched scripts/run_locked_and_baselines_pass3.sh, workers 0 and 1 (2 runs at a time): 7 dumps, then 8 live
 gradscale baselines -> results/final_attacks_baselines_live/. Watcher runs evaluation/live_comparison_locked.py at 16/16.
 Decision rule (recorded 16 Dec 05:50) unchanged.
+- 2026-12-17 19:45: FairPoC C10 9292 crashed at start-up 16:40 (truncated pickle; log *.failed_1640.log; script's rc=0 was the echo, not python). Requeued after pass3 worker 1 finishes.
+
+## 2026-12-17 ~20:30: redundancy / verbosity audit of main.tex (read in full; NOT applied, awaiting user)
+Repeated claims (line numbers as of commit dbfd3dd):
+- unchanged global model out-scores honest models on validation set: 148-151, 478-482, 808-812, 1440-1443, 1493-1495, 1986-1988 (6x)
+- separation argument: 121-135, 174-179, item 1, 328-339, 590-592, 1040-1055, 2128-2131; numbers 12.1->25.7 / -55.4->-2.2 at 1052-1055 and 2128-2129 and Table
+- signal-vs-payout (median clip vs FLARE log): 316-323 and 988-997; FLARE 1.28-1.49 at 319-321, 1963-1965; FairPoC-max 1.33/1.15 at 144, 955-959, 1961
+- LOO ~0.01 unstable on FashionMNIST: 261-263, 763-768, 1236-1238, 2046-2049
+- GTG 843 subset models: 771-772, 1808-1810
+- aggregator misreport / unimplemented signatures: 522-533, 564-569, 695-707 (whole subsection), 2348-2352
+- honest round-1 slashing, 64 runs / 30,500 client-rounds: 815-826, 1398-1399, 1527-1529, 2343-2345
+- disguised free-rider at 0.1 median: 1485-1490 and 2025-2028 (near verbatim); mimic attacker 10/20 up to 1.21: 2020-2024, 2329-2331
+- Remark rem:empirical_val (1513-1530) restates Sec VI-C results
+- clipping cost 1.0-2.1 / 4.4: abstract, 1886-1890, 2103-2105, 2310-2312, conclusion
+- Multi-Krum below EP on all 25: 2012-2014, 2100-2102; exclusion caveat 1647-1654
+- norm stability: 887-895 vs 2050-2054; norm tracks volume: 784-786, 832-836, 851-861, 1726-1729
+- PoCL five winners: 123-124, 356-358, 1562-1565, 1804-1806; CFFL 12/26 collapse: 335-337, 1811-1812; CFFL described twice 331-334, 374-376
+- non-circular gt: 343-346 and 1723-1725; three-threads paragraph 450-458 repeats contributions + 397-401
+Verbose / meta: 841-843, 988-989, 1100-1103, 1285-1289, 1403-1405, 828-831, 2239-2241, 2247-2253.
+Stale (found during audit): conclusion 2373-2375 "too little of it to separate any two rules" (M6 wording fixed elsewhere);
+conclusion 2378-2380 and abstract 86-87 "only rule never more than 2.2%" (false live); limitations 2358-2359 "replay only"
+(outdated after live runs).
+- 2026-12-17 ~20:45: redundancy cuts APPLIED to Sections II-VI (user: 'yes apply the redundancy cuts now'); backup scratchpad main_before_redundancy_cuts.tex; 63 insertions / 139 deletions; build 18 pp (p.18 now ~24 lines of references, ~0.9 page freed), 0 errors/undef/overfull. Not touched: abstract, item 4, tab:confirm text, limitations, conclusion (wait for live results).
+- 2026-12-17 ~20:40: USER DECISION: disguised free-riders stay OUT OF SCOPE (option A; remark + audit citations). No detector experiment. Tonight: trade-off scatter figure (clean kappa vs gradscale attacker pay; show before install), worst-over-gamma reported as tie not lead, tab:confirm with both gt scorings + disclosure, round-wise theory kept + multi-round as future work.
+
+## 2026-12-17 ~21:00: prof checklist review of main.tex (NOT applied)
+Must fix: intro l.129-131 "six of eight" wrong (tab:confirm: AccProp below EP on 3 of 8); zhan2021incentive is a SURVEY
+but text describes a reverse-auction mechanism; xu2020rffl title/arXiv id unverified (RFFL known as arXiv 2011.10464
+"A Reputation Mechanism Is All You Need"); cao2020fltrust year 2022 -> NDSS 2021; lin2019free typed inproceedings with
+arXiv booktitle; l.505 "aggregator cannot pay itself" overclaim (can use another address).
+Consistency: J^star (Sec V) vs J^eq (Sec VI) and equal-payment fairness called "ceiling"; scale factor S (lemma) vs k
+(theorem); c overloaded (training cost, clip c, FLARE c, c_i); delta stake vs delta_i^t LOO; theta model vs FLARE
+threshold; r_i tokens vs share; GradScale/FreeRider/LabelFlip vs plain words; "median-clip" noun vs "median clipping";
+headroom cut-offs 0.05 (Table headroom) vs 0.07 (criteria); "closest" used for TFFL/TAFL, FLock and ShapFed/FLARE.
+Abstract: alpha_D and non-IID undefined. GT-Fairness/gt used in Sec IV-V before definition in Sec VI-A.
+Traps: Prop nondegen eta*beta*K_i<=1/2 unrealistic for K_i~hundreds (state as conservative); empty payment set
+(all slashed) unspecified; validation set inside test split; replay FLARE worst-all <= -49.2 vs live -0.6 (explain:
+low-headroom replay partitions); median breakdown claim uncited; Dirichlet protocol uncited (Hsu et al. 2019).
+Bib hygiene: many IEEE entries lack DOI; uncited entries li2020federated, buterin2014ethereum, erc20,
+jain1984quantitative, nguyen2021federated, zhao2018federated, ziaeinejad2026context, zhu2023blockchain, xu2021cgsv,
+cheng2026hgs (harmless with bibtex). Em dashes: none.
+- 2026-12-17 ~21:20: prof checklist fixes APPLIED (user: 'yes apply all of it including moving the metric'): six-of-eight->three; zhan reworded as survey; xu2020rffl corrected to arXiv 2011.10464 (old id was a BERT paper); FLTrust 2021; lin2019free type; PoShapley authors+pages fixed from Crossref; BLADE-FL 2nd author Yumeng; PoCL now IEEE Blockchain 2024; years/DOIs for kim, wang, ding, song, weng, bladefl, kang; added rousseeuw1987robust, hsu2019measuring. Notation: scale factor k, c_tr training cost, c_F FLARE, vartheta FLARE threshold, nu_i, LOO_i^t; J^eq->J^star; metric+kappa moved to Sec V (renamed 'Fairness Reference and Attainable Range'); e_a normalised by round total; 0.05 vs 0.07 explained; traps: aggregator own address, empty payment set, Prop conservative, val-in-test, why-chain sentence in intro. Build 18+7 clean. Backups scratchpad *_before_checklist.*
+- 2026-12-18: fig_tradeoff INSTALLED (user 'ok'), Fig. 4 in subsec:attacks + one sentence; script evaluation/plot_tradeoff.py. Supplement checklist pass APPLIED: env table said CPU but all 161 training logs ran on CUDA (RTX 4070 Ti SUPER, torch 2.6.0+cu124) -> fixed; dangling 'Bold = best' and dagger note fixed; coalition caption title case; 'honest reading' + emph removed; EIP->ERC naming; 'itself'->'its own address'; P2 rounding parenthetical replaced by pointer; coalition H symbol removed (clashed with payment set); R3T tau -> tau_CLP; main FLARE threshold now tau_F (vartheta clashed with R3T bonus coefficient). NOT changed: supplement contract proofs use code identifiers (blacklisted, stakes, balances) vs Algorithm 1 names. Drafts for live results in paper_tifs/drafts/live_results_draft_2026_12_18.tex awaiting approval; clip cost changes 1.0-2.1/max 4.4 -> 1.0-2.7/max 4.0 (new dump runs vs old no-clip runs).
+- 2026-12-18: four live-result drafts APPLIED (user: 'yes apply all four drafts'): abstract, item 4, Sec VI-B 'Live Comparison on Held-Out Partitions' + 5-rule tab:confirm, limitations x3, conclusion + future work (multi-round). Page fit to 18: shortened replay-vs-live sentence, dropped GTG 5.29 from conclusion and the 'each fairer rule overpays' clause after Fig.4 ref, TFFL/TAFL paragraph, clip-c sentence -> pointer, bond sentence, coalition pointer, 0.05/0.07 sentence. Build 18+7 clean. Backup scratchpad main_before_live_drafts.tex. Not committed.

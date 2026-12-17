@@ -1,0 +1,6 @@
+  fashionmnist s42 gradscale m1 flare_live round  10 | acc 0.7900 | attacker share x n 1.35
+  fashionmnist s42 gradscale m1 flare_live round  20 | acc 0.7396 | attacker share x n 1.40
+  fashionmnist s42 gradscale m1 flare_live round  30 | acc 0.8621 | attacker share x n 1.46
+  fashionmnist s42 gradscale m1 flare_live round  40 | acc 0.8812 | attacker share x n 1.27
+  fashionmnist s42 gradscale m1 flare_live round  50 | acc 0.8856 | attacker share x n 1.27
+saved results/final_attacks_baselines_live\fashionmnist_seed42_gradscale_m1_flare_live.npz

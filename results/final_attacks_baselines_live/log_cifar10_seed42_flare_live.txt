@@ -1,0 +1,6 @@
+  cifar10 s42 gradscale m1 flare_live round  10 | acc 0.3067 | attacker share x n 1.41
+  cifar10 s42 gradscale m1 flare_live round  20 | acc 0.3883 | attacker share x n 1.43
+  cifar10 s42 gradscale m1 flare_live round  30 | acc 0.4401 | attacker share x n 1.43
+  cifar10 s42 gradscale m1 flare_live round  40 | acc 0.3671 | attacker share x n 1.41
+  cifar10 s42 gradscale m1 flare_live round  50 | acc 0.3537 | attacker share x n 1.44
+saved results/final_attacks_baselines_live\cifar10_seed42_gradscale_m1_flare_live.npz

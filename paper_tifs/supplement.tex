@@ -85,7 +85,7 @@ filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Net-gain ${<}1.0{\times}$ means attacking is economically irrational. Bold = best per attack. Coupled-max and Coupled-MC: the coupled rule with the max-normalised and the median-clipped norm.
+\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Net-gain ${<}1.0{\times}$ means attacking is economically irrational. Coupled-max and Coupled-MC: the coupled rule with the max-normalised and the median-clipped norm.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -149,13 +149,9 @@ $88.7\%$, comparable to the clean baseline of $88.6\%$).
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to Table~\ref{tab:adversarial}.
+\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to Table~\ref{tab:adversarial}. LabelFlip over-rewards the attacker because its validation accuracy stays close to the honest clients' under non-IID data (main text, Remark~\ref{rem:empirical_val}).
 \end{tablenotes}
 \end{threeparttable}
-\vspace{2pt}
-\footnotesize $^{\dagger}$LabelFlip over-rewards the attacker because
-its validation accuracy stays close to the honest clients' under
-non-IID data (main text, Remark~\ref{rem:empirical_val}).
 \end{table}
 
 
@@ -168,7 +164,7 @@ All metrics are single-seed ($s{=}42$); the detection round is the
 first round at which every coalition member has been slashed.
 
 \begin{table*}[t]
-\caption{Coalition robustness ($n{=}10$ clients, CIFAR-10,
+\caption{Coalition Robustness on CIFAR-10 ($n{=}10$ clients,
 $\alpha_D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at
 which all $m$ coalition members are slashed; ``none'' = the coalition
 was never slashed within 50 rounds; ``--'' = method has no slashing
@@ -267,7 +263,7 @@ $10.00\%$ accuracy at $m{=}2$ and $9.94\%$ at $m{=}3$ while the
 coalition extracts $1.86\times$ and $1.54\times$ its proportional
 share: the self-amplification of Lemma~\ref{lem:amplification}
 compounds when several clients inflate together.
-Median-clip removes the over-reward ($0.79\times$ and $0.82\times$)
+Coupled-MC removes the over-reward ($0.79\times$ and $0.82\times$)
 but recovers only part of the accuracy, and Multi-Krum is
 substantially stronger on this attack at both sizes, $61.94\%$ and
 $63.15\%$ against $28.25\%$ and $22.38\%$, at $0.00\times$
@@ -275,10 +271,10 @@ over-reward.
 Under coalition LabelFlip the comparison is mixed: Coupled-max attains the
 best GT-Fairness at both sizes ($0.954$ and $0.949$) and keeps
 over-reward below one, while Multi-Krum again leads on accuracy.
-The honest reading is that stake-and-slash deters coalitions that
-\emph{withhold} work, for which the score collapses and the threshold
-fires, but not coalitions that \emph{inflate} work, for which the score
-rises and the threshold is never crossed.
+Stake-and-slash therefore deters coalitions that withhold work, for
+which the score collapses and the threshold fires, but not coalitions
+that inflate work, for which the score rises and the threshold is never
+crossed.
 Under this coupled rule, which aggregates unclipped updates,
 Byzantine-robust aggregation is the stronger defence against
 coordinated gradient inflation; with the update clipping of the final
@@ -413,9 +409,10 @@ FairPoC    & 74.8 & 0.971 & 74.4 & 0.974 & 75.6 & 0.975 \\
 
 Table~\ref{tab:env} lists the hardware and software behind every
 result.
-All federated training and every replay ran on the CPU; the gas
+Federated training ran on the GPU, and the replays and the score
+recomputation timed in the main text on the CPU; the gas
 figures of Table~\ref{tab:gas} were measured on a fresh local node for
-each run, and the semantic and EIP-20 checks of
+each run, and the semantic and ERC-20 checks of
 Section~\ref{sec:contract_verification} passed in the same runs.
 
 \begin{table}[h]
@@ -429,10 +426,11 @@ Section~\ref{sec:contract_verification} passed in the same runs.
 \textbf{Component} & \textbf{Version or specification} \\
 \hline
 Processor        & Intel Core i7-12700KF, 12 cores, 20 threads \\
+GPU              & NVIDIA GeForce RTX 4070 Ti SUPER, 16 GB \\
 Memory           & 64 GB \\
 Operating system & Windows 11 Pro \\
 Language         & Python 3.10.11 \\
-Learning         & PyTorch 2.6.0, torchvision 0.21.0 (CPU) \\
+Learning         & PyTorch 2.6.0 (CUDA 12.4), torchvision 0.21.0 \\
 Numerics         & NumPy 2.2.6, SciPy 1.15.3 \\
 Smart contract   & Solidity 0.8.20, optimiser disabled \\
 Compiler driver  & py-solc-x 2.0.5 \\
@@ -466,8 +464,8 @@ the contract:
         aggregator address can call \texttt{submitAndSettle()}.
   \item \textbf{Staked recipients only.} Every scored address holds
         a stake for the round, so the aggregator cannot pay an address
-        that did not stake, a blacklisted client, itself, or one client
-        twice.
+        that did not stake, a blacklisted client, its own address, or
+        one client twice.
 \end{enumerate}
 
 \subsection{External-Call Surface}
@@ -504,7 +502,7 @@ each a storage write and an event with no callback to either party,
 so a holder moving tokens out of the federation cannot re-enter
 settlement and a contract-typed holder gains no execution during it.
 The guarantee would be lost only by adopting a token standard with
-recipient hooks, EIP-777 among them, which we do not.
+recipient hooks, ERC-777 among them, which we do not.
 
 \subsection{Static Analysis: Slither}
 
@@ -542,8 +540,9 @@ from \texttt{balances[aggregator]} and adds slashed stakes to a local
 The total distributed in \texttt{\_distribute()} equals
 \texttt{rewardPool + slashPool} distributed proportionally, so the sum
 of all balances is conserved.
-(We do not prove exact distribution due to integer rounding, but the
-total distributed is $\leq$ \texttt{rewardPool + slashPool}.)
+Integer rounding leaves fewer than $n$ units undistributed
+(Proposition~\ref{prop:conservation}, proved in
+Section~\ref{sec:settle_proofs}).
 \hfill$\square$
 
 \textbf{P3 (No reentrancy).}
@@ -580,10 +579,8 @@ again by P1.
 \label{appendix:coalition}
 
 Let a coalition $\mathcal{M} = \{a_1, \ldots, a_m\}$ adopt the same
-deviation in the same round, with the honest set
-$\mathcal{H} = \mathcal{C} \setminus \mathcal{M}$ and, as in
-Theorem~\ref{thm:nash}, each member's payoff compared with its own
-honest payoff.
+deviation in the same round, with, as in Theorem~\ref{thm:nash}, each
+member's payoff compared with its own honest payoff.
 
 \begin{theorem}[Coalition Unprofitable Deviations]
 \label{thm:coalition}
@@ -917,15 +914,15 @@ periods from a federated gradient norm,
 \end{equation}
 in R3T's notation, classifying round $t$ as critical when the relative
 change $(\mathrm{FGN}(t)-\mathrm{FGN}(t{-}1))/\mathrm{FGN}(t{-}1)$ reaches
-$\tau$.
-We implemented \eqref{eq:fgn} with $\tau = 0.05$, the value shipped in
+$\tau_{\mathrm{CLP}}$.
+We implemented \eqref{eq:fgn} with $\tau_{\mathrm{CLP}} = 0.05$, the value shipped in
 R3T's public implementation, since the paper states that the threshold
 is determined empirically but gives no value, and ran it on CIFAR-10 at
 $\alpha_D = 0.1$ over 40 rounds, first with ten honest clients and then
 with one of the ten replaced by an attacker, over seeds 42, 123 and 456.
 Without an adversary the detector is well behaved: after round~10 the
 relative change of FGN fluctuates with a standard deviation of $0.0093$,
-so $\tau$ sits $5.4$ standard deviations above it and no post-warm-up
+so $\tau_{\mathrm{CLP}}$ sits $5.4$ standard deviations above it and no post-warm-up
 round in any seed is classified critical.
 
 Because the test compares consecutive rounds rather than an absolute
@@ -934,12 +931,12 @@ open past the true critical phase.
 Table~\ref{tab:clp} compares four adversarial arms: a constant scale, a
 geometrically growing scale, an adaptive scale solved each round as the
 smallest that keeps the round critical, and the adaptive arm under
-median-clip normalisation.
+median clipping.
 A constant inflation leaves the relative change unchanged and triggers
 nothing, so the effect comes from ramping.
 The adaptive attacker held the window open in every post-warm-up round
 of every seed and inflated the bonus budget by $28.6\%$ at a peak scale
-of $12.8\times$, and median-clip normalisation removed the extension
+of $12.8\times$, and median clipping removed the extension
 entirely, with accuracy within noise of the attack-free arm.
 However, the attack is conspicuous, taking accuracy from $69.7\%$ to
 $9.9\%$, so the bonus channel can be drained only by an adversary
@@ -972,13 +969,13 @@ Ramped scale           & 28.7$\pm$1.2 & 1.191$\times$ & 115
 Adaptive      & 39.0 of 39 & 1.286$\times$
                        & 12.8$\pm$0.2 & 9.9$\pm$0.3 \\
 \hline
-Adaptive + median-clip & 0.0          & 1.000$\times$ & 1.0
+Adaptive + median clip & 0.0          & 1.000$\times$ & 1.0
                        & 69.8$\pm$0.5 \\
 \hline
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item CIFAR-10, $\alpha_D{=}0.1$, 40 rounds, one attacker among ten clients, $\tau{=}0.05$, mean $\pm$ standard deviation over seeds 42, 123 and 456. CLP rnds: rounds classified critical; Drain: bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction.
+\item CIFAR-10, $\alpha_D{=}0.1$, 40 rounds, one attacker among ten clients, $\tau_{\mathrm{CLP}}{=}0.05$, mean $\pm$ standard deviation over seeds 42, 123 and 456. CLP rnds: rounds classified critical; Drain: bonus budget relative to the attack-free arm. Counts exclude round~1, which every arm classifies critical by construction.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
