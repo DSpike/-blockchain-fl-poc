@@ -296,17 +296,23 @@ smart contract rather than by a trusted coordinator.
 \subsection{Incentive Mechanisms and Fairness in FL}
 
 Auction-based mechanisms, surveyed by Zhan et
-al.~\cite{zhan2021incentive}, let clients bid for payment and the
-server select a cost-minimising subset, and Ding et
-al.~\cite{ding2020optimal} apply contract theory to clients holding
-multi-dimensional private information, designing a menu that induces
-truthful reporting.
-Both families are principled, and both assume a trustworthy server to
-evaluate bids and enforce payment, which is the assumption we remove by
-moving enforcement on chain.
-Kang et al.~\cite{kang2019incentive} instead maintain server-side
-reputation and recruit selectively on it, deterring poor contributors
-by withholding future work rather than by penalising them now.
+al.~\cite{zhan2021incentive}, let clients bid for payment and the server
+select a cost-minimising subset, while contract-based ones offer a menu
+that induces truthful reporting, which Ding et
+al.~\cite{ding2020optimal} design for multi-dimensional private
+information and Xu et al.~\cite{xu2026longterm} extend with a
+better-paid long-term contract for clients of high reputation. Both
+families assume a trustworthy server to enforce payment, an assumption
+we remove by settling on chain. Kang et al.~\cite{kang2019incentive}
+recruit selectively on reputation, withholding future work from poor
+contributors rather than penalising them now, and Jain et
+al.~\cite{jain2026maddpg} settle the outcome of a Stackelberg game on a
+blockchain. The signals differ from ours: reputation
+in~\cite{xu2026longterm} rises as an update shrinks, and the reward
+in~\cite{jain2026maddpg} falls as a client's label distribution departs
+from the global one. Under non-IID data the update norm grows with a
+client's data volume (Section~\ref{subsec:gradnorm}), so we reward it,
+up to the median of the round.
 
 Two recent schemes sit closest to this work in design.
 TFFL~\cite{rashid2025tffl} couples reputation-based consensus with a
@@ -334,15 +340,16 @@ updates themselves.
 
 A design choice shared by score-based schemes has received less
 attention: the score that decides whether an update enters the model
-also decides what its sender is paid.
-In CFFL~\cite{lyu2020cffl}, a client whose reputation falls below a
-third of an equal share is excluded from the reputable set and from
-every later reward, and the reputation is sharpened each round through
-a hyperbolic sine of its accumulated value.
-Under strongly non-IID data that feedback concentrates reward on a few
-clients (Section~\ref{subsec:clean}).
-In our work the outlier filter decides only aggregation, and payment is
-withheld only from clients that the slash rule removes.
+also decides what its sender is paid. In CFFL~\cite{lyu2020cffl}, a
+client whose reputation falls below a third of an equal share is
+excluded from the reputable set and from every later reward, and under
+strongly non-IID data the reward concentrates on a few clients
+(Section~\ref{subsec:clean}). Kasyap et al.~\cite{kasyap2023pois} set a
+client's score to zero in any round in which its feature attributions
+are outlying, and the resulting reputation both selects the updates to
+aggregate and serves as the basis for incentives. In our work the
+outlier filter decides only aggregation, and payment is withheld only
+from clients that the slash rule removes.
 
 Fairness itself admits several criteria, among them proportionality,
 Pareto-optimality and equitability~\cite{song2019profit}.
@@ -425,6 +432,8 @@ deviations are unprofitable.
 \hline
 \cite{tastan2024shapfed} & IJCAI & 2024 & -- & \ec$^{m}$ & \ec$^{m}$ & -- & \ec & -- \\
 \hline
+\cite{xu2026longterm} & IEEE TNSM & 2026 & -- & \fc & \ec & -- & \ec & \hc \\
+\hline
 \rowcolor{red!12}\multicolumn{9}{|c|}{\textit{Blockchain-based FL}} \\
 \hline
 \cite{behera2021federated} & arXiv & 2021 & \ec & -- & -- & -- & \fc & \ec \\
@@ -433,11 +442,15 @@ deviations are unprofitable.
 \hline
 \cite{poshapley2023} & ICONIP & 2023 & \ec & -- & -- & -- & \hc & \ec \\
 \hline
+\cite{kasyap2023pois} & IEEE TNSM & 2023 & -- & -- & -- & \ec & \fc & \ec \\
+\hline
 \cite{pocl2024} & IEEE Blockchain & 2024 & -- & \fc$^{m}$ & \fc$^{m}$ & \ec & \fc & -- \\
 \hline
 \cite{rashid2025tffl} & IEEE TIFS & 2025 & -- & \ec & -- & -- & \fc & -- \\
 \hline
 \cite{chai2026flare} & Sensors & 2026 & -- & \ec$^{m}$ & \fc$^{m}$ & -- & \fc & -- \\
+\hline
+\cite{jain2026maddpg} & IEEE TNSM & 2026 & \fc & \fc & \ec & -- & \fc & \hc \\
 \hline
 \textbf{FairPoC} & -- & \textbf{2026} & \fc & \fc$^{m}$ & \fc$^{m}$ & \fc & \fc & \hc \\
 \hline
@@ -447,6 +460,8 @@ deviations are unprofitable.
 \item $^{m}$ Measured in Section~\ref{subsec:attacks}; other cells follow
 the mechanism as published. TFFL's reward of Eq.~(20)
 in~\cite{rashid2025tffl} is proportional to the update norm.
+The proofs in~\cite{xu2026longterm} and~\cite{jain2026maddpg} cover the
+choice of contract and of data quantity, not the submitted update.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
