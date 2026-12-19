@@ -389,50 +389,53 @@ deviations are unprofitable.
 
 \begin{table}[t]
 \centering
-\caption{Properties of Contribution-Scoring and Blockchain-Based FL Systems: \protect\fc\ Holds, \protect\hc\ Holds Partially, \protect\ec\ Does Not Hold}
+\caption{Properties of Contribution-Scoring and Blockchain-Based FL Systems}
 \label{tab:positioning}
 \footnotesize
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
 \begin{threeparttable}
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
-\textbf{Work} & \textbf{Venue} & \textbf{Year} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{F6} \\
+\textbf{System} & \textbf{\shortstack{Score\strut\\stays\strut\\distinct\strut}} & \textbf{\shortstack{Scaling\strut\\gains\strut\\nothing\strut}} & \textbf{\shortstack{Zero\strut\\update\strut\\unpaid\strut}} & \textbf{\shortstack{Filtered\strut\\client\strut\\paid\strut}} & \textbf{\shortstack{On-\strut\\chain\strut}} & \textbf{\shortstack{Honest\strut\\play\strut\\proved\strut}} \\
 \hline
-\rowcolor{red!12}\multicolumn{9}{|c|}{\textit{Contribution scoring and incentives in FL}} \\
+\multicolumn{7}{|l|}{Contribution scoring and incentives, settled off chain} \\
 \hline
-\cite{lyu2020cffl} & LNCS & 2020 & -- & \fc$^{m}$ & \ec$^{m}$ & \ec & \ec & -- \\
+CFFL~\cite{lyu2020cffl} & -- & \fc$^{m}$ & \ec$^{m}$ & \ec & \ec & -- \\
 \hline
-\cite{gradient_driven_fairness2021} & NeurIPS & 2021 & \fc & \fc & -- & -- & \ec & \ec \\
+CGSV~\cite{gradient_driven_fairness2021} & \fc & \fc & -- & -- & \ec & \ec \\
 \hline
-\cite{liu2022gtg} & ACM TIST & 2022 & -- & \fc$^{m}$ & \ec$^{m}$ & -- & \ec & -- \\
+GTG-Shapley~\cite{liu2022gtg} & -- & \fc$^{m}$ & \ec$^{m}$ & -- & \ec & -- \\
 \hline
-\cite{tastan2024shapfed} & IJCAI & 2024 & -- & \ec$^{m}$ & \ec$^{m}$ & -- & \ec & -- \\
+ShapFed~\cite{tastan2024shapfed} & -- & \ec$^{m}$ & \ec$^{m}$ & -- & \ec & -- \\
 \hline
-\cite{xu2026longterm} & IEEE TNSM & 2026 & -- & \fc & \ec & -- & \ec & \hc \\
+Xu et al.~\cite{xu2026longterm} & -- & \fc & \ec & -- & \ec & \hc \\
 \hline
-\rowcolor{red!12}\multicolumn{9}{|c|}{\textit{Blockchain-based FL}} \\
+\multicolumn{7}{|l|}{Blockchain-based systems} \\
 \hline
-\cite{behera2021federated} & arXiv & 2021 & \ec & -- & -- & -- & \fc & \ec \\
+Behera et al.~\cite{behera2021federated} & \ec & -- & -- & -- & \fc & \ec \\
 \hline
-\cite{dong2022flock} & NeurIPS-W & 2022 & \ec & -- & -- & -- & \fc & \ec \\
+FLock~\cite{dong2022flock} & \ec & -- & -- & -- & \fc & \ec \\
 \hline
-\cite{poshapley2023} & ICONIP & 2023 & \ec & -- & -- & -- & \hc & \ec \\
+PoShapley~\cite{poshapley2023} & \ec & -- & -- & -- & \hc & \ec \\
 \hline
-\cite{kasyap2023pois} & IEEE TNSM & 2023 & -- & -- & -- & \ec & \fc & \ec \\
+Kasyap et al.~\cite{kasyap2023pois} & -- & -- & -- & \ec & \fc & \ec \\
 \hline
-\cite{pocl2024} & IEEE Blockchain & 2024 & -- & \fc$^{m}$ & \fc$^{m}$ & \ec & \fc & -- \\
+PoCL~\cite{pocl2024} & -- & \fc$^{m}$ & \fc$^{m}$ & \ec & \fc & -- \\
 \hline
-\cite{rashid2025tffl} & IEEE TIFS & 2025 & -- & \ec & -- & -- & \fc & -- \\
+TFFL~\cite{rashid2025tffl} & -- & \ec & -- & -- & \fc & -- \\
 \hline
-\cite{chai2026flare} & Sensors & 2026 & -- & \ec$^{m}$ & \fc$^{m}$ & -- & \fc & -- \\
+FLARE~\cite{chai2026flare} & -- & \ec$^{m}$ & \fc$^{m}$ & -- & \fc & -- \\
 \hline
-\cite{jain2026maddpg} & IEEE TNSM & 2026 & \fc & \fc & \ec & -- & \fc & \hc \\
+Jain et al.~\cite{jain2026maddpg} & \fc & \fc & \ec & -- & \fc & \hc \\
 \hline
-\textbf{FairPoC} & -- & \textbf{2026} & \fc & \fc$^{m}$ & \fc$^{m}$ & \fc & \fc & \hc \\
+\rowcolor{gray!15}
+\textbf{FairPoC} & \fc & \fc$^{m}$ & \fc$^{m}$ & \fc & \fc & \hc \\
 \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item \textbf{\textit{F1}}: \textit{score stays client-differentiated once accuracy saturates;} \textbf{\textit{F2}}: \textit{scaling an update well beyond the honest range does not raise its sender's payment;} \textbf{\textit{F3}}: \textit{a client returning the global model unchanged is denied payment in any round;} \textbf{\textit{F4}}: \textit{a client excluded from aggregation is still paid;} \textbf{\textit{F5}}: \textit{on-chain enforcement;} \textbf{\textit{F6}}: \textit{honest play proved preferable to named deviations, short of an equilibrium (Theorem~\ref{thm:nash}).} --: not specified in the cited work and not evaluated here.
+\item \fc\ holds, \hc\ holds partially, \ec\ does not hold, -- not specified in the cited work and not evaluated here.
+Score stays distinct: after accuracy saturates. Scaling gains nothing: beyond the honest range. Zero update unpaid: in any round. Filtered client paid: although left out of aggregation. Honest play proved: preferable to named deviations, short of an equilibrium (Theorem~\ref{thm:nash}).
 \item $^{m}$ Measured in Section~\ref{subsec:attacks}; other cells follow
 the mechanism as published. TFFL's reward of Eq.~(20)
 in~\cite{rashid2025tffl} is proportional to the update norm.

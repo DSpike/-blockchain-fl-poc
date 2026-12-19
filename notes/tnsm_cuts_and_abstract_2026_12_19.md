@@ -126,3 +126,9 @@ every dataset) and trim about 0.15 page from the Introduction, for a safety marg
 - Secs. II-A and II-B no longer imply that the chain removes trust in the aggregator's scores.
 - Trade-off figure: GTG-Shapley -348.6 corrected to -338.9. GTG truncates 48 of 1,300 rounds; the paper excludes
   them, whereas review6_clean_locked.py counted them as zero payment. No other rule has such rounds.
+
+## H. Table I redesigned (2026-12-19)
+
+The old layout (F1 to F6 codes, pink group bands, Venue and Year) followed Table I of the R3T paper closely. New layout:
+system names with citations, worded column headings, plain group rows, grey FairPoC row, no venue or year (user's
+choice). All 84 marks are unchanged, checked by script.
