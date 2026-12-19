@@ -231,6 +231,7 @@ The contributions of this paper are as follows.
         attacker up to $1.33$, $1.49$ and $1.50$ equal shares, and
         ShapFed and FLARE trained live end up to $41$ points less
         accurate than FairPoC under the same attack on CIFAR-10
+        because they aggregate updates unclipped
         (Section~\ref{sec:experiments}, Fig.~\ref{fig:tradeoff},
         Table~\ref{tab:confirm}).
 \end{enumerate}
@@ -1875,6 +1876,11 @@ CIFAR-10 seed 9191, and FairPoC's mean accuracy, $75.8\%$, was the
 lowest of the five rules, against $76.1\%$ to $77.2\%$, because the
 bound shortens every update above the median, including the large
 updates of clients with much data.
+The cost comes from the clip rather than the score: clipping lowered
+FedAVG's accuracy on all eight partitions, by $2.0$ points on average
+($p = 0.016$, Holm-corrected over two tests), whereas FairPoC finished
+$0.9$ points above the clipped FedAVG on average, a difference that is
+not significant ($p = 0.055$).
 Under gradient scaling the comparison reverses.
 Trained live on the four attack partitions of
 Section~\ref{subsec:attacks}, ShapFed and FLARE paid the attacker
@@ -2074,7 +2080,8 @@ $m$ updates per round.
 \includegraphics[width=\columnwidth]{figs/fig_coalition_live.pdf}
 \caption{Test accuracy under coalition gradient scaling, three of ten
 clients scaling their updates tenfold, mean of two partitions; the
-inset gives the final accuracy (\%) of each partition seed.}
+table gives the final accuracy of each partition seed. FedAVG + clip
+averages uniformly with the same median-norm clip.}
 \label{fig:coalition_live}
 \end{figure}
 
@@ -2093,6 +2100,11 @@ an inflated update from an honest one at the median; Multi-Krum,
 however, discards a fixed number of updates in every round whether or
 not anyone attacks, which is why it fell below equal payment on clean
 data.
+The clip, not the score, accounts for most of this recovery: FedAVG
+with the same clip finished within $1$ point of FairPoC in three of the
+four runs and $3.9$ points below it in the fourth.
+It pays every client equally, however, so each attacker still collects
+a full share.
 The clip therefore buys protection against coordinated inflation for
 the clean-accuracy cost that Table~\ref{tab:confirm} records.
 

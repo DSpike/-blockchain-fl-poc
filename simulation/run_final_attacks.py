@@ -5,6 +5,7 @@ Methods (each trains live with its own aggregation):
                   (FLAME-style norm bounding of the MODEL update, in addition to the median-clipped score)
   fairpoc_noclip  final rule, raw updates aggregated (the rule as written before the review)
   fedavg          uniform average of all updates, equal payment
+  fedavg_clip     fedavg with every update clipped to the round's median update norm (control, 2026-12-19)
   krum            Multi-Krum (f = number of attackers, at least 1), equal payment among the selected
 Final rule: s = 0.7 ValAcc + 0.3 min(norm, med)/med; s = 0 if norm < 0.01 med (zero-update rule); slash (permanent)
 if s = 0 or (round >= 2 and share < 0.3/n); 2-sigma filter decides aggregation only; aggregation weights and payment
@@ -150,6 +151,9 @@ def run(dataset, seed, attack, m, method, outdir, rounds, num_workers, v2=None, 
             SC.append(s.copy()); U.append(u.copy())
         elif method == "fedavg":
             wa = np.ones(n) / n; aggregate(global_model, local, wa, clip=False); pay = wa
+        elif method == "fedavg_clip":
+            # 2026-12-19 control: uniform weights, every update clipped to the median norm of all n updates
+            wa = np.ones(n) / n; aggregate(global_model, local, wa, clip=True); pay = wa
         elif method == "krum":
             keep = krum_select(local, global_model, n_byzantine=max(1, m))
             wa = keep / keep.sum(); aggregate(global_model, local, wa, clip=False); pay = wa
@@ -214,7 +218,7 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--attack", required=True, choices=["none", "gradscale", "labelflip", "freerider", "noisyfree", "noisemed", "replay"])
     ap.add_argument("--m", type=int, default=1)
-    ap.add_argument("--method", required=True, choices=["fairpoc_clip", "fairpoc_noclip", "fedavg", "krum", "fairpoc_v2",
+    ap.add_argument("--method", required=True, choices=["fairpoc_clip", "fairpoc_noclip", "fedavg", "fedavg_clip", "krum", "fairpoc_v2",
                                                        "shapfed_live", "flare_live"])
     ap.add_argument("--signal", default="loo_loss", choices=["loo_loss", "align"])
     ap.add_argument("--slash", default="cum", choices=["cum", "round"])

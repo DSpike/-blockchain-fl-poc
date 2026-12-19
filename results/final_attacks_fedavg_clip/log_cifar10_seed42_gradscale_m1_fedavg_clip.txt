@@ -1,0 +1,6 @@
+  cifar10 s42 gradscale m1 fedavg_clip round  10 | acc 0.4139 | attacker share x n 1.00
+  cifar10 s42 gradscale m1 fedavg_clip round  20 | acc 0.5109 | attacker share x n 1.00
+  cifar10 s42 gradscale m1 fedavg_clip round  30 | acc 0.5664 | attacker share x n 1.00
+  cifar10 s42 gradscale m1 fedavg_clip round  40 | acc 0.5925 | attacker share x n 1.00
+  cifar10 s42 gradscale m1 fedavg_clip round  50 | acc 0.6561 | attacker share x n 1.00
+saved results/final_attacks_fedavg_clip\cifar10_seed42_gradscale_m1_fedavg_clip.npz

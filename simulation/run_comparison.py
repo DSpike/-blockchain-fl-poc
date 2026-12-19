@@ -108,6 +108,14 @@ def run_method(method, clients, global_model, val_loader,
         weights = np.ones(n) / n
         weighted_fedavg(global_model, local_models, weights)
 
+    elif method == "fedavg_clip":
+        # 2026-12-19 control: uniform weights, every update clipped to the median norm of all n updates
+        keep    = np.ones(n, dtype=bool)
+        weights = np.ones(n) / n
+        g       = flatten_params(global_model)
+        norms   = np.array([(flatten_params(m) - g).norm().item() for m in local_models])
+        _clipped_fedavg(global_model, local_models, weights, norms)
+
     elif method == "valscore":
         val_accs = np.array([evaluate_accuracy(m, val_loader, device)
                              for m in local_models])

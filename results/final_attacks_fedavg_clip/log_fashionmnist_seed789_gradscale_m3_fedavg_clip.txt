@@ -1,0 +1,6 @@
+  fashionmnist s789 gradscale m3 fedavg_clip round  10 | acc 0.8557 | attacker share x n 1.00
+  fashionmnist s789 gradscale m3 fedavg_clip round  20 | acc 0.8742 | attacker share x n 1.00
+  fashionmnist s789 gradscale m3 fedavg_clip round  30 | acc 0.8844 | attacker share x n 1.00
+  fashionmnist s789 gradscale m3 fedavg_clip round  40 | acc 0.8876 | attacker share x n 1.00
+  fashionmnist s789 gradscale m3 fedavg_clip round  50 | acc 0.8911 | attacker share x n 1.00
+saved results/final_attacks_fedavg_clip\fashionmnist_seed789_gradscale_m3_fedavg_clip.npz
