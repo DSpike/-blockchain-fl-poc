@@ -1,7 +1,6 @@
 # TNSM preparation: proposed cuts and abstract (2026-12-19)
 
-Status: PROPOSAL. Nothing in paper_tifs has been changed. Apply only after the venue is
-agreed with Peter and the cuts are approved.
+Status: APPLIED 2026-12-19, after the user chose TNSM. See Section F for the result.
 
 ## Result
 
@@ -105,3 +104,25 @@ our score; drops the attacker pay range 0.63 to 0.80 (kept in the results and co
 
 Revised recommendation: also move those headroom rows (the text already says they are 100% for
 every dataset) and trim about 0.15 page from the Introduction, for a safety margin.
+
+## F. Result after applying
+
+- main.pdf 16 pages, supplement.pdf 9 pages (was 19 and 7); no errors or undefined references.
+- Checked by script: no number and no cited reference was lost between the two documents; moved
+  text is verbatim. One typo fixed in the proof of the norm proposition (limit c_i is nu_i).
+- Section E was too optimistic. With the real text the paper fills page 16 (ends at 16.0), so
+  two biographies do not fit: they need about 0.4 page more. Moving the gas table to the
+  supplement saves about 0.15 to 0.25; the text already gives its key numbers.
+- Open: ask TNSM whether a supplement is accepted and counted; introduction not yet reframed
+  towards service management.
+
+## G. Six review comments applied (2026-12-19)
+
+- Attacker-earnings figure moved to the supplement (now Fig. S2). The paper ends at about 15.7, so two biographies
+  with photos, up to about 110 words each, fit in 16 pages. Supplement: 10 pages.
+- Table IV note now says the criteria were fixed under an earlier ground truth and six wins was then missed by one.
+- Sec. VIII-A: FLTrust trains its reference model on the 2,000 validation samples (confirmed in fl/contribution.py);
+  the old sentence said no model did.
+- Secs. II-A and II-B no longer imply that the chain removes trust in the aggregator's scores.
+- Trade-off figure: GTG-Shapley -348.6 corrected to -338.9. GTG truncates 48 of 1,300 rounds; the paper excludes
+  them, whereas review6_clean_locked.py counted them as zero payment. No other rule has such rounds.

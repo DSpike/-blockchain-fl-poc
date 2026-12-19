@@ -2,7 +2,9 @@
 
 Values are copied from result files produced under the LOCKED ground truth (gamma = 0.5), 26 clean partitions and the
 four logged gradient-scaling runs, all replays on logged trajectories:
-  mean clean kappa        results/review6_clean_locked.txt (table "rule mean median worst")
+  mean clean kappa        results/review6_clean_locked.txt (table "rule mean median worst");
+                          GTG-Shapley: -338.9 from plot_paper_v3.py, truncated rounds excluded as the paper states (review6 counts
+                          them as zero payment, which gave -348.6)
   attacker earnings       results/review8_locked_rescore.txt ("gradscale <rule> earn ..." lines) for the incentive
                           rules; results/review5_pareto.txt lines 99-101 for NormProp, NormOnly, DataSize
 Marker = highest earnings over the four runs (the attacker's best case); vertical bar = lowest to highest.
@@ -30,7 +32,7 @@ D = {
     "PoCL":         (-257.2, [0.00, 0.00, 0.00, 0.00]),
     "CFFL":         (-79.4,  [0.08, 0.06, 0.04, 0.08]),
     "CGSV":         (-148.8, [0.03, 0.09, 0.67, 0.88]),
-    "GTG-Shapley":  (-348.6, [0.00, 0.00, 0.00, 0.00]),
+    "GTG-Shapley":  (-338.9, [0.00, 0.00, 0.00, 0.00]),
     "Raw norm":     (49.6,   None, (2.42, 4.18)),
     "Clipped norm": (24.4,   None, (1.12, 1.16)),
     "Data size":    (17.2,   None, (0.20, 1.21)),
