@@ -584,17 +584,19 @@ and make the slash logic independently verifiable.
 }
 \BlankLine
 \Fn{\textnormal{\texttt{\_classifyAndSlash}}$(\mathcal{C}, \mathbf{s}_{E4}, \tau_s, t)$}{
-  $S \leftarrow \sum_{j \in \mathcal{C}} s_{E4}[j]$;\;
+  $S \leftarrow \sum_{j \in \mathcal{C}} s_{E4}[j]$\;
   $P \leftarrow 0$; $\mathcal{H} \leftarrow \emptyset$\;
   \ForEach{$i \in \mathcal{C}$}{
     \textbf{require} \texttt{staked}$[t][i] > 0$\;
     \uIf{$s_{E4}[i] = 0$ \textbf{or} (\texttt{rounds} $> 0$ \textbf{and}
       $s_{E4}[i] \cdot n < \tau_s \cdot S$)}{
       \texttt{blacklist}$[i] \leftarrow$ \textbf{true};
-      $P \leftarrow P + $ \texttt{staked}$[t][i]$\;
+      $P \leftarrow P + $ \texttt{staked}$[t][i]$;
+      \texttt{staked}$[t][i] \leftarrow 0$\;
     }
     \Else{$\mathcal{H} \leftarrow \mathcal{H} \cup \{i\}$;
-      return \texttt{staked}$[t][i]$ to $i$\;}
+      return \texttt{staked}$[t][i]$ to $i$;
+      \texttt{staked}$[t][i] \leftarrow 0$\;}
   }
   \Return $(\mathcal{H}, P)$\;
 }
@@ -733,9 +735,9 @@ constructor), no subsequent call can change who holds this privilege.
 
 \textbf{P5 (Staked recipients only).}
 Each iteration of \texttt{\_classifyAndSlash()} begins with
-\texttt{require(stakes[c] > 0)}, and \texttt{\_distribute()} pays only
+\texttt{require(staked[t][c] > 0)}, and \texttt{\_distribute()} pays only
 indices that passed it.
-\texttt{stakes[c]} becomes positive only in \texttt{stake()}, which
+\texttt{staked[t][c]} becomes positive only in \texttt{stake()}, which
 rejects a blacklisted sender and the aggregator, and the same iteration
 sets it to zero, whether the stake is confiscated or returned, so a
 second occurrence of $c$ in the list reverts the transaction.
