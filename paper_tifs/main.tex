@@ -475,46 +475,68 @@ the scores themselves are computed by the aggregator.
 \subsection{Architecture Overview and Trust Assumptions}
 \label{subsec:trust}
 
-FairPoC involves three roles: clients, an aggregator, and
-an immutable smart contract deployed on a blockchain compatible with the
-Ethereum Virtual Machine (EVM).
-Clients hold private training data and submit model updates each
-round.
-The aggregator collects updates, computes proof-of-contribution (PoC) scores and submits them
-on chain.
-Given the score vector it submits, settlement is deterministic and
+FairPoC involves three roles (Fig.~\ref{fig:system}): clients holding
+private training data, an aggregator that collects their updates and
+computes proof-of-contribution (PoC) scores, and an immutable smart
+contract on a chain compatible with the Ethereum Virtual Machine (EVM),
+to which the aggregator submits the scores.
+A fixed token supply is minted to the task owner, which runs the
+aggregator and funds each round's pool $R$; the token is worth whatever
+the consortium redeems it for, such as a share of a jointly funded
+training budget, and we do not model its price.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\columnwidth]{figs/fig_system_arch.pdf}
+\caption{FairPoC system architecture: clients holding private data, the
+off-chain aggregator run by the task owner, and the FairPoC contract on
+a consortium chain of QBFT validators. Step numbers follow
+Fig.~\ref{fig:round}.}
+\label{fig:system}
+\end{figure}
+
+Fig.~\ref{fig:round} traces one round in seven steps.
+The outlier filter~(5) decides only which updates enter the next global
+model (Section~\ref{subsec:decouple}), whereas settlement~(6) uses the
+full score vector; the next global model is then the score-weighted
+mean of the filtered updates, each clipped to their median norm~(7).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\columnwidth]{figs/fig_system_v3.pdf}
+\caption{One FairPoC round: (1) stake, (2) download the global model,
+(3) train locally and upload the update, (4) score, (5) filter for
+aggregation, (6) settle on chain, slashing every client whose share
+falls below $\tau_s/n$ and paying the rest in proportion to their
+scores, and (7) aggregate the clipped updates.}
+\label{fig:round}
+\end{figure}
+
+Given the submitted score vector, settlement is deterministic and
 atomic: the round's payout cannot exceed the reward pool plus the
 confiscated stakes (Proposition~\ref{prop:conservation}), every paid
 client receives exactly in proportion to its submitted score
 (Proposition~\ref{prop:proportionality}), only clients holding a stake
-for the round can be scored, the aggregator cannot pay its own address, and no
-allocation can be altered once settled.
-Whether the scores were computed correctly is not attested on chain: an
-aggregator that misreports can move a round's pool among the enrolled
-clients, up to all of it to one client, and can slash an honest client
-by submitting a zero score.
+for the round can be scored, the aggregator cannot pay its own address,
+and no allocation can be altered once settled.
+Whether the scores were computed correctly, however, is not attested on
+chain: an aggregator that misreports can move a round's pool among the
+enrolled clients, up to all of it to one client, and can slash an
+honest client by submitting a zero score.
 We therefore assume that the aggregator computes the scores as
 specified, and the adversary of Section~\ref{subsec:threat} is a
 client.
 Under that assumption the chain adds three things a server-side ledger
 does not: stakes are escrowed by the contract, so a slash moves a stake
 to the other clients and never to the party that decides it; every
-score is logged with a hash of the update it was computed from, so a
-misreport leaves a permanent, checkable record;
-and the allocation is denominated in a standard token that moves
-outside the federation.
-A fixed supply is minted to the task owner, which runs the aggregator
-and funds each round's pool $R$; the token is worth whatever the
-consortium redeems it for, such as a share of a jointly funded training
-budget, and we do not model its price.
+score is logged with hashes of the update, the shared validation set
+and the starting model it was computed from, so a misreport leaves a
+permanent, checkable record; and the allocation is denominated in a
+standard token that moves outside the federation.
 
-Because the score is a deterministic function of the round's starting
-model, the client's update and the shared validation set, misreporting
-is checkable.
-The contract logs, in the settlement transaction, a hash of every
-scored update, of the shared validation set and of the round's starting
-model, so any party holding the data can recompute a score and compare
-it with the one paid.
+Because the score is a deterministic function of these three inputs,
+any party holding the data can recompute a score and compare it with
+the one paid.
 Recomputation took $0.84$ to $4.1$~s per client on four CPU threads, so
 the consortium validators of Section~\ref{subsec:consensus} could
 re-score a round within a challenge window before payment is released,
@@ -525,65 +547,29 @@ client's signature on the hash would expose.
 We implemented and measured the commitments but neither client
 signatures nor the challenge.
 
-As depicted in Fig.~\ref{fig:system}, the three roles interact once
-per round in seven steps.
-\textbf{(1)} Every client that is not blacklisted stakes $\delta$
-tokens with the contract.
-\textbf{(2)} The aggregator broadcasts the global model
-$\theta^{(t-1)}$.
-\textbf{(3)} Each client trains locally for $E$ epochs and returns its
-update $\Delta w_i$.
-\textbf{(4)} The aggregator scores every update with
-\eqref{eq:poc}.
-\textbf{(5)} It applies the outlier filter of
-Section~\ref{subsec:decouple} to decide which updates enter the global
-model, and only that decision.
-\textbf{(6)} It submits the full score vector to the contract, which in
-one transaction slashes and blacklists every client whose normalised
-score falls below $\tau_s/n$ and pays every remaining client in
-proportion to its score, whether or not the filter kept its update.
-\textbf{(7)} The aggregator forms the next global model from the
-filtered updates, weighted by score and clipped to their median norm.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_system_drawio.pdf}
-\caption{FairPoC's one-round workflow: (1) stake with the contract,
-(2) download the global model, (3) train locally and upload the update,
-(4) score, (5) filter for aggregation, (6) settle on chain, and
-(7) aggregate the clipped updates.}
-\label{fig:system}
-\end{figure}
-
 \subsection{Smart Contract Architecture}
 \label{subsec:contract_arch}
 
 The FairPoC contract, written in Solidity, is a fixed-supply ERC-20
 token contract augmented with three FL-specific functions.
-It implements the standard ERC-20 interface in full, with its
-transfer, approval and allowance functions and events, so the tokens
-the mechanism allocates are held in any EVM wallet and move outside
-the federation without custom infrastructure.
-Staked tokens are held by the contract itself rather than in a side
-ledger, so the sum of all balances equals the total supply after
-every call and an explorer reads the true circulating supply at any
-point in a round.
+Because it implements the standard ERC-20 interface in full, the
+allocated tokens are held in any EVM wallet and move outside the
+federation without custom infrastructure; because stakes are held by
+the contract itself rather than in a side ledger, the balances sum to
+the total supply after every call.
 Algorithm~\ref{S-alg:contract} of the supplementary material states the
 three functions as deployed.
 \texttt{stake()} escrows $\delta$ tokens for a future, unsettled round and
 rejects replays, blacklisted senders and the aggregator.
 \texttt{submitAndSettle()}, callable only by the aggregator, takes the
-scores as fixed-point integers ($s_i \times 10^4$) with the hashes of
-each scored update, of the validation set and of the starting model,
-logs them, rejects any scored address without a stake, and in one pass
-slashes every client whose share falls below $\tau_s/n$, testing
-$s_i n < \tau_s S$ so that a common rescaling of the scores changes no
-outcome; the pool $R$ and the confiscated stakes are then divided among
-the remaining clients in the same transaction, each credit emitting an
-ERC-20 transfer event.
+scores as fixed-point integers ($s_i \times 10^4$) together with the
+three hashes, logs them and rejects any scored address without a stake;
+it then settles the round as in Fig.~\ref{fig:round} in one
+transaction, testing $s_i n < \tau_s S$ so that a common rescaling of
+the scores changes no outcome.
 If every scored client is slashed, no client is paid and the round's
 pool remains in the contract.
-\texttt{isBlacklisted()} is a free view function.
+Finally, \texttt{isBlacklisted()} is a free view function.
 
 \subsection{Consensus and Deployment Target}
 \label{subsec:consensus}
@@ -604,17 +590,13 @@ assumption the enrolment step already makes, and it gives
 deterministic finality, so settlement is final in the round that
 produced it rather than probabilistically final some blocks later.
 
-Neither alternative serves as well.
-Proof of work is unsuitable because probabilistic finality would
-leave a slashing decision reversible by reorganisation, and proof of
-stake adds a second, unrelated staking economy on top of the one the
-mechanism defines.
-Neither is required: the contract is plain EVM bytecode over a
-standard ERC-20 base, so the same deployment runs on a consortium
-chain, on a public chain, and on an L2 rollup without modification.
-Gas continues to bound throughput where it carries no price, since a
-consortium chain still sets a block gas limit, and
-Section~\ref{subsec:gas} reports what a round consumes against it.
+The contract itself is plain EVM bytecode and runs unchanged on a public
+chain or an L2 rollup, but there proof of work would leave a slashing
+decision reversible by reorganisation, and proof of stake would add a
+second staking economy to the one the mechanism defines.
+On a consortium chain gas carries no price yet still bounds throughput
+through the block gas limit; Section~\ref{subsec:gas} reports what a
+round consumes against it.
 
 %----------------------------------------------------------------------
 \section{Non-IID-Aware Proof of Contribution}
