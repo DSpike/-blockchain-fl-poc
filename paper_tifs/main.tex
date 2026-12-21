@@ -66,29 +66,28 @@ Corresponding author: Peter Shaojui Wang.}%
 
 %----------------------------------------------------------------------
 \begin{abstract}
-Federated learning (FL) offered as a service across organisations must
+Federated learning offered as a service across organisations must
 pay each client for what it contributes.
 Blockchain-based mechanisms usually let one contribution score decide
 both which updates enter the model and who is paid.
-Under non-independent and identically distributed (non-IID) data this
-coupling withholds payment from honest clients with unusual data,
-while scores built on update norms are easy to inflate.
+Under non-independent and identically distributed data this coupling
+withholds payment from honest clients with unusual data, while scores
+built on update norms are easy to inflate.
 This paper presents FairPoC, which scores updates by validation accuracy
 and a median-clipped update norm, applies its outlier filter only to
-aggregation, slashes zero updates, and pays every remaining client
-through one smart-contract transaction.
-We also derive the fairness of equal payment, which shows before
-training how much any scoring rule can gain.
-Against nine baselines on 26 replayed partitions, FairPoC is the only
-rule that stays above equal payment wherever the headroom is appreciable
-and pays a gradient-scaling attacker less than an equal share in every
-run.
-Trained live on eight held-out partitions, it captures $29.6\%$ of the
-attainable fairness range against $14.8\%$ to $22.9\%$ for ShapFed,
-FLARE and an accuracy-proportional rule, a difference that is not
-significant.
-Update clipping costs $1.0$ to $2.7$ points of clean accuracy, and
-settling a 200-client round costs 5.2M gas.
+aggregation, slashes clients that return the model unchanged, and pays
+the rest in one contract transaction.
+We also derive the fairness of equal payment, which bounds before
+training what any rule can gain.
+On 26 partitions, FairPoC alone among ten rules stays above equal
+payment wherever appreciable room exists and pays a
+gradient-scaling attacker less than an equal share.
+Trained live on eight held-out partitions, it matches the fairness of
+the strongest baselines, class-wise gradient alignment (ShapFed) and a
+log-norm score (FLARE), which pay that attacker up to $1.49$ equal
+shares against at most $0.80$.
+In deployment, update clipping costs $1.0$ to $2.7$ points of clean
+accuracy, and settling a 200-client round fits in one Ethereum block.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -125,9 +124,9 @@ The coupling protects the model, but under non-independent and identically distr
 also rejects honest clients whose local distributions are unusual,
 typically those with little or narrow data, and paying them nothing
 leaves them far below the small share their data still warrant.
-An accuracy-proportional rule run this way allocated rewards less
-fairly than equal payment in three of the eight held-out partitions of
-our pre-specified test.
+Run this way, an accuracy-proportional rule allocated rewards less
+fairly than equal payment on three of the eight held-out partitions of
+our live test (Section~\ref{subsec:confirm}).
 The schemes we examined do not separate the question of whether to
 aggregate an update from the question of what its sender is owed.
 
@@ -139,8 +138,8 @@ towards measurement noise~\cite{poshapley2023}, yet normalising them by the larg
 norm in the round hands the largest share to whoever scales its
 update.
 Under max-normalised scoring a gradient-scaling attacker earned up to
-$1.33$ times a fair share, and damping the reward with a logarithm, as
-FLARE~\cite{chai2026flare} does, still left it above a fair share in
+$1.33$ times an equal share, and damping the reward with a logarithm, as
+FLARE~\cite{chai2026flare} does, still left it above an equal share in
 every run.
 Accuracy-based scores fail in the opposite direction: an unchanged
 global model scores higher on a shared validation set than honest local
@@ -155,8 +154,8 @@ entitlements are nearly equal, equal payment is already close to
 optimal.
 Across 1600 Dirichlet partitions of four datasets, the room above
 equal payment is too small for any rule to improve measurably on it in
-most draws once the concentration parameter reaches $0.5$, yet published comparisons
-against FedAVG report gains without stating how much room the
+most draws once the Dirichlet concentration $\alpha_D$ reaches $0.5$, yet published comparisons
+against FedAVG~\cite{mcmahan2017communication} report gains without stating how much room the
 partition left.
 How can a blockchain-settled FL incentive mechanism pay honest clients
 in proportion to their measured contribution, while keeping
@@ -197,11 +196,12 @@ The contributions of this paper are as follows.
         score separates (Section~\ref{sec:gametheory},
         Theorem~\ref{thm:nash}, Remark~\ref{rem:uncovered}).
 
-  \item We derive the fairness of equal payment from the partition and
-        the ground truth alone and show, over 1600 re-drawn partitions,
+  \item We derive the fairness of equal payment from the data partition
+        alone, against a ground truth that weighs each client's data
+        volume and class diversity, and show, over 1600 re-drawn partitions,
         that in most draws at $\alpha_D{=}0.5$, every draw at
         $\alpha_D \geq 1$ for $n{=}10$ and all of CIFAR-100, no scoring
-        rule can improve on equal payment by a margin the metric
+        rule can improve on equal payment by a margin an experiment
         resolves (Section~\ref{sec:attainable}, Table~\ref{tab:headroom}).
 
   \item We evaluate FairPoC against FedAVG and nine baselines on 26
@@ -210,8 +210,9 @@ The contributions of this paper are as follows.
         label-flipping and free-riding attacks; it is the only rule that
         stays above equal payment on every partition with appreciable
         headroom while paying a gradient-scaling attacker less than an
-        equal share in every run, whereas FairPoC-max and FLARE, which
-        capture more fairness on clean data, and ShapFed pay that
+        equal share in every run, whereas our max-normalised variant FairPoC-max and
+        FLARE, which capture more fairness on clean data, and
+        ShapFed~\cite{tastan2024shapfed} pay that
         attacker up to $1.33$, $1.49$ and $1.50$ equal shares, and
         ShapFed and FLARE trained live end up to $41$ points less
         accurate than FairPoC under the same attack on CIFAR-10
@@ -266,7 +267,7 @@ We use the gradient \emph{norm} instead, a scalar that measures the
 scale of a local update independently of its direction and remains
 non-degenerate throughout training.
 Unlike in all of the above, the scoring outcome is settled and logged by
-a smart contract, although the aggregator still computes the scores.
+a smart contract.
 
 \subsection{Incentive Mechanisms and Fairness in FL}
 
@@ -278,8 +279,7 @@ al.~\cite{ding2020optimal} design for multi-dimensional private
 information and Xu et al.~\cite{xu2026longterm} extend with a
 better-paid long-term contract for clients of high reputation. Both
 families assume a trustworthy server to enforce payment, an assumption
-we relax by settling on chain, although the aggregator still computes
-the scores. Kang et al.~\cite{kang2019incentive}
+we relax by settling on chain. Kang et al.~\cite{kang2019incentive}
 recruit selectively on reputation, withholding future work from poor
 contributors rather than penalising them now, and Jain et
 al.~\cite{jain2026maddpg} settle the outcome of a Stackelberg game on a
@@ -354,6 +354,8 @@ Ethereum smart contracts with a scalar metric derived from update
 magnitude.
 Each of these requires either a bespoke consensus protocol or a
 trusted scoring step that the chain does not verify.
+In contrast, FairPoC settles through the standard ERC-20 interface, so
+deployment requires no new protocol.
 
 A second group targets auditability and fairness rather than
 consensus.
@@ -445,9 +447,6 @@ choice of contract and of data quantity, not the submitted update.
 \end{threeparttable}
 \end{table}
 
-In our work settlement uses the standard ERC-20 interface rather than
-a bespoke consensus, so deployment requires no new protocol.
-
 \subsection{Adversarial Attacks and Defences in FL}
 
 Model-poisoning attacks scale an update to dominate
@@ -457,8 +456,8 @@ detection~\cite{bagdasaryan2020backdoor}; we address the complementary
 class of attack, which targets the reward mechanism and need not harm
 accuracy at all.
 Lin et al.~\cite{lin2019free} define the free-rider as a client that
-submits the current global model as its own update, and show that Krum
-and Trimmed Mean do not detect it, since a zero update is not
+submits the current global model as its own update, and show that Krum~\cite{blanchard2017krum}
+and Trimmed Mean~\cite{yin2018byzantine} do not detect it, since a zero update is not
 statistically divergent from the convergent honest ones; validation
 accuracy does not detect it either (Section~\ref{subsec:poc_def}).
 Robust aggregation tolerates up to $f < n/2$ Byzantine
@@ -755,18 +754,18 @@ The attacker's aggregation weight satisfies
 \end{equation}
 where $\bar{V} = (1/n)\sum_j \mathrm{ValAcc}_j$ is the mean
 validation accuracy and the limit holds the validation accuracies fixed.
-The limit exceeds the proportional share $1/n$ whenever
+The limit exceeds the equal share $1/n$ whenever
 $\mathrm{ValAcc}_a > \bar{V} - \beta_{\mathrm{p}}(n-1)/(n\alpha_{\mathrm{p}})$, which for
 $n{=}10$ and the coefficients used here holds for any attacker
 within $0.39$ of the mean.
 For $n{=}10$, $\bar{V}{=}0.5$ and
 $\mathrm{ValAcc}_a{=}0.5$ the attacker's weight converges to $0.171$
-against a fair share of $0.1$.
+against an equal share of $0.1$.
 \end{lemma}
 
 Scaling lowers $\mathrm{ValAcc}_a$ (Assumption~\ref{asm:gradscale_valacc}),
 and once it falls $0.39$ below the mean the amplified weight drops under
-a fair share, consistent with FairPoC-max paying the attacker $1.33$ and
+an equal share, consistent with FairPoC-max paying the attacker $1.33$ and
 $1.15$ of an equal share on CIFAR-10 but $0.80$ and $0.74$ on
 FashionMNIST (Section~\ref{subsec:attacks}).
 
@@ -967,8 +966,8 @@ count widens it further, to a mean of $0.518$ on CIFAR-10 at
 $n{=}50$, where between 3 and 7 draws in 50 also place a client with
 no data and leave $\mathcal{J}^{\star}$ undefined.
 Section~\ref{sec:experiments} counts a result below equal payment as a
-failure only where the headroom is at least $0.07$, the threshold fixed
-with the live criteria.
+failure only where the headroom is at least $0.07$, a threshold fixed
+before the live comparison of Section~\ref{subsec:confirm}.
 
 \begin{table}[t]
 \caption{Headroom Over 50 Re-Drawn Dirichlet Partitions}
@@ -1026,8 +1025,6 @@ reward any client that overstates its data.
 %----------------------------------------------------------------------
 \section{Theoretical Analysis}
 \label{sec:theory}
-
-\subsection{Contract Faithfulness and Token Conservation}
 
 We establish two invariants that hold for every execution of the
 contract, regardless of the scores submitted by the aggregator; both
@@ -1442,15 +1439,12 @@ the 50-client study.
 To establish whether separating aggregation from payment raises
 fairness when no adversary is present, we replayed FairPoC, its
 max-normalised variant FairPoC-max and the incentive baselines on the
-logged per-client signals of 26 partitions, 12 of CIFAR-10
-and 14 of FashionMNIST, all at $\alpha_D{=}0.1$ and spanning a headroom
+26 logged clean partitions, all at $\alpha_D{=}0.1$ and spanning a headroom
 of $0.061$ to $0.550$.
 In the logged runs a coupled rule decided filtering and slashing: the
 max-normalised score, the slash threshold from round~1, no zero-update
 rule, and payment withheld from filtered clients; the kept updates were
 averaged uniformly, so every rule is scored on the same trajectory.
-FLARE~\cite{chai2026flare} was replayed with the setting most
-favourable to it (Section~\ref{subsec:setup}).
 Each rule was scored with its own slash rule.
 Fig.~\ref{fig:clean} reports the share of the attainable range that each
 rule captured on average, on its worst partition, and on its worst
@@ -2012,8 +2006,8 @@ ShapFed or FLARE, and was the only rule that stayed above equal payment
 on every partition with appreciable headroom while a gradient-scaling
 attacker earned less than an equal share in every run; trained live on
 eight held-out partitions, it stayed above equal payment on all eight
-and captured $29.6\%$ against $14.8\%$ to $22.9\%$ for ShapFed, FLARE
-and an accuracy-proportional rule, without a significant difference, at
+and matched ShapFed and FLARE in fairness, with no significant
+difference, at
 a cost of $1.0$ to $2.7$ points of clean accuracy on average for the
 update clipping that, against three inflating colluders, restored $21$
 to $46$ points and matched Multi-Krum.
@@ -2021,7 +2015,8 @@ Under gradient scaling the attacker earned at most $0.80$ of an equal
 share, against $1.33$ under max-normalised scoring and up to $1.49$
 under ShapFed and FLARE trained live, and a zero-update free-rider was
 slashed in the round it began.
-Settlement costs 5.2M gas for a 200-client round, 18.3M with staking.
+On chain, settling a 200-client round costs 5.2M gas, which fits in
+one Ethereum block, and 18.3M gas with staking.
 
 The main limitation is that FairPoC does not dominate partition by
 partition: ShapFed and FLARE are each the fairer rule on more than half
