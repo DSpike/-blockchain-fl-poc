@@ -13,6 +13,13 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{amsthm}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\IEEEbiography}%
+  {\vskip \@IEEEBIOskipN plus 1fil minus 0\baselineskip}%
+  {\vskip \@IEEEBIOskipN minus 0\baselineskip}%
+  {}{}
+\makeatother
 \usepackage{xr}
 \externaldocument[S-]{supplement}
 \usepackage[colorlinks=true,citecolor=green!50!black,linkcolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
@@ -1998,5 +2005,14 @@ author and will be released in a public repository on publication.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figs/Derara.jpg}}]{Derara Senay Shanka}
+is currently pursuing the Ph.D. degree with the Department of Computer Science and Information Engineering, National Taiwan University of Science and Technology, Taipei, Taiwan. He received the M.Sc. degree in Electrical Engineering (specializing in Computer Engineering) from Addis Ababa University, Ethiopia, and the B.Sc. degree in Electrical Engineering from Haramaya University, Ethiopia. His research interests include cybersecurity and AI for IoT/IIoT and Cyber-Physical Systems, Blockchain Technology, and Hardware Security.
+\end{IEEEbiography}
+\makeatletter\def\@IEEEBIOskipN{8pt}\makeatother
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figs/professor.jpg}}]{Peter Shaojui Wang}
+received the Ph.D. degree in Computer Science and Information Engineering from National Taiwan University, Taipei, Taiwan. He served as a Senior Researcher at Chunghwa Telecom Research Institute from 2008 to 2022 and as an Adjunct Assistant Professor at National Chengchi University from 2018 to 2022. He is currently an Assistant Professor with the Department of Computer Science and Information Engineering, National Taiwan University of Science and Technology. His research interests include anonymity and privacy, network security, machine learning, and data mining.
+\end{IEEEbiography}
+\vfill
 
 \end{document}
