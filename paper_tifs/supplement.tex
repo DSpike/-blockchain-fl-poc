@@ -558,32 +558,40 @@ and make the slash logic independently verifiable.
 \caption{Settlement logic of the FairPoC contract}
 \label{alg:contract}
 \SetKwInOut{State}{State}
-\State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{staked[i]};
+\State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{deadline[t]};
+       \texttt{count[t]}; \texttt{staked[i]}; \texttt{round[i]};
        \texttt{blacklist[i]}; \texttt{settled[t]}; \texttt{rounds}}
 \BlankLine
 \SetKwProg{Fn}{Function}{:}{}
 \Fn{\textnormal{\texttt{fundRound}}$(t, R)$}{
   \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}\;
   \textbf{require} $t \geq$ \texttt{currentRound} \textbf{and}
-    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] = 0$
+    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{deadline}$[t] = 0$
     \textbf{and} $R > 0$\;
   Transfer $R$ from \texttt{aggregator} to the contract;
-    \texttt{pool}$[t] \leftarrow R$\;
+    \texttt{pool}$[t] \leftarrow R$;
+    \texttt{deadline}$[t] \leftarrow \mathrm{block} + W$\;
 }
 \BlankLine
 \Fn{\textnormal{\texttt{stake}}$(t)$}{
   \textbf{require} $t \geq$ \texttt{currentRound} \textbf{and}
-    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] > 0$\;
-  \textbf{require} $\neg$\texttt{blacklist}$[\mathrm{msg.sender}]$\;
+    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] > 0$
+    \textbf{and} $\mathrm{block} \leq$ \texttt{deadline}$[t]$\;
+  \textbf{require} $\neg$\texttt{blacklist}$[\mathrm{msg.sender}]$
+    \textbf{and} \texttt{staked}$[\mathrm{msg.sender}] = 0$\;
   \textbf{require} $\mathrm{msg.sender} \neq$ \texttt{aggregator}\;
   Transfer $\delta$ from $\mathrm{msg.sender}$ to the contract;
-    \texttt{staked}$[\mathrm{msg.sender}] \leftarrow$ \texttt{staked}$[\mathrm{msg.sender}] + \delta$\;
+    \texttt{staked}$[\mathrm{msg.sender}] \leftarrow \delta$;
+    \texttt{round}$[\mathrm{msg.sender}] \leftarrow t$;
+    \texttt{count}$[t] \leftarrow$ \texttt{count}$[t] + 1$\;
 }
 \BlankLine
 \Fn{\textnormal{\texttt{submitAndSettle}}$(\mathcal{C}, \mathbf{s}_{E4}, \mathbf{h}, h_V, h_\theta, t)$}{
   \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}\;
   \textbf{require} $\neg$\texttt{settled}$[t]$ \textbf{and}
     \texttt{pool}$[t] > 0$ \textbf{and}
+    $\mathrm{block} \leq$ \texttt{deadline}$[t]$\;
+  \textbf{require} $|\mathcal{C}| =$ \texttt{count}$[t]$ \textbf{and}
     $|\mathcal{C}| = |\mathbf{s}_{E4}| = |\mathbf{h}|$\;
   $R \leftarrow$ \texttt{pool}$[t]$\;
   emit $(t, h_V, h_\theta)$ and, for each $i$, $(i, s_{E4}[i], h_i)$\;
@@ -597,7 +605,8 @@ and make the slash logic independently verifiable.
   $S \leftarrow \sum_{j \in \mathcal{C}} s_{E4}[j]$\;
   $P \leftarrow 0$; $\mathcal{H} \leftarrow \emptyset$\;
   \ForEach{$i \in \mathcal{C}$}{
-    \textbf{require} \texttt{staked}$[i] > 0$\;
+    \textbf{require} \texttt{staked}$[i] > 0$ \textbf{and}
+      \texttt{round}$[i] = t$\;
     \uIf{$s_{E4}[i] = 0$ \textbf{or} (\texttt{rounds} $> 0$ \textbf{and}
       $s_{E4}[i] \cdot n < \tau_s \cdot S$)}{
       \texttt{blacklist}$[i] \leftarrow$ \textbf{true};
@@ -619,6 +628,24 @@ and make the slash logic independently verifiable.
   }
 }
 \BlankLine
+\Fn{\textnormal{\texttt{reclaimStake}}$(t)$}{
+  \textbf{require} $\neg$\texttt{settled}$[t]$ \textbf{and}
+    $0 < $ \texttt{deadline}$[t] < \mathrm{block}$\;
+  \textbf{require} \texttt{round}$[\mathrm{msg.sender}] = t$ \textbf{and}
+    \texttt{staked}$[\mathrm{msg.sender}] > 0$\;
+  Return \texttt{staked}$[\mathrm{msg.sender}]$;
+    \texttt{staked}$[\mathrm{msg.sender}] \leftarrow 0$\;
+}
+\BlankLine
+\Fn{\textnormal{\texttt{reclaimPool}}$(t)$}{
+  \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}
+    \textbf{and} $\neg$\texttt{settled}$[t]$ \textbf{and}
+    $0 < $ \texttt{deadline}$[t] < \mathrm{block}$
+    \textbf{and} \texttt{pool}$[t] > 0$\;
+  Return \texttt{pool}$[t]$ to \texttt{aggregator};
+    \texttt{pool}$[t] \leftarrow 0$\;
+}
+\BlankLine
 \Fn{\textnormal{\texttt{isBlacklisted}}$(i)$}{
   \Return \texttt{blacklist}$[i]$ \tcp*{view, no gas}
 }
@@ -629,7 +656,7 @@ and make the slash logic independently verifiable.
 
 We analyse the FairPoC contract through two complementary methods:
 Slither static analysis~\cite{feist2019slither} and manual proof
-of six invariants that must hold for any deployment.
+of eight invariants that must hold for any deployment.
 
 \subsection{Security Properties}
 
@@ -646,12 +673,18 @@ the contract:
   \item \textbf{Aggregator exclusivity.} Only the designated
         aggregator address can call \texttt{submitAndSettle()}.
   \item \textbf{Staked recipients only.} Every scored address holds
-        a stake, so the aggregator cannot pay an address
+        a stake for the round, so the aggregator cannot pay an address
         that did not stake, a blacklisted client, its own address, or
         one client twice.
   \item \textbf{Pool committed before staking.} A round's reward pool
         is escrowed in the contract before any client can stake for
-        that round and cannot be lowered or withdrawn afterwards.
+        that round and cannot be lowered afterwards; only
+        \texttt{reclaimPool()} can return it, once the round's deadline
+        has passed unsettled.
+  \item \textbf{Every staker settled.} A settlement lists every client
+        that staked for the round, each once.
+  \item \textbf{No permanent lock.} If a round is not settled by its
+        deadline, every stake and the pool can be recovered.
 \end{enumerate}
 
 \subsection{External-Call Surface}
@@ -694,9 +727,11 @@ recipient hooks, ERC-777 among them, which we do not.
 
 We analysed the final contract, including the
 zero-update rule, the one-round warm-up, the round checks and the
-escrowed round funding, with
+escrowed round funding, the per-round stakes and the refund path, with
 Slither~\cite{feist2019slither} v0.11.5 (101 detectors, Solidity 0.8.20).
-It reports no high-, medium- or low-severity finding.
+It reports no high-, medium- or low-severity finding; the settlement
+deadline is counted in blocks rather than timestamps, so no comparison
+depends on a value a validator can shift.
 The single informational finding concerns known issues of the 0.8.20
 compiler (verbatim assembly blocks, argument evaluation order under
 inlining, selector side effects), none of which the contract uses.
@@ -708,7 +743,7 @@ in the slash threshold, since replaced by the scale-invariant test;
 
 \subsection{Manual Invariant Proof}
 
-We prove the five security properties stated in
+We prove the eight security properties stated in
 Section~\ref{sec:contract_verification} by inspection of the contract
 state machine.
 
@@ -762,15 +797,36 @@ again by P1.
 
 \textbf{P6 (Pool committed before staking).}
 \texttt{fundRound()} is guarded by \texttt{onlyAggregator} and
-requires \texttt{roundPool[t] == 0}, so a round's pool is written once
-and cannot be lowered or withdrawn; no other function writes
-\texttt{roundPool}.
+requires \texttt{settleDeadline[t] == 0}, so a round's pool is written
+once and cannot be lowered; the only other function that writes
+\texttt{roundPool} is \texttt{reclaimPool()}, which requires the
+round's deadline to have passed unsettled.
 \texttt{stake()} requires \texttt{roundPool[t] > 0}, so every stake for
 round $t$ is committed against a pool already held by the contract, and
 \texttt{submitAndSettle()} requires the same and distributes exactly
 \texttt{roundPool[t]} plus the confiscated stakes.
 Nine checks of these rules, run on the deployed contract alongside the
 earlier ones, all passed.
+\hfill$\square$
+
+\textbf{P7 (Every staker settled).}
+\texttt{stake()} increments \texttt{stakerCount[t]} once per client,
+since a client whose stake is outstanding cannot stake again.
+Each client in the settlement list must hold the stake for round $t$,
+which its first visit clears, so a repeated client reverts the
+transaction, and \texttt{submitAndSettle()} requires the list to be as
+long as \texttt{stakerCount[t]}, so no staker can be left out.
+\hfill$\square$
+
+\textbf{P8 (No permanent lock).}
+After a round's deadline, \texttt{submitAndSettle()} and
+\texttt{stake()} revert for that round, so its stakes and pool can no
+longer change.
+\texttt{reclaimStake()} returns each outstanding stake once and
+\texttt{reclaimPool()} returns the pool once, and \texttt{fundRound()}
+cannot reopen the round because its deadline is already set.
+Seventeen checks of P7 and P8 on the deployed contract passed, 45 checks
+in all.
 \hfill$\square$
 
 %----------------------------------------------------------------------

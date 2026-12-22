@@ -521,8 +521,11 @@ lowered afterwards, and the round's payout cannot exceed that pool plus
 the confiscated stakes (Proposition~\ref{prop:conservation}).
 Every paid client receives exactly in proportion to its submitted score
 (Proposition~\ref{prop:proportionality}).
-Only clients holding a stake can be scored, and settlement returns or
-confiscates each scored client's whole stake.
+Only clients holding a stake for the round can be scored, every one of
+them must be, and settlement returns or confiscates each scored
+client's whole stake.
+If the aggregator does not settle a round by its deadline, every client
+recovers its stake and the task owner its pool.
 The aggregator cannot pay its own address, and no allocation can be
 altered once settled.
 The scores are computed off chain, and we assume that the aggregator
@@ -558,25 +561,31 @@ the challenge are left to future work (Section~\ref{sec:limitations}).
 \label{subsec:consensus}
 
 The FairPoC contract, written in Solidity, is a fixed-supply ERC-20
-token contract augmented with four FL-specific functions.
+token contract augmented with six FL-specific functions.
 Because stakes are held by the contract itself rather than in a side
 ledger, the balances sum to the total supply after every call.
-Algorithm~\ref{S-alg:contract} of the supplementary material states the
-four functions as deployed.
+Algorithm~\ref{S-alg:contract} of the supplementary material states them as deployed.
 \texttt{fundRound()}, callable only by the aggregator, escrows a round's
-pool $R$ once.
-\texttt{stake()} accepts $\delta$ tokens only for a funded, unsettled
-round, so the pool is fixed before any client commits a stake, and it
-rejects blacklisted senders and the aggregator.
+pool $R$ once and opens a settlement window of 7{,}200 blocks, about a
+day.
+\texttt{stake()} accepts $\delta$ tokens only while a funded round's
+window is open, so the pool is fixed before any client commits a stake.
+It records the round the stake is for and rejects blacklisted senders,
+the aggregator and any client whose previous stake is still
+outstanding.
 \texttt{submitAndSettle()}, callable only by the aggregator, takes the
 scores as fixed-point integers ($s_i \times 10^4$) together with the
-three hashes, logs them and rejects any scored address without a stake.
+three hashes, logs them, and requires the list to contain every client
+that staked for the round, each exactly once.
 It then settles the round from the escrowed pool as in
 Fig.~\ref{fig:round} in one transaction; the slash test is written as
 $s_i n < \tau_s S$ so that a common rescaling of the scores changes no
 outcome.
 If every scored client is slashed, no client is paid and the round's
 pool remains in the contract.
+If a round's window closes unsettled, \texttt{reclaimStake()} returns
+each client's stake and \texttt{reclaimPool()} returns the pool to the
+task owner, so no tokens stay locked when the aggregator stops.
 Finally, \texttt{isBlacklisted()} is a free view function.
 
 The contract inherits the consensus of its host chain, and its
@@ -1788,11 +1797,11 @@ client list.
 A 200-client settlement fits in a single Ethereum block and well inside
 the block limit a consortium chain sets for itself.
 Over a full round, with the pool funded once and every client staking,
-FairPoC costs about 94k gas per client.
+FairPoC costs about 126k gas per client.
 Most of that is the stake, renewed every round; a bond posted once at
-enrolment would cut the per-client cost to under a third.
-The update-hash commitments of Section~\ref{subsec:contract_arch} add
-under $5\%$ to each settlement.
+enrolment would cut the per-client cost to under a quarter.
+Reclaiming a stake or the pool after a missed deadline costs less than
+staking.
 
 The dollar figures price a mainnet transaction and are an upper bound:
 on the consortium chain of Section~\ref{subsec:consensus} gas bounds
@@ -1813,36 +1822,40 @@ at the scales evaluated here.
 \textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
 \textbf{ETH} & \textbf{USD} \\
 \hline
-\texttt{deploy}          & --  & 2{,}474{,}400 & 0.0742 & 222.70 \\
+\texttt{deploy}          & --  & 3{,}047{,}750 & 0.0914 & 274.30 \\
 \hline
-\texttt{fundRound}       & --  &    62{,}782   & 0.0019 &   5.65 \\
+\texttt{fundRound}       & --  &    85{,}179   & 0.0026 &   7.67 \\
 \hline
-\texttt{stake}           & 1   &    67{,}661   & 0.0020 &   6.09 \\
+\texttt{stake}           & 1   &    97{,}218   & 0.0029 &   8.75 \\
 \hline
-\texttt{transfer}        & --  &    52{,}190   & 0.0016 &   4.70 \\
+\texttt{transfer}        & --  &    52{,}146   & 0.0016 &   4.69 \\
 \hline
-\texttt{approve}         & --  &    46{,}708   & 0.0014 &   4.20 \\
+\texttt{approve}         & --  &    46{,}731   & 0.0014 &   4.21 \\
+\hline
+\texttt{reclaimStake}    & 1   &    43{,}670   & 0.0013 &   3.93 \\
+\hline
+\texttt{reclaimPool}     & --  &    36{,}589   & 0.0011 &   3.29 \\
 \hline
 \texttt{isBlacklisted}   & --  &        0      & 0      &   0 \\
 \hline
-\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   323{,}638 & 0.0097 &  29.13 \\
+\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   353{,}636 & 0.0106 &  31.83 \\
 \cline{2-5}
-& 25  &   726{,}373 & 0.0218 &  65.37 \\
+& 25  &   794{,}723 & 0.0238 &  71.53 \\
 \cline{2-5}
-& 50  & 1{,}348{,}132 & 0.0404 & 121.33 \\
+& 50  & 1{,}480{,}566 & 0.0444 & 133.25 \\
 \cline{2-5}
-& 100 & 2{,}628{,}930 & 0.0789 & 236.60 \\
+& 100 & 2{,}889{,}280 & 0.0867 & 260.04 \\
 \cline{2-5}
-& 200 & 5{,}190{,}530 & 0.1557 & 467.15 \\
+& 200 & 5{,}706{,}868 & 0.1712 & 513.62 \\
 \hline
-Round, FairPoC           & 200 & 18{,}785{,}512 & 0.5636 & 1{,}690.70 \\
+Round, FairPoC           & 200 & 25{,}235{,}647 & 0.7571 & 2{,}271.21 \\
 \hline
 Round, FedAvg            & 200 & N/A & N/A & N/A \\
 \hline
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item Settlement fits $G(n) = 74{,}287 + 25{,}574\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
+\item Settlement fits $G(n) = 78{,}684 + 28{,}134\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
