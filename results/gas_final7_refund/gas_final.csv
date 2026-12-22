@@ -1,0 +1,15 @@
+contract,function,n,gas,eth_30gwei,usd_3k
+FairPoCERC20_final,deploy,,3047750,0.091432,274.30
+FairPoCERC20_final,transfer,,52146,0.001564,4.69
+FairPoCERC20_final,approve,,46731,0.001402,4.21
+FairPoCERC20_final,submitAndSettle_warmup,3,208838,0.006265,18.80
+FairPoCERC20_final,reclaimStake,,43670,0.001310,3.93
+FairPoCERC20_final,reclaimPool,,36589,0.001098,3.29
+FairPoCERC20_final,submitAndSettle,10,353636,0.010609,31.83
+FairPoCERC20_final,submitAndSettle,25,794723,0.023842,71.53
+FairPoCERC20_final,submitAndSettle,50,1480566,0.044417,133.25
+FairPoCERC20_final,submitAndSettle,100,2889280,0.086678,260.04
+FairPoCERC20_final,submitAndSettle,200,5706868,0.171206,513.62
+FairPoCERC20_final,fundRound,,85179,0.002555,7.67
+FairPoCERC20_final,stake_per_client_median,,97218,0.002917,8.75
+FairPoCERC20_final,stake_per_client_max,,114318,0.003430,10.29

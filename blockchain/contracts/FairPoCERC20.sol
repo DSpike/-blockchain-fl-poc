@@ -48,6 +48,14 @@ contract FairPoCERC20 {
     // roundsSettled counts completed settlements; the share threshold applies once roundsSettled > 0
     // (one-round warm-up).
     mapping(uint256 => uint256) public roundPool;  // reward pool escrowed by fundRound() before any stake
+    // Each client holds at most one outstanding stake, tagged with its round.
+    // Settlement must list every client that staked for the round, and if
+    // the round is not settled by its deadline, clients and the task owner
+    // reclaim their stakes and the pool.
+    uint256 public constant SETTLE_WINDOW = 7200;     // blocks (one day at 12 s per block)
+    mapping(address => uint256) public stakeRound;     // round of the outstanding stake
+    mapping(uint256 => uint256) public stakerCount;    // clients staked for each round
+    mapping(uint256 => uint256) public settleDeadline; // block number, set once by fundRound()
 
     event Staked(address indexed client, uint256 amount, uint256 round);
     event Rewarded(address indexed client, uint256 amount, uint256 round);
@@ -57,6 +65,8 @@ contract FairPoCERC20 {
     event ScoreSubmitted(address indexed client, uint256 round, uint256 scoreE4, bytes32 updateHash);
     event RoundCommitted(uint256 indexed round, bytes32 valSetHash, bytes32 modelHash);
     event RoundFunded(uint256 indexed round, uint256 amount);
+    event StakeReclaimed(address indexed client, uint256 amount, uint256 round);
+    event PoolReclaimed(uint256 indexed round, uint256 amount);
 
     modifier onlyAggregator() {
         require(msg.sender == aggregator, "Only aggregator");
@@ -110,10 +120,11 @@ contract FairPoCERC20 {
     // withdrawn after clients have committed their stakes.
     function fundRound(uint256 round, uint256 amount) external onlyAggregator {
         require(round >= currentRound && !settled[round], "Round closed");
-        require(roundPool[round] == 0, "Round already funded");
+        require(settleDeadline[round] == 0, "Round already funded");
         require(amount > 0, "Empty pool");
         _move(aggregator, address(this), amount);
         roundPool[round] = amount;
+        settleDeadline[round] = block.number + SETTLE_WINDOW;
         emit RoundFunded(round, amount);
     }
 
@@ -121,11 +132,15 @@ contract FairPoCERC20 {
     function stake(uint256 round) external {
         require(round >= currentRound && !settled[round], "Round closed");
         require(roundPool[round] > 0, "Round not funded");
+        require(block.number <= settleDeadline[round], "Round expired");
         require(!blacklisted[msg.sender], "Client is blacklisted");
         require(msg.sender != aggregator, "Aggregator cannot stake");
+        require(stakes[msg.sender] == 0, "Stake outstanding");
         require(balanceOf[msg.sender] >= STAKE_AMOUNT, "Insufficient balance to stake");
         _move(msg.sender, address(this), STAKE_AMOUNT);
-        stakes[msg.sender] += STAKE_AMOUNT;
+        stakes[msg.sender]     = STAKE_AMOUNT;
+        stakeRound[msg.sender] = round;
+        stakerCount[round]    += 1;
         emit Staked(msg.sender, STAKE_AMOUNT, round);
     }
 
@@ -143,7 +158,8 @@ contract FairPoCERC20 {
             // the aggregator cannot pay an address that did not stake, a
             // blacklisted client (whose stake was confiscated), itself, or
             // the same client twice (its stake is cleared on first visit).
-            require(stakes[clients[i]] > 0, "Client has no stake");
+            require(stakes[clients[i]] > 0 && stakeRound[clients[i]] == round,
+                    "Client has no stake for round");
             // Zero-update rule: the aggregator assigns score 0 to a client
             // whose update norm is below 1% of the round median (paper
             // Eq. zero_rule); a zero score is slashed in every round.
@@ -220,6 +236,11 @@ contract FairPoCERC20 {
         require(!settled[round], "Round already settled");
         uint256 rewardPool = roundPool[round];
         require(rewardPool > 0, "Round not funded");
+        require(block.number <= settleDeadline[round], "Round expired");
+        // Every client that staked for the round is settled exactly once: each
+        // listed client must hold this round's stake, which is cleared on its
+        // first visit, and the list is as long as the round's staker count.
+        require(clients.length == stakerCount[round], "Every staker must be settled");
         require(clients.length == scoresE4.length &&
                 clients.length == updateHashes.length, "Length mismatch");
         // Commitments: the hash of each scored update, of the shared validation set and of the round's starting
@@ -245,6 +266,33 @@ contract FairPoCERC20 {
         roundsSettled += 1;
         settled[round] = true;
         if (round >= currentRound) currentRound = round + 1;
+    }
+
+    // ------------------------------------------------------------ refunds
+    // If the aggregator does not settle a round by its deadline, settlement
+    // is closed for good and every client that staked for it, and the task
+    // owner for the pool, recover their tokens.
+    function _expired(uint256 round) internal view returns (bool) {
+        return !settled[round] && settleDeadline[round] != 0 &&
+               block.number > settleDeadline[round];
+    }
+
+    function reclaimStake(uint256 round) external {
+        require(_expired(round), "Round not expired");
+        require(stakeRound[msg.sender] == round && stakes[msg.sender] > 0, "No stake for round");
+        uint256 amount = stakes[msg.sender];
+        stakes[msg.sender] = 0;
+        _move(address(this), msg.sender, amount);
+        emit StakeReclaimed(msg.sender, amount, round);
+    }
+
+    function reclaimPool(uint256 round) external onlyAggregator {
+        require(_expired(round), "Round not expired");
+        uint256 amount = roundPool[round];
+        require(amount > 0, "No pool");
+        roundPool[round] = 0;
+        _move(address(this), aggregator, amount);
+        emit PoolReclaimed(round, amount);
     }
 
     // ------------------------------------------------------ view helpers
