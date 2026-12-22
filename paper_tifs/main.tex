@@ -552,11 +552,11 @@ standard token that moves outside the federation.
 Because the score is a deterministic function of these three inputs,
 any party holding the data can recompute a score and compare it with
 the one paid.
-Recomputation took $0.84$ to $4.1$~s per client on four CPU threads, so
+Recomputation took $0.7$ to $2.7$~s per client on four CPU threads, so
 the consortium validators of Section~\ref{subsec:consensus} could
 re-score a round within a challenge window before payment is released,
 at the price of receiving the updates
-(Section~\ref{S-sec:recompute} of the supplementary material).
+(Appendix~\ref{S-sec:recompute} of the supplementary material).
 A colluding aggregator could still log a substitute update, which only a
 client's signature on the hash would expose; both the signatures and
 the challenge are left to future work (Section~\ref{sec:limitations}).
@@ -764,8 +764,11 @@ The attacker's aggregation weight satisfies
 where $\bar{V} = (1/n)\sum_j \mathrm{ValAcc}_j$ is the mean
 validation accuracy and the limit holds the validation accuracies fixed.
 The limit exceeds the equal share $1/n$ whenever
-$\mathrm{ValAcc}_a > \bar{V} - \beta_{\mathrm{p}}(n-1)/(n\alpha_{\mathrm{p}})$, which for
-$n{=}10$ and the coefficients used here holds for any attacker
+\begin{equation}
+  \mathrm{ValAcc}_a > \bar{V} - \frac{\beta_{\mathrm{p}}(n-1)}{n\,\alpha_{\mathrm{p}}} ,
+  \label{eq:amp_threshold}
+\end{equation}
+which for $n{=}10$ and the coefficients used here holds for any attacker
 within $0.39$ of the mean.
 For $n{=}10$, $\bar{V}{=}0.5$ and
 $\mathrm{ValAcc}_a{=}0.5$ the attacker's weight converges to $0.171$
@@ -773,8 +776,8 @@ against an equal share of $0.1$.
 \end{lemma}
 
 Scaling lowers $\mathrm{ValAcc}_a$ (Assumption~\ref{asm:gradscale_valacc}),
-and once it falls $0.39$ below the mean the amplified weight drops under
-an equal share, consistent with FairPoC-max paying the attacker $1.33$ and
+and once it violates \eqref{eq:amp_threshold} the amplified weight drops
+under an equal share, consistent with FairPoC-max paying the attacker $1.33$ and
 $1.15$ of an equal share on CIFAR-10 but $0.80$ and $0.74$ on
 FashionMNIST (Section~\ref{subsec:attacks}).
 
@@ -792,7 +795,7 @@ $\beta_{\mathrm{p}} q_a/k$ that drives Lemma~\ref{lem:amplification}
 does not arise.
 \end{corollary}
 
-Both proofs are given in Section~\ref{S-sec:score_proofs} of the
+Both proofs are given in Appendix~\ref{S-sec:score_proofs} of the
 supplementary material.
 Clipping assigns $\mathrm{GradNorm}^{\mathrm{mc}} = 1$ to every honest
 client above the median, trading the ordering among them, which
@@ -806,7 +809,7 @@ $\log s$ to what the attacker is paid.
 The two are complementary: a payout transform limits what inflation
 earns, whereas median clipping limits what inflation registers, and only the
 latter also protects a downstream test computed from the aggregated
-norms: in Section~\ref{S-sec:clp} of the supplementary material an
+norms: in Appendix~\ref{S-sec:clp} of the supplementary material an
 attacker that holds open the critical-period detector of
 R3T~\cite{nguyen2026carpediem} raises its bonus budget by more than a
 quarter, and median clipping brings it back to within $3\%$ of the
@@ -1028,7 +1031,7 @@ An operator applies this before committing to a scoring pipeline:
 estimate $\mathrm{gt}$ from the data sizes and class counts that clients
 declare, evaluate \eqref{eq:ceiling}, and run contribution scoring only
 where the headroom justifies the settlement cost of
-Table~\ref{tab:gas}.
+Fig.~\ref{fig:overhead}.
 The declarations decide only whether to score; paying by them would
 reward any client that overstates its data.
 
@@ -1039,18 +1042,21 @@ reward any client that overstates its data.
 We establish two invariants that hold for every execution of the
 contract, regardless of the scores submitted by the aggregator; both
 follow from the integer arithmetic of its distribution step and the
-balance-preserving transfer every token movement uses, and their proofs are given in the supplementary
-material.
+balance-preserving transfer every token movement uses, and their proofs are given in
+Appendix~\ref{S-sec:settle_proofs} of the supplementary material.
 
 \begin{proposition}[Reward Proportionality]
 \label{prop:proportionality}
 For any vector of non-negative scores $\mathbf{s} = (s_1,\ldots,s_n)$
-with $S = \sum_i s_i > 0$, the contract distributes rewards
-$r_i = \lfloor s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}} \rfloor$,
-in the token's smallest unit,
-to every non-slashed client $i \in \mathcal{H}$ except the last one
-listed, which receives the remainder, where
-$S_{\mathcal{H}} = \sum_{j \in \mathcal{H}} s_j$ and
+with $S = \sum_i s_i > 0$, the contract pays every non-slashed client
+$i \in \mathcal{H}$ except the last one listed
+\begin{equation}
+  r_i = \left\lfloor \frac{s_i (R + P_{\mathrm{slash}})}{S_{\mathcal{H}}}
+        \right\rfloor ,
+  \qquad S_{\mathcal{H}} = \sum_{j \in \mathcal{H}} s_j ,
+  \label{eq:reward_floor}
+\end{equation}
+in the token's smallest unit, and the last one the remainder, where
 $P_{\mathrm{slash}}$ is the total slashed stake.
 The distribution is proportional up to rounding: each $r_i$ differs
 from $s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}}$ by less than
@@ -1070,10 +1076,13 @@ of a settled round.
 No score vector the aggregator submits raises a round's total payout
 above $R + P_{\mathrm{slash}}$ or pays an address that holds no stake.
 Within that bound the split is the aggregator's to set.
-Scaling one client's score by $\lambda$ raises its share to
-$\lambda s_a / (\lambda s_a + S_{-a})$, where
-$S_{-a} = \sum_{j \neq a} s_j$, and this share tends to the whole pool as
-$\lambda$ grows.
+Scaling one client's score by $\lambda$ raises its share of the pool to
+\begin{equation}
+  \frac{\lambda s_a}{\lambda s_a + S_{-a}} ,
+  \qquad S_{-a} = \sum_{j \neq a} s_j ,
+  \label{eq:score_inflation}
+\end{equation}
+which tends to the whole pool as $\lambda$ grows.
 The guarantee therefore concerns the supply and the
 recipients, not the allocation among them.
 \end{corollary}
@@ -1084,7 +1093,7 @@ At a stationary point of the global objective only the weighted sum of
 the local gradients vanishes, so under non-IID data each client's update
 norm converges to a positive constant that grows with its number of
 local steps, hence with its data volume.
-Section~\ref{S-sec:score_proofs} of the supplementary material states
+Appendix~\ref{S-sec:score_proofs} of the supplementary material states
 and proves this under a step-size condition that our runs do not meet,
 so its value lies in identifying the governing quantities.
 
@@ -1148,10 +1157,15 @@ slashed in that round (Theorem~\ref{thm:nash}), keeps the model it
 received and leaves.
 Let $w(t)$ be the value of the round-$t$ global model outside the
 protocol.
-The free-rider's payoff from round $T_s$ on is then $v + w(T_s) - \delta$, against
-$\sum_{t \ge T_s} ( r_a^{\mathrm{H},(t)} + v - c_{\mathrm{tr}} )$ for honest play.
-Since a client that participates at all has a non-negative surplus
-$r_a^{\mathrm{H},(t)} + v - c_{\mathrm{tr}}$ in every round, free-riding is
+From round $T_s$ on, the free-rider and an honest client then obtain
+\begin{align}
+  U_a^{\mathrm{FR}} &= v + w(T_s) - \delta , \nonumber \\
+  U_a^{\mathrm{H}}(T_s) &= \sum_{t \ge T_s}
+  \bigl( r_a^{\mathrm{H},(t)} + v - c_{\mathrm{tr}} \bigr) .
+  \label{eq:fr_payoff}
+\end{align}
+A client that participates at all has a non-negative surplus in every
+round, so $U_a^{\mathrm{H}}(T_s) \ge v - c_{\mathrm{tr}}$, and free-riding is
 unprofitable whenever
 \begin{equation}
   \delta > w(T_s) + c_{\mathrm{tr}} ,
@@ -1181,11 +1195,11 @@ A client that inflates its update by a factor $k > 1$ overshoots its
 local minimiser and returns a model whose accuracy on the shared
 validation set is no higher than that of the same client training
 honestly:
-$\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{honest}}$.
+$\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{H}}$.
 \end{assumption}
 
 We state it as an assumption because it does not follow for the
-non-convex losses used here (Section~\ref{S-sec:score_proofs} of the
+non-convex losses used here (Appendix~\ref{S-sec:score_proofs} of the
 supplementary material).
 The logs test it directly: in all four gradient-scaling runs the
 attacker's own validation accuracy was below that of the same client in
@@ -1232,10 +1246,13 @@ training is not covered (Remark~\ref{rem:uncovered}).
 \begin{proof}
 (i) A free-rider returns $\|\Delta w_a\|_2 = 0$.
 With fewer than $n/2$ deviators the median of update norms is set by
-honest updates and is positive, so \eqref{eq:zero_rule} assigns
-$s_a = 0$ and $\hat{s}_a = 0 < \tau_s/n$ in the first round $T_s$ in
-which $a$ free-rides; the same holds for each member of a free-riding
-coalition.
+honest updates and is positive, so in the first round $T_s$ in which
+$a$ free-rides \eqref{eq:zero_rule} gives
+\begin{equation}
+  s_a = 0 , \qquad \hat{s}_a = 0 < \tau_s/n ,
+  \label{eq:fr_slash}
+\end{equation}
+and the same holds for each member of a free-riding coalition.
 Profitability then reduces to \eqref{eq:deterrence}.
 
 (ii) If $\|\Delta w_a\|_2$ exceeds the norms that set the median,
@@ -1243,13 +1260,18 @@ scaling by $k > 1$ only moves it further up the ordering, so the norms
 that set $\bar{g}$, and hence $\bar{g}$ and every other client's score,
 are unchanged, and \eqref{eq:gradnorm_mc} gives
 $\mathrm{GradNorm}_a = 1$ before and after.
-Assumption~\ref{asm:gradscale_valacc} then gives
-$s_a^{\mathrm{GS}} = \alpha_{\mathrm{p}} \mathrm{ValAcc}_a^{\mathrm{GS}} + \beta_{\mathrm{p}}
-\le \alpha_{\mathrm{p}} \mathrm{ValAcc}_a^{\mathrm{H}} + \beta_{\mathrm{p}}
-= s_a^{\mathrm{H}}$,
-and since the payment of \eqref{eq:payment} is increasing in $s_a$
-with the other scores fixed, $r_a^{\mathrm{GS},(t)} \le
-r_a^{\mathrm{H},(t)}$.
+Substituting into \eqref{eq:poc} and applying
+Assumption~\ref{asm:gradscale_valacc}, we obtain
+\begin{equation}
+  s_a^{\mathrm{GS}}
+  = \alpha_{\mathrm{p}} \mathrm{ValAcc}_a^{\mathrm{GS}} + \beta_{\mathrm{p}}
+  \le \alpha_{\mathrm{p}} \mathrm{ValAcc}_a^{\mathrm{H}} + \beta_{\mathrm{p}}
+  = s_a^{\mathrm{H}} .
+  \label{eq:gs_score}
+\end{equation}
+The payment of \eqref{eq:payment} is increasing in $s_a$ with the other
+scores fixed, so \eqref{eq:gs_score} gives
+$r_a^{\mathrm{GS},(t)} \le r_a^{\mathrm{H},(t)}$.
 Under \eqref{eq:aggregate} the scaled and the honest update are
 clipped to the same vector whenever both exceed
 $\bar{g}_{\mathcal{K}}$, so inflation from above the median does not
@@ -1357,7 +1379,7 @@ similarity; and GTG-Shapley~\cite{liu2022gtg} estimates per-round
 Shapley values with validation accuracy as the utility.
 FLARE is reported at the threshold most favourable to it, and the
 per-round contribution shares of methods that reward with model quality
-serve as payment shares; Section~\ref{S-sec:baselines} of the
+serve as payment shares; Appendix~\ref{S-sec:baselines} of the
 supplementary material gives every setting, the code each baseline was
 transcribed from and the checks made on it.
 TFFL~\cite{rashid2025tffl} and TAFL~\cite{rashid2026tafl}, the
@@ -1499,7 +1521,7 @@ volume it reproduces the ground truth exactly.
 Across all five weightings FairPoC's worst partition stayed within a few
 points of equal payment, whereas every other rule fell well below it on
 at least one.
-Section~\ref{S-subsec:clean_detail} of the supplementary material gives
+Appendix~\ref{S-subsec:clean_detail} of the supplementary material gives
 the per-rule values, the mixing of each rule with equal payment, and two
 checks that do not depend on Jain's index.
 
@@ -1605,6 +1627,12 @@ partitions, as Lemma~\ref{lem:amplification} predicts.
 FLARE, whose logarithm damps inflation without bounding it, and
 ShapFed, whose reference aggregate is built from unnormalised updates,
 overpaid the attacker in every run.
+Fig.~\ref{fig:earn_rounds} follows the attacker's cumulative earnings
+through the live runs of Section~\ref{subsec:confirm}.
+Under FairPoC they stayed below an equal share in every round, and each
+member of a three-client coalition also ended below it.
+FLARE kept the attacker above an equal share in every round of every
+run, and ShapFed in three of the four runs.
 Giving both rules the median-norm clip that FairPoC uses does not close
 the gap.
 Clipped FLARE still paid the attacker slightly more than an equal share
@@ -1635,6 +1663,16 @@ the attacker's highest earnings over four runs, with the bar spanning
 lowest to highest; rules far below equal payment are drawn off scale
 with their clean value in brackets.}
 \label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_earnings_rounds.pdf}
+\caption{Cumulative earnings of a gradient-scaling attacker over 50 live
+rounds, as a multiple of an equal share, mean of two partitions per
+dataset: one attacker under FairPoC, ShapFed and FLARE, and each member
+of a three-client coalition under FairPoC.}
+\label{fig:earn_rounds}
 \end{figure}
 
 The score neither rewards nor deters label flipping, because a client
@@ -1679,7 +1717,7 @@ Remark~\ref{rem:uncovered}, lies outside Theorem~\ref{thm:nash}.
 The update norm itself stayed informative to the last round: its client
 rankings changed little between consecutive ten-round checkpoints on
 either dataset, whereas the LOO margins, stable on CIFAR-10, lost their
-ranking on FashionMNIST (Section~\ref{S-subsec:stability} of the
+ranking on FashionMNIST (Appendix~\ref{S-subsec:stability} of the
 supplementary material).
 
 \label{subsec:coalition}%
@@ -1792,28 +1830,43 @@ share and the attacker's earnings, whereas the worst partition was best
 at $\beta_{\mathrm{p}} = 0.3$.
 The default therefore gives up mean fairness for the best worst case,
 although it was chosen on the same partitions used to evaluate the rule
-(Section~\ref{S-subsec:ablation_beta} of the supplementary material).
+(Appendix~\ref{S-subsec:ablation_beta} of the supplementary material).
 
 \subsection{Blockchain Overhead}
 \label{subsec:gas}
 
 The settlement cost determines how large a federation the mechanism
-can serve, so we measured gas per contract call rather than
-estimating it.
-Table~\ref{tab:gas} reports every function of the contract, including
-the zero-update rule and the one-round warm-up of
+can serve and the scoring cost how quickly a round can close, so we
+measured both rather than estimating them.
+Gas was measured for every function of the contract, including the
+zero-update rule and the one-round warm-up of
 Section~\ref{subsec:poc_def}, executed through web3.py on a local
 Ganache node under the Shanghai gas schedule of current EVM chains, with
 \texttt{submitAndSettle()} repeated at five client counts, each client
 holding a real stake.
 The contract was compiled with the optimiser disabled, so the figures
-bound the cost of the contract as written; Table~\ref{S-tab:env} of the
-supplementary material lists the full environment.
+bound the cost of the contract as written.
+Scoring was timed end to end at the same client counts on four CPU
+threads: one forward pass of each client's model over the validation
+set and one update norm per client.
+Tables~\ref{S-tab:gas} and~\ref{S-tab:env} of the supplementary
+material list the cost of every function and the full environment.
 
-Settlement cost grows linearly with the client count, because summing
-the scores, testing the slash condition, returning the stake, logging
-the commitment and crediting the reward are each one pass over the
-client list.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_overhead.pdf}
+\caption{Cost of FairPoC against the number of clients per round:
+(a)~gas of one \texttt{submitAndSettle()} call, which fits
+$G(n) = 73{,}601 + 28{,}567\,n$ ($R^2 > 0.9999$); (b)~wall-clock time
+to score one round off chain on four CPU threads.}
+\label{fig:overhead}
+\end{figure}
+
+Fig.~\ref{fig:overhead} shows that both costs grow linearly with the
+client count.
+Settlement makes one pass over the client list for each of its steps:
+summing the scores, testing the slash condition, returning the stake,
+logging the commitment and crediting the reward.
 A 200-client settlement fits in a single Ethereum block and well inside
 the block limit a consortium chain sets for itself.
 Over a full round, with the pool funded once and every client staking,
@@ -1822,63 +1875,13 @@ Most of that is the stake, renewed every round; a bond posted once at
 enrolment would cut the per-client cost to under a quarter.
 Reclaiming a stake or the pool after a missed deadline costs less than
 staking.
-
-The dollar figures price a mainnet transaction and are an upper bound:
-on the consortium chain of Section~\ref{subsec:consensus} gas bounds
-throughput but carries no price, so what the measurement establishes
-is the linear shape of the cost and that a settlement fits in a block
-at the scales evaluated here.
-
-\begin{table}[t]
-\caption{Measured Gas and Transaction Cost per Contract Call}
-\label{tab:gas}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{5pt}
-\footnotesize
-\begin{threeparttable}
-\begin{tabular}{|l|l|r|r|r|}
-\hline
-\textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
-\textbf{ETH} & \textbf{USD} \\
-\hline
-\texttt{deploy}          & --  & 3{,}066{,}583 & 0.0920 & 275.99 \\
-\hline
-\texttt{fundRound}       & --  &   102{,}279   & 0.0031 &   9.21 \\
-\hline
-\texttt{stake}           & 1   &    97{,}218   & 0.0029 &   8.75 \\
-\hline
-\texttt{transfer}        & --  &    52{,}146   & 0.0016 &   4.69 \\
-\hline
-\texttt{approve}         & --  &    46{,}731   & 0.0014 &   4.21 \\
-\hline
-\texttt{reclaimStake}    & 1   &    43{,}670   & 0.0013 &   3.93 \\
-\hline
-\texttt{reclaimPool}     & --  &    36{,}589   & 0.0011 &   3.29 \\
-\hline
-\texttt{isBlacklisted}   & --  &        0      & 0      &   0 \\
-\hline
-\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   352{,}914 & 0.0106 &  31.76 \\
-\cline{2-5}
-& 25  &   800{,}437 & 0.0240 &  72.04 \\
-\cline{2-5}
-& 50  & 1{,}497{,}148 & 0.0449 & 134.74 \\
-\cline{2-5}
-& 100 & 2{,}927{,}543 & 0.0878 & 263.48 \\
-\cline{2-5}
-& 200 & 5{,}788{,}445 & 0.1737 & 520.96 \\
-\hline
-Round, FairPoC           & 200 & 25{,}334{,}324 & 0.7600 & 2{,}280.09 \\
-\hline
-Round, FedAvg            & 200 & N/A & N/A & N/A \\
-\hline
-\end{tabular}
-
-\begin{tablenotes}\footnotesize
-\item Settlement fits $G(n) = 73{,}601 + 28{,}567\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+Scoring 200 ResNet-8 clients took under ten minutes, and a consortium
+validator re-scoring the round pays the same cost.
+Priced as mainnet transactions, these costs are an upper bound: on the
+consortium chain of Section~\ref{subsec:consensus} gas bounds
+throughput but carries no price, so what the measurement establishes is
+the linear shape of the cost and that a settlement fits in a block at
+the scales evaluated here.
 
 %----------------------------------------------------------------------
 \section{Limitations}

@@ -6,6 +6,7 @@
 \usepackage{multirow}
 \usepackage{threeparttable}
 \usepackage[table]{xcolor}
+\usepackage{placeins}
 \usepackage{xr}
 \externaldocument{main}
 \usepackage{amsthm}
@@ -18,535 +19,357 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
-\renewcommand{\thetheorem}{S\arabic{theorem}}
-\renewcommand{\thesection}{S-\Roman{section}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
-\renewcommand{\theequation}{S\arabic{equation}}
-\renewcommand{\thealgocf}{S\arabic{algocf}}
+\makeatletter
+\@addtoreset{theorem}{section}\@addtoreset{remark}{section}
+\@addtoreset{table}{section}\@addtoreset{figure}{section}
+\@addtoreset{algocf}{section}
+\makeatother
+\newenvironment{restated}[2]{\par\medskip\noindent\textbf{#1} (#2, restated)\textbf{.}\ \itshape\ignorespaces}{\par\medskip}
 \begin{document}
-\title{Supplementary Material for\\ FairPoC: Proof-of-Contribution Incentives Robust to Gradient Scaling\\ for Blockchain-Based Federated Learning under Non-IID Data Distribution}
+\title{Supplementary Document of\\ ``FairPoC: Proof-of-Contribution Incentives Robust to Gradient Scaling for Blockchain-Based Federated Learning under Non-IID Data Distribution''}
 \author{Derara Senay Shanka and Peter Shaojui Wang}
 \maketitle
 
-\section{Live Runs of the Coupled Rule}
-The runs in this section were trained live under the coupled rule of
-Section~\ref{subsec:clean}: the max-normalised or median-clipped
-gradient norm, payment withheld from clients removed by the outlier
-filter, and neither the zero-update rule nor the one-round warm-up. They report the accuracy cost of each attack, which the
-replays of the main paper cannot measure, and are not results for the
-final rule.
+This supplementary document contains the theoretical analysis, the
+smart-contract details and the additional experimental results that
+support the paper.
+Appendix~\ref{app:theory} proves the scoring and settlement results of
+the main paper, shows that the update norm keeps a client-specific floor
+under non-IID data, and extends Theorem~\ref{thm:nash} to coalitions.
+Appendix~\ref{app:contract} gives the settlement logic of the contract
+as deployed, verifies its security properties by static analysis and by
+proof, lists the gas cost of every function, and describes how
+validators can recompute the scores.
+Appendix~\ref{app:experiments} lists the experimental environment and
+baseline settings and reports further results: what the update norm
+tracks, the headroom at every concentration, further replays on the
+clean and attacked partitions, a manipulation of a published
+critical-period detector, and live runs of an earlier version of the
+rule.
 
-\subsection{Single-Attacker Runs}
-\label{subsec:adversarial}
+\appendices
+\makeatletter
+\renewcommand{\thetheorem}{\thesection\arabic{theorem}}
+\renewcommand{\theremark}{\thesection\arabic{remark}}
+\renewcommand{\theequation}{\thesection\arabic{equation}}
+\renewcommand{\thetable}{\thesection\arabic{table}}
+\renewcommand{\thefigure}{\thesection\arabic{figure}}
+\renewcommand{\thealgocf}{\thesection\arabic{algocf}}
+\@addtoreset{equation}{section}
+\makeatother
 
-The replays of Section~\ref{subsec:attacks} hold training fixed and
-therefore say nothing about the accuracy an attack costs.
-The live runs below supply it, for FedAvg, BLADE-FL, the max-normalised
-score (Coupled-max) and the median-clipped score (Coupled-MC), with payment withheld from
-filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
+\section{Theoretical Analysis}
+\label{app:theory}
 
-\begin{table}[t]
-\caption{Adversarial Robustness on CIFAR-10}
-\label{tab:adversarial}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{3pt}
-\begin{threeparttable}
-\begin{tabular}{|l|l|c|c|c|c|}
-\hline
-\textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
-\hline
-\multirow{4}{*}{GradScale}
- & FedAvg         & 55.54 & 0.904 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 59.69 & 0.901 & 1.01$\times$ & -- \\
-\cline{2-6}
-& Coupled-max    & 17.83 & 0.932 & 1.42$\times$ & 1.42$\times$ \\
-\cline{2-6}
-& Coupled-MC & 68.09 & 0.965 & 0.78$\times$ & 0.78$\times$ \\
-\hline
-\multirow{4}{*}{FreeRider}
- & FedAvg         & 70.11 & 0.904 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 69.80 & 0.904 & 0.98$\times$ & -- \\
-\cline{2-6}
-& Coupled-max    & 71.71 & 0.968 & 1.01$\times$ & 1.01$\times$ \\
-\cline{2-6}
-& Coupled-MC & 72.02 & 0.856 & 0.00$\times$ & $-$1.67$\times$ \\
-\hline
-\multirow{4}{*}{LabelFlip}
- & FedAvg         & 73.25 & 0.904 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 72.26 & 0.904 & 1.00$\times$ & -- \\
-\cline{2-6}
-& Coupled-max & 74.64 & 0.974 & 0.88$\times$ & 0.88$\times$ \\
-\cline{2-6}
-& Coupled-MC     & 74.33 & 0.960 & 0.88$\times$ & 0.88$\times$ \\
-\hline
-\end{tabular}
+The scoring and settlement results of the main paper are proved here,
+each restated before its proof, together with a client-specific floor
+for the update norm and a coalition version of Theorem~\ref{thm:nash}.
 
-\begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Net-gain ${<}1.0{\times}$ means attacking is economically irrational. Coupled-max and Coupled-MC: the coupled rule with the max-normalised and the median-clipped norm.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+\subsection{Scoring}
+\label{sec:score_proofs}
 
-Table~\ref{tab:adversarial_fmnist} repeats the adversarial
-evaluation on FashionMNIST ($\alpha_D{=}0.1$), confirming that the
-qualitative pattern transfers across datasets.
-Coupled-MC eliminates the GradScale over-reward entirely
-(over-reward $0.05{\times}$, net-gain $0.05{\times}$) and achieves
-the highest final accuracy ($89.1\%$).
-For FreeRider, the stake-and-slash mechanism fires in round 1 for
-both Coupled-max and Coupled-MC (net-gain $-1.67{\times}$), rendering
-the attack economically irrational.
-LabelFlip remains the hardest attack, and gives the attacker a small
-over-reward ($1.12{-}1.16{\times}$).
-The cause is the accuracy term rather than the norm: under non-IID data
-the attacker flips the labels of the few classes it holds, so its
-validation accuracy stayed at or above the honest mean in three of the
-four logged label-flipping runs, while its update norm exceeded the
-round median in only two, where median clipping caps it (accuracy
-$88.7\%$, comparable to the clean baseline of $88.6\%$).
+\begin{restated}{Lemma~\ref{lem:amplification}}{GradScale Self-Amplification}
+Let one client $a$ scale its update by a factor $k \geq q_a$ while
+$n-1$ honest clients submit unmodified updates, where
+$q_a = \max_j \|\Delta w_j\|_2 / \|\Delta w_a^0\|_2$ and
+$\Delta w_a^0$ is $a$'s unscaled update.
+Under max-norm scoring, $\mathrm{GradNorm}_a^{\mathrm{max}} = 1$ and
+$\mathrm{GradNorm}_i^{\mathrm{max}} \leq q_a/k$ for every $i \neq a$,
+and with the validation accuracies held fixed the attacker's
+aggregation weight tends, as $k \to \infty$, to a limit that exceeds
+the equal share $1/n$ whenever
+$\mathrm{ValAcc}_a > \bar{V} - \beta_{\mathrm{p}}(n-1)/(n\alpha_{\mathrm{p}})$,
+where $\bar{V}$ is the mean validation accuracy.
+\end{restated}
 
-\begin{table}[t]
-\caption{Adversarial Robustness on FashionMNIST}
-\label{tab:adversarial_fmnist}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{3pt}
-\begin{threeparttable}
-\begin{tabular}{|l|l|c|c|c|c|}
-\hline
-\textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
-\hline
-\multirow{4}{*}{GradScale}
- & FedAvg         & 87.4 & 0.649 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 87.8 & 0.649 & 1.00$\times$ & -- \\
-\cline{2-6}
-& Coupled-max    & 76.5 & 0.569 & 0.91$\times$ & 0.91$\times$ \\
-\cline{2-6}
-& Coupled-MC & 89.1 & 0.594 & 0.05$\times$ & 0.05$\times$ \\
-\hline
-\multirow{4}{*}{FreeRider}
- & FedAvg         & 88.7 & 0.649 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 88.5 & 0.647 & 0.96$\times$ & -- \\
-\cline{2-6}
-& Coupled-max & 88.4 & 0.597 & 0.00$\times$ & $-$1.67$\times$ \\
-\cline{2-6}
-& Coupled-MC     & 88.0 & 0.549 & 0.00$\times$ & $-$1.67$\times$ \\
-\hline
-\multirow{4}{*}{LabelFlip}
- & FedAvg     & 88.9 & 0.649 & 1.00$\times$ & -- \\
-\cline{2-6}
-& BLADE-FL       & 88.7 & 0.649 & 1.00$\times$ & -- \\
-\cline{2-6}
-& Coupled-max    & 89.2 & 0.624 & 1.12$\times$ & 1.12$\times$ \\
-\cline{2-6}
-& Coupled-MC     & 88.7 & 0.580 & 1.16$\times$ & 1.16$\times$ \\
-\hline
-\end{tabular}
+\begin{proof}
+Since $k \geq q_a$, the scaled update has the largest norm of the round,
+\begin{equation}
+  \|\Delta w_a\|_2 = k \|\Delta w_a^0\|_2 \geq \max_j \|\Delta w_j\|_2 ,
+  \label{eq:sa_max}
+\end{equation}
+so $\mathrm{GradNorm}_a^{\mathrm{max}} = 1$.
+The normalised norm of every honest client $i$ is then bounded by
+\begin{equation}
+  \mathrm{GradNorm}_i^{\mathrm{max}}
+  = \frac{\|\Delta w_i\|_2}{\|\Delta w_a\|_2}
+  \leq \frac{q_a \|\Delta w_a^0\|_2}{k \|\Delta w_a^0\|_2}
+  = \frac{q_a}{k} .
+  \label{eq:sa_honest}
+\end{equation}
+Substituting \eqref{eq:sa_max} and \eqref{eq:sa_honest} into the score
+\eqref{eq:poc} gives
+\begin{equation}
+  s_a = \alpha_{\mathrm{p}} \mathrm{ValAcc}_a + \beta_{\mathrm{p}} , \qquad
+  s_i \leq \alpha_{\mathrm{p}} \mathrm{ValAcc}_i + \beta_{\mathrm{p}} \frac{q_a}{k} .
+  \label{eq:sa_scores}
+\end{equation}
+The attacker's aggregation weight is $w_a = s_a / \sum_j s_j$.
+As $k \to \infty$ the honest terms $\beta_{\mathrm{p}} q_a/k$ vanish, and
+writing $\sum_j \mathrm{ValAcc}_j = n\bar{V}$,
+\begin{equation}
+  w_a \to \frac{\alpha_{\mathrm{p}} \mathrm{ValAcc}_a + \beta_{\mathrm{p}}}
+               {\alpha_{\mathrm{p}} n \bar{V} + \beta_{\mathrm{p}}} .
+  \label{eq:sa_limit}
+\end{equation}
+Comparing \eqref{eq:sa_limit} with the equal share $1/n$, the attacker
+is overpaid precisely when
+\begin{equation}
+  n \alpha_{\mathrm{p}} (\mathrm{ValAcc}_a - \bar{V}) > -\beta_{\mathrm{p}} (n-1) .
+  \label{eq:sa_overpay}
+\end{equation}
+The right-hand side is negative for $n > 1$, so the condition holds for
+every attacker at or above the mean accuracy and for some below it.
+\end{proof}
 
-\begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to Table~\ref{tab:adversarial}. LabelFlip over-rewards the attacker because its validation accuracy stays close to the honest clients' under non-IID data (main text, Remark~\ref{rem:empirical_val}).
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+\begin{restated}{Corollary~\ref{cor:mc_fix}}{Median-Clip Eliminates Amplification}
+Under median-clip scoring with one attacker and $n \geq 3$, once $k$ is
+large enough that $\|\Delta w_a\|_2 = k\|\Delta w_a^0\|_2$ exceeds the
+honest norms that set the median, $\bar{g}$ is fixed by the honest norms
+alone, $\mathrm{GradNorm}_a^{\mathrm{mc}} = 1$, and no honest
+$\mathrm{GradNorm}_i^{\mathrm{mc}}$ changes as $k$ grows further; the
+attacker's weight then depends on $k$ only through $\mathrm{ValAcc}_a$.
+\end{restated}
 
+\begin{proof}
+Once $\|\Delta w_a\|_2$ exceeds the honest norms that set the median,
+raising $k$ moves only the largest of the ordered norms.
+With $n \geq 3$ the median $\bar{g} = \mathrm{med}_j \|\Delta w_j\|_2$
+is therefore set by honest norms alone and stays fixed, so every honest
+clipped term
+\begin{equation}
+  \mathrm{GradNorm}_i^{\mathrm{mc}} = \frac{\min(\|\Delta w_i\|_2, \bar{g})}{\bar{g}}
+  \label{eq:sc_honest}
+\end{equation}
+and every honest score are unchanged, while the attacker's term
+saturates,
+\begin{equation}
+  \mathrm{GradNorm}_a^{\mathrm{mc}} = \frac{\min(\|\Delta w_a\|_2, \bar{g})}{\bar{g}} = 1 .
+  \label{eq:sc_attacker}
+\end{equation}
+In $s_a = \alpha_{\mathrm{p}} \mathrm{ValAcc}_a + \beta_{\mathrm{p}}$
+only $\mathrm{ValAcc}_a$ is left to vary with $k$, and the vanishing
+honest terms of \eqref{eq:sa_scores} do not arise.
+\end{proof}
 
-\subsection{Coalition Runs}
+The update norm keeps a client-specific floor under a condition that
+non-IID data makes generic.
 
+\begin{proposition}[Update Norm Stays Client-Specific at a Stationary Point]
+\label{prop:nondegen}
+Let $\theta^*$ be a stationary point of the global objective
+$F = \sum_i p_i \mathcal{L}_i$ with $p_i = n_i/N$, let each $\mathcal{L}_i$ be
+$\beta$-smooth, and model client $i$'s local training as
+$K_i = E\lceil n_i/B\rceil$ steps of gradient descent with step size
+$\eta$ from the global model, with $\eta\beta K_i \le 1/2$.
+If $g_i = \|\nabla \mathcal{L}_i(\theta^*)\|_2 > 0$, then as
+$\theta^{(t)} \to \theta^*$ the update norm $\|\Delta w_i^{(t)}\|_2$
+converges to a constant $\nu_i$ with
+$0.35\,\eta K_i g_i \le \nu_i \le 1.65\,\eta K_i g_i$.
+\end{proposition}
 
-Table~\ref{tab:coalition} reports coalition attack results on
-CIFAR-10 ($\alpha_D{=}0.1$) for $m \in \{2, 3\}$ colluding clients.
-All metrics are single-seed ($s{=}42$); the detection round is the
-first round at which every coalition member has been slashed.
-
-\begin{table*}[t]
-\caption{Coalition Robustness on CIFAR-10 ($n{=}10$ clients,
-$\alpha_D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at
-which all $m$ coalition members are slashed; ``none'' = the coalition
-was never slashed within 50 rounds; ``--'' = method has no slashing
-mechanism. Over-rwd is the coalition's realised share divided by its
-proportional share $m/n$.}
-\label{tab:coalition}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{5pt}
-\footnotesize
-\begin{tabular}{|l|l|c|c|c|c|c|}
-\hline
-$m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
-\textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Det.\ Round} \\
-\hline
-\multirow{15}{*}{2}
- & \multirow{5}{*}{FreeRider}
-    & FedAvg & 59.30 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 44.24 & 0.720 & 0.00$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 41.54 & 0.727 & 1.25$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 64.14 & 0.785 & 0.00$\times$ & 1 \\
-\cline{3-7}
-& & Coupled-MC & 63.59 & 0.776 & 0.00$\times$ & 1 \\
-\cline{2-7}
-& \multirow{5}{*}{GradScale}
-    & FedAvg & 30.12 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 24.65 & 0.799 & 0.53$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 61.94 & 0.742 & 0.00$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 10.00 & 0.887 & 1.86$\times$ & none \\
-\cline{3-7}
-& & Coupled-MC & 28.25 & 0.937 & 0.79$\times$ & none \\
-\cline{2-7}
-& \multirow{5}{*}{LabelFlip}
-    & FedAvg & 51.25 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 28.67 & 0.743 & 0.92$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 60.75 & 0.742 & 0.00$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 55.83 & 0.954 & 0.89$\times$ & none \\
-\cline{3-7}
-& & Coupled-MC & 57.73 & 0.934 & 0.78$\times$ & none \\
-\hline
-\multirow{15}{*}{3}
- & \multirow{5}{*}{FreeRider}
-    & FedAvg & 58.75 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 49.16 & 0.671 & 0.00$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 34.37 & 0.639 & 1.43$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 64.83 & 0.686 & 0.00$\times$ & 1 \\
-\cline{3-7}
-& & Coupled-MC & 64.33 & 0.677 & 0.00$\times$ & 1 \\
-\cline{2-7}
-& \multirow{5}{*}{GradScale}
-    & FedAvg & 15.45 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 15.21 & 0.844 & 0.87$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 63.15 & 0.656 & 0.00$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 9.94 & 0.865 & 1.54$\times$ & none \\
-\cline{3-7}
-& & Coupled-MC & 22.38 & 0.941 & 0.82$\times$ & none \\
-\cline{2-7}
-& \multirow{5}{*}{LabelFlip}
-    & FedAvg & 52.08 & 0.904 & 1.00$\times$ & -- \\
-\cline{3-7}
-& & FLTrust & 47.25 & 0.872 & 0.67$\times$ & -- \\
-\cline{3-7}
-& & Multi-Krum & 44.16 & 0.655 & 0.48$\times$ & -- \\
-\cline{3-7}
-& & Coupled-max & 58.04 & 0.949 & 0.77$\times$ & none \\
-\cline{3-7}
-& & Coupled-MC & 58.75 & 0.934 & 0.75$\times$ & none \\
-\hline
-\end{tabular}
-\end{table*}
-
-Table~\ref{tab:coalition} confirms the free-rider bound and
-contradicts its extension to the other two attacks.
-Against coalition FreeRider, Coupled-max and Coupled-MC slash every member
-in round~1 at both $m{=}2$ and $m{=}3$, holding coalition over-reward
-to $0.00\times$ while attaining the highest accuracy in the block
-($64.14\%$ and $64.83\%$), as \eqref{eq:coalition_slash} predicts.
-Against coalition GradScale the slashing mechanism never fires.
-Coupled-max is the worst method in the table, collapsing to
-$10.00\%$ accuracy at $m{=}2$ and $9.94\%$ at $m{=}3$ while the
-coalition extracts $1.86\times$ and $1.54\times$ its proportional
-share: the self-amplification of Lemma~\ref{lem:amplification}
-compounds when several clients inflate together.
-Coupled-MC removes the over-reward ($0.79\times$ and $0.82\times$)
-but recovers only part of the accuracy, and Multi-Krum is
-substantially stronger on this attack at both sizes, $61.94\%$ and
-$63.15\%$ against $28.25\%$ and $22.38\%$, at $0.00\times$
-over-reward.
-Under coalition LabelFlip the comparison is mixed: Coupled-max attains the
-best GT-Fairness at both sizes ($0.954$ and $0.949$) and keeps
-over-reward below one, while Multi-Krum again leads on accuracy.
-Stake-and-slash therefore deters coalitions that withhold work, for
-which the score collapses and the threshold fires, but not coalitions
-that inflate work, for which the score rises and the threshold is never
-crossed.
-Under this coupled rule, which aggregates unclipped updates,
-Byzantine-robust aggregation is the stronger defence against
-coordinated gradient inflation; with the update clipping of the final
-rule, FairPoC matched or exceeded Multi-Krum's accuracy against three
-inflating colluders in all four live runs (main text,
-Fig.~\ref{fig:coalition_live}).
+\begin{proof}
+Let $\theta_0 = \theta^*$, $\theta_{k+1} = \theta_k - \eta\nabla
+\mathcal{L}_i(\theta_k)$ and $d_k = \|\theta_k - \theta^*\|_2$.
+Smoothness bounds the local gradient along the path,
+\begin{equation}
+  \|\nabla \mathcal{L}_i(\theta_k)\|_2 \le g_i + \beta d_k ,
+  \label{eq:nd_grad}
+\end{equation}
+so $d_{k+1} \le (1 + \eta\beta) d_k + \eta g_i$, and unrolling from
+$d_0 = 0$ gives
+\begin{equation}
+  d_k \le \frac{g_i}{\beta}\bigl((1+\eta\beta)^k - 1\bigr)
+      \le \frac{g_i}{\beta}\bigl(e^{\eta\beta k} - 1\bigr) .
+  \label{eq:nd_dist}
+\end{equation}
+The update $-\eta\sum_{k<K_i} \nabla \mathcal{L}_i(\theta_k)$ therefore
+differs from $-\eta K_i \nabla \mathcal{L}_i(\theta^*)$ by at most
+\begin{equation}
+  \eta\beta\sum_{k<K_i} d_k \le \eta K_i g_i \bigl(e^{\eta\beta K_i} - 1\bigr)
+  \le 0.65\,\eta K_i g_i ,
+  \label{eq:nd_dev}
+\end{equation}
+using $\eta\beta K_i \le 1/2$.
+Since $\|\eta K_i \nabla \mathcal{L}_i(\theta^*)\|_2 = \eta K_i g_i$,
+the triangle inequality bounds the norm $\nu_i$ of the update as stated,
+and since the $K_i$-step map is continuous in its starting point,
+$\|\Delta w_i^{(t)}\|_2 \to \nu_i$ as $\theta^{(t)} \to \theta^*$.
+\end{proof}
 
 
-\subsection{Fifty Clients}
-\label{subsec:scale50}
+At a stationary point of $F$ only the weighted sum of the local
+gradients vanishes, so under non-IID data the $g_i$ are generically
+positive and $\nu_i$ grows with $K_i$, hence with data volume
+(Appendix~\ref{sec:norm_tracks}).
+The proposition idealises local training: momentum rescales the step,
+and minibatch noise of standard deviation $\sigma$ adds a
+client-independent term of order $\eta\sqrt{K_i}\,\sigma$, which is all
+that remains under IID data, where every $g_i$ vanishes.
+The condition $\eta\beta K_i \le 1/2$ is far from met at the step
+counts used here, where $K_i$ reaches several hundred, so the bound is
+intentionally conservative; its value lies in identifying $K_i$ and
+$g_i$ as the quantities that set each client's floor, which
+Appendix~\ref{subsec:stability} checks empirically.
 
-To test whether the result survives a larger federation, we trained
-FairPoC, an accuracy-proportional rule (AccProp) and FedAvg live with $n{=}50$ clients on eight partitions.
-These runs used the coupled rule of Section~\ref{subsec:clean},
-with max-normalised gradient norm and payment withheld from filtered
-clients, so they bound the rule from below rather than measure the
-final one.
-Table~\ref{tab:scale50} summarises the results.
-FairPoC was fairer than AccProp on six of the eight partitions and reached
-a higher final accuracy than AccProp on all eight, by up to $1.7$ points,
-and than FedAvg on seven.
-However, both CIFAR-10 losses were large: on seed 789 AccProp captured
-$30.9\%$ of the range against $0.9\%$, and on seed 42 it captured
-$39.7\%$ against $4.2\%$.
-The coupled rule withheld payment from every client its filter
-removed, which the ablation of Section~\ref{subsec:ablation_sep}
-identifies as a main source of unfairness at $n{=}10$; per-client signals were not logged at
-$n{=}50$, so the same cause is plausible here but not confirmed.
-FairPoC's margins elsewhere were small, between $-0.4\%$ and $+6.1\%$ of
-the range, because at $n{=}50$ every rule stays close to the fairness of
-equal payment.
+Assumption~\ref{asm:gradscale_valacc} holds in parameter space under
+convexity but is not proved for the accuracy.
+For a $\beta$-smooth convex loss with step size
+$\eta = 1/\beta$ the overshoot in parameter space is immediate, since
+$w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
+gradient direction once $k$ exceeds one.
+We state the accuracy consequence as an assumption rather than prove
+it because neither step survives the non-convex losses used here: in
+directions whose curvature is below $\beta$ a factor $k > 1$ can
+decrease rather than increase the distance to a local minimiser, and
+validation accuracy is in any case not a monotone function of that
+distance.
 
-\begin{table}[t]
-\caption{Fifty Clients: Final Accuracy and Fairness}
-\label{tab:scale50}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{3.5pt}
-\footnotesize
-\begin{threeparttable}
-\begin{tabular}{|l|l|c|c|c|}
-\hline
-\textbf{Data} & \textbf{Seed} & \textbf{FairPoC} & \textbf{AccProp} & \textbf{FedAvg} \\
-\hline
-C10 & 42$^{\dagger}$ & 58.9 / $+4.2$ & 57.3 / $+39.7$ & 55.0 \\
-\hline
-C10 & 123  & 61.0 / $+0.8$ & 59.3 / $-0.4$ & 59.0 \\
-\hline
-C10 & 789  & 54.4 / $+0.9$ & 54.3 / $+30.9$ & 51.6 \\
-\hline
-C10 & 1011 & 62.0 / $+5.1$ & 61.4 / $-0.6$ & 59.7 \\
-\hline
-FM  & 42   & 87.4 / $+2.0$ & 87.2 / $-0.2$ & 87.3 \\
-\hline
-FM  & 123  & 88.2 / $-0.4$ & 88.0 / $-11.1$ & 88.1 \\
-\hline
-FM  & 456  & 88.0 / $+1.1$ & 87.7 / $+0.9$ & 88.1 \\
-\hline
-FM  & 1011 & 88.4 / $+6.1$ & 87.7 / $-6.4$ & 88.3 \\
-\hline
-\end{tabular}
-\begin{tablenotes}\footnotesize
-\item Entries are final accuracy (\%) / share of the attainable fairness
-range captured (\%), with $n{=}50$, $\alpha_D{=}0.1$, 50 rounds; zero is
-the fairness of FedAvg. FairPoC is the coupled rule of Section~\ref{subsec:clean}
-(max-normalised score, no payment to filtered clients). Per-round
-payments were not logged in these runs, so their fairness uses the
-volume term $n_i/\sum_j n_j$ in place of $n_i/\max_j n_j$ in
-\eqref{eq:gt} and is not comparable with the $n{=}10$ results.
-\item[$\dagger$] Mean of three training seeds on one partition.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+\subsection{Settlement}
+\label{sec:settle_proofs}
 
+\begin{restated}{Proposition~\ref{prop:proportionality}}{Reward Proportionality}
+For any vector of non-negative scores with $S = \sum_i s_i > 0$, the
+contract pays $r_i = \lfloor s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}} \rfloor$
+to every non-slashed client $i \in \mathcal{H}$ except the last one
+listed, which receives the remainder, where
+$S_{\mathcal{H}} = \sum_{j \in \mathcal{H}} s_j$ and
+$P_{\mathrm{slash}}$ is the total slashed stake; each $r_i$ differs from
+$s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}}$ by less than
+$|\mathcal{H}|$ units.
+\end{restated}
 
-\section{Per-Seed Results of the Earlier Rule (CIFAR-10)}
-\label{appendix:additional}
+\begin{proof}
+Let $P = R + P_{\mathrm{slash}}$.
+A zero score is slashed, so every $i \in \mathcal{H}$ has $s_i > 0$ and
+$S_{\mathcal{H}} > 0$.
+\texttt{\_distribute()} computes each transfer but the last in integer
+arithmetic as $r_i = \lfloor s_i P / S_{\mathcal{H}} \rfloor$, and since
+$x - 1 < \lfloor x \rfloor \le x$ for every real $x$,
+\begin{equation}
+  0 \le \frac{s_i P}{S_{\mathcal{H}}} - r_i < 1 .
+  \label{eq:pp_floor}
+\end{equation}
+The last paid client $\ell$ receives what the others leave, and because
+the exact shares sum to $P$,
+\begin{equation}
+  r_\ell = P - \sum_{i \in \mathcal{H} \setminus \{\ell\}} r_i
+         = \frac{s_\ell P}{S_{\mathcal{H}}}
+         + \sum_{i \in \mathcal{H} \setminus \{\ell\}}
+           \Bigl(\frac{s_i P}{S_{\mathcal{H}}} - r_i\Bigr) .
+  \label{eq:pp_last}
+\end{equation}
+By \eqref{eq:pp_floor} the sum in \eqref{eq:pp_last} is below
+$|\mathcal{H}| - 1$, so $\ell$ exceeds its exact share by fewer than
+$|\mathcal{H}| - 1$ units.
+\end{proof}
 
-Table~\ref{tab:per_seed} reports the per-seed breakdown for all
-six methods on CIFAR-10 at $\alpha_D = 0.1$, the hardest
-heterogeneity setting.
-The spread across seeds is small for every method except FLTrust,
-whose accuracy ranges from $51.0\%$ to $64.7\%$, but it should not be
-read as evidence that the fairness results are robust to the data
-partition:
-the Dirichlet split is identical in all three runs, so GT-Fairness
-varies only through model initialisation and mini-batch ordering.
-This is why the FedAvg and BLADE-FL fairness entries are constant;
-the variation across partitions is reported in the main text, over 26
-re-seeded partitions.
+\begin{restated}{Proposition~\ref{prop:conservation}}{Token Conservation}
+The total token supply is non-inflationary across each call to
+\texttt{submitAndSettle()}: the sum of all balances, the contract's own
+included, equals the total supply, and the contract keeps no token of a
+settled round.
+\end{restated}
 
-\begin{table}[h]
-\caption{Per-Seed Accuracy and GT-Fairness on CIFAR-10}
-\label{tab:per_seed}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\footnotesize
-\begin{threeparttable}
-\begin{tabular}{|l|c|c|c|c|c|c|}
-\hline
-& \multicolumn{2}{c|}{\textbf{Seed 42}} &
-   \multicolumn{2}{c|}{\textbf{Seed 123}} &
-   \multicolumn{2}{c|}{\textbf{Seed 456}} \\
-\cline{2-3} \cline{4-5} \cline{6-7}
-\textbf{Method} & Acc & GT-F & Acc & GT-F & Acc & GT-F \\
-\hline
-FedAvg     & 73.2 & 0.904 & 72.8 & 0.904 & 73.1 & 0.904 \\
-\hline
-AccProp       & 71.3 & 0.924 & 73.3 & 0.925 & 74.5 & 0.938 \\
-\hline
-BLADE-FL   & 73.0 & 0.904 & 72.2 & 0.904 & 73.3 & 0.904 \\
-\hline
-FLTrust    & 51.0 & 0.531 & 64.2 & 0.539 & 64.7 & 0.528 \\
-\hline
-Multi-Krum & 62.4 & 0.842 & 62.5 & 0.842 & 62.2 & 0.842 \\
-\hline
-FairPoC    & 74.8 & 0.971 & 74.4 & 0.974 & 75.6 & 0.975 \\
-\hline
-\end{tabular}
-
-\begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, final round.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+\begin{proof}
+After the constructor mints \texttt{totalSupply}, every change of a
+balance passes through \texttt{\_move()}, which debits one account by
+exactly the amount it credits to another, so after every call
+\begin{equation}
+  \sum_{u} \mathrm{balance}(u) = \texttt{totalSupply} ,
+  \label{eq:tc_supply}
+\end{equation}
+where the sum runs over all accounts, the contract's own included.
+Within one settlement with $m$ slashed clients, each staking $\delta$,
+the contract holds the $n\delta$ staked tokens and the pool $R$.
+It returns $\delta$ to each of the $n - m$ non-slashed clients and,
+since the last paid client receives what the others' rounded shares
+leave, pays them $\sum_{i \in \mathcal{H}} r_i = R + m\delta$.
+The round therefore releases
+\begin{equation}
+  (n - m)\delta + R + m\delta = n\delta + R ,
+  \label{eq:tc_release}
+\end{equation}
+exactly what it brought in.
+$\mathcal{H}$ is never empty: a list of zero scores reverts, and the
+highest score satisfies $s_{\max} \ge S/n$, so it passes the slash test
+$s_i n \ge \tau_s S$ because $\tau_s < 1$.
+\end{proof}
 
 
+\subsection{Coalition Extension of Theorem~\ref{thm:nash}}
+\label{appendix:coalition}
 
-\section{Experimental Environment}
-\label{sec:env}
+Let a coalition $\mathcal{M} = \{a_1, \ldots, a_m\}$ adopt the same
+deviation in the same round, with, as in Theorem~\ref{thm:nash}, each
+member's payoff compared with its own honest payoff.
 
-Table~\ref{tab:env} lists the hardware and software behind every
-result.
-Federated training ran on the GPU, and the replays and the score
-recomputation timed in the main text on the CPU; the gas
-figures of Table~\ref{tab:gas} were measured on a fresh local node for
-each run, and the semantic and ERC-20 checks of
-Section~\ref{sec:contract_verification} passed in the same runs.
+\begin{theorem}[Coalition Unprofitable Deviations]
+\label{thm:coalition}
+Under FairPoC with $m < n/2$ and the conditions of
+Theorem~\ref{thm:nash}, (i) every member of a free-riding coalition is
+slashed in the first round it free-rides, and the deviation is
+unprofitable for each member whenever \eqref{eq:deterrence} holds;
+(ii) under Assumption~\ref{asm:gradscale_valacc}, a member whose honest
+update norm exceeds the norms that set the round median gains no payment
+by scaling its update.
+\end{theorem}
 
-\begin{table}[h]
-\caption{Hardware and Software Environment}
-\label{tab:env}
-\centering
-\renewcommand{\arraystretch}{1.1}
-\footnotesize
-\begin{tabular}{|l|l|}
-\hline
-\textbf{Component} & \textbf{Version or specification} \\
-\hline
-Processor        & Intel Core i7-12700KF, 12 cores, 20 threads \\
-GPU              & NVIDIA GeForce RTX 4070 Ti SUPER, 16 GB \\
-Memory           & 64 GB \\
-Operating system & Windows 11 Pro \\
-Language         & Python 3.10.11 \\
-Learning         & PyTorch 2.6.0 (CUDA 12.4), torchvision 0.21.0 \\
-Numerics         & NumPy 2.2.6, SciPy 1.15.3 \\
-Smart contract   & Solidity 0.8.20, optimiser disabled \\
-Compiler driver  & py-solc-x 2.0.5 \\
-EVM node         & Ganache v7.9.2, Shanghai, 30M gas limit \\
-Client library   & web3.py 7.12.0 \\
-Static analysis  & Slither v0.11.5, 101 detectors \\
-\hline
-\end{tabular}
-\end{table}
+\begin{proof}
+(i) Each colluder returns $\|\Delta w_{a}\|_2 = 0$ for $a \in \mathcal{M}$.
+With $m < n/2$ the median of update norms is taken over a set with an
+honest majority and is positive, so
+\begin{equation}
+  \|\Delta w_{a}\|_2 = 0 < \epsilon_0 \, \mathrm{med}_j \|\Delta w_j\|_2 ,
+  \qquad a \in \mathcal{M},
+  \label{eq:co_zero}
+\end{equation}
+and \eqref{eq:zero_rule} assigns $s_{a} = 0$ to every colluder in the
+first round $T_s$ in which it free-rides; all $m$ are slashed in that
+round.
+The argument does not depend on the score ratio of
+\eqref{eq:coalition_slash}, which is why it still holds after the first
+rounds, where that ratio exceeds $\tau_s$ and the threshold alone admits
+no slash.
 
-\section{Baseline Settings}
-\label{sec:baselines}
+(ii) Members whose norms exceed the norms that set the median only move
+further up the ordering when they scale, so the median $\bar{g}$, the
+honest scores and each member's clipped term
+\begin{equation}
+  \frac{\min(\|\Delta w_{a}\|_2, \bar{g})}{\bar{g}} = 1 ,
+  \qquad a \in \mathcal{M},
+  \label{eq:co_clip}
+\end{equation}
+are unchanged, and the argument of Theorem~\ref{thm:nash}(ii) applies to
+each member.
+\end{proof}
 
-The main paper compares FairPoC against nine methods spanning accuracy-based scoring,
-cosine-similarity filtering, Shapley-based attribution, reputation and
-two purpose-built Byzantine-robust aggregation algorithms, with FedAvg
-as the reference:
-\begin{itemize}
-  \item \textbf{FedAvg}~\cite{mcmahan2017communication}: uniform
-        aggregation; our lower bound.
-  \item \textbf{PoCL}~\cite{pocl2024}: peers rank each client's
-        predictions by accuracy, the five most-voted of ten are
-        aggregated and paid in proportion to the mean absolute change of
-        their weights, and the others are paid nothing.
-  \item \textbf{BLADE-FL}~\cite{bladefl2022}: cosine-similarity filter
-        excluding clients whose update direction deviates by
-        $>2\sigma$ from the mean.
-  \item \textbf{FLTrust}~\cite{cao2020fltrust}: aggregator trains a
-        reference model on the shared validation set each round;
-        client trust scores are cosine similarity with the server
-        update.
-  \item \textbf{Multi-Krum}~\cite{blanchard2017krum}: selects the
-        $n{-}f{=}8$ clients ($f{=}2$ suspected Byzantine) with the
-        lowest sum-of-nearest-neighbour $\ell_2$ distances.
-  \item \textbf{FLARE}~\cite{chai2026flare}: pays each client in
-        proportion to $\ln(1 + \|\Delta w_i\|_2^2/\tau_{\mathrm{F}})$ among the
-        clients whose squared update norm reaches $\tau_{\mathrm{F}}$, and nothing
-        to the others (Eqs.~(6)--(8) of~\cite{chai2026flare}).
-  \item \textbf{CFFL}~\cite{lyu2020cffl}: reputations from each client's
-        share of validation accuracy, smoothed over rounds and sharpened
-        by a hyperbolic sine, with clients below a third of an equal
-        share excluded permanently; computed with the authors' released
-        functions.
-  \item \textbf{CGSV}~\cite{gradient_driven_fairness2021}: reputation from
-        the cosine similarity between each client's normalised update and
-        the reputation-weighted aggregate, smoothed with $\alpha = 0.95$.
-  \item \textbf{ShapFed}~\cite{tastan2024shapfed}: class-wise cosine
-        similarity between each client's last-layer update and the
-        weighted aggregate, smoothed with $\mu = 0.9$ and mapped to shares
-        by Eq.~(6) of~\cite{tastan2024shapfed}.
-  \item \textbf{GTG-Shapley}~\cite{liu2022gtg}: per-round Shapley values
-        estimated by guided truncated Monte Carlo over subset models
-        rebuilt from the round's updates, with validation accuracy as the
-        utility.
-\end{itemize}
-FLARE gives no rule for $\tau_{\mathrm{F}}$, which it describes as automatically
-adjusted, and simulates no value for its resource score; we set the
-resource score to one, every client in the committee, and
-$\tau_{\mathrm{F},t} = c_{\mathrm{F}} \cdot \mathrm{med}_j \|\Delta w_j^{(t-1)}\|_2^2$, and
-report FLARE at $c_{\mathrm{F}} = 0.001$, its best worst case and lowest attacker
-payment among $c_{\mathrm{F}} \in \{0.001, 0.01, 0.1, 1\}$;
-$c_{\mathrm{F}} = 0.1$ raised its mean
-captured share to $40.7\%$ but cut its worst partition to $-296.6\%$ and
-paid a gradient-scaling attacker $1.77$ to $2.27$ equal shares.
-Its reputation, which selects committees rather than setting pay, is
-not modelled.
-CFFL and FLARE reward clients partly or wholly with model quality, so
-their per-round contribution shares serve as payment shares; for CFFL
-the accuracy fed to its reputation is that of the global model plus the
-client's update, which matches its server-side evaluation, and its
-smoothing coefficient is held at $5$ rather than ramped to $10$ as in the
-authors' default, which collapses the reputation on every partition we
-tried.
-PoCL, CGSV, ShapFed and GTG-Shapley were computed from per-round snapshots of
-every client's update, transcribing each method's released code and
-checking it against an independent implementation; GTG-Shapley's
-estimates lay within $10\%$ of the exact Shapley value over all 1024
-subsets on the rounds tested.
-For PoCL each client votes on a disjoint share of the validation set
-and votes rank by accuracy, as the released code does where the paper
-states loss.
-Their per-round contribution shares serve as payment shares, with
-GTG-Shapley's negative values clipped and the rounds it truncates
-excluded, and all four are replayed on the host protocol's
-trajectories without the reward feedback of their original training
-loops.
+Part (ii) concerns payment, not detection: a scaling coalition keeps a
+score close to the honest clients' and is never slashed, as
+Table~\ref{tab:coalition} records.
+When $m \geq n/2$ the colluders control $\bar{g}$ and neither part
+holds; this is the honest-majority assumption of Byzantine-robust
+FL~\cite{blanchard2017krum,cao2020fltrust}, which FairPoC inherits.
 
-\section{Recomputation of Scores by Validators}
-\label{sec:recompute}
+\begin{remark}[Choice of $\epsilon_0$ and $\tau_s$]
+\label{cor:threshold_tight}
+With \eqref{eq:zero_rule}, detecting zero-update colluders no longer
+depends on $\tau_s$, which governs only clients whose score is low.
+Across 30{,}500 honest client-rounds in 64 logged runs the smallest
+honest update was $0.035$ of the round median, so $\epsilon_0 = 0.01$
+leaves a factor of $3.5$; at $\epsilon_0 = 0.05$ the rule would have
+slashed honest clients in ten client-rounds.
+\end{remark}
 
-A deployment that does not trust the aggregator can go further and have
-the consortium validators of Section~\ref{subsec:consensus} recompute
-the scores, up to floating-point tolerance, within a challenge window
-before payment is released.
-Recomputation costs one forward pass of each client's model over the
-validation set and one norm per client: on four CPU threads it took
-$0.84$~s per client for the FashionMNIST model and $4.1$~s for
-ResNet-8, so a validator re-scores a ten-client round in $8$ to
-$41$~s, against $28$ to $74$~s of wall-clock training per round in our
-runs.
-The price is disclosure, since a validator must receive the updates it
-re-scores.
-The case recomputation must catch is an aggregator colluding with one
-client: by Corollary~\ref{cor:no_inflation} it can raise that client's
-share towards the whole pool, and every inflated score sits on chain
-beside the update hash it claims to score.
-Recomputation catches a score that does not match its logged update,
-but the aggregator submits the hashes and could log a substitute
-update; binding a hash to its client needs the client's signature,
-which the contract does not yet require.
-We implemented and measured the commitments but neither client
-signatures nor the challenge.
+\FloatBarrier
+\section{Smart Contract}
+\label{app:contract}
 
-\section{Contract Pseudocode}
+The contract's settlement logic is given as deployed, its security
+properties are verified by static analysis and by proof, and its
+costs are measured per function.
+
+\subsection{Pseudocode}
 \label{sec:pseudocode}
 
 Algorithm~\ref{alg:contract} states the four FL-specific functions of
@@ -654,14 +477,14 @@ and make the slash logic independently verifiable.
 }
 \end{algorithm}
 
-\section{Smart Contract Static Analysis and Invariant Checking}
+\subsection{Static Analysis and Invariant Proofs}
 \label{sec:contract_verification}
 
 We analyse the FairPoC contract through two complementary methods:
 Slither static analysis~\cite{feist2019slither} and manual proof
 of eight invariants that must hold for any deployment.
 
-\subsection{Security Properties}
+\subsubsection{Security Properties}
 
 The following properties must hold for any execution of
 the contract:
@@ -691,7 +514,7 @@ the contract:
         deadline, every stake and the pool can be recovered.
 \end{enumerate}
 
-\subsection{External-Call Surface}
+\subsubsection{External-Call Surface}
 \label{subsec:extcall}
 
 Two failure modes are routine in reward-distributing contracts and
@@ -727,7 +550,7 @@ settlement and a contract-typed holder gains no execution during it.
 The guarantee would be lost only by adopting a token standard with
 recipient hooks, ERC-777 among them, which we do not.
 
-\subsection{Static Analysis: Slither}
+\subsubsection{Static Analysis: Slither}
 
 We analysed the final contract, including the
 zero-update rule, the one-round warm-up, the round checks and the
@@ -745,10 +568,10 @@ in the slash threshold, since replaced by the scale-invariant test;
 \texttt{immutable}; and a floating compiler pragma, now pinned to
 0.8.20.
 
-\subsection{Manual Invariant Proof}
+\subsubsection{Manual Invariant Proof}
 
 We prove the eight security properties stated in
-Section~\ref{sec:contract_verification} by inspection of the contract
+Appendix~\ref{sec:contract_verification} by inspection of the contract
 state machine.
 
 \textbf{P1 (Slash irreversibility).}
@@ -769,7 +592,7 @@ at entry, permanently excluding the client.
 rounding remainder, so the sum of all balances is conserved and the
 contract keeps nothing of a settled round
 (Proposition~\ref{prop:conservation}, proved in
-Section~\ref{sec:settle_proofs}).
+Appendix~\ref{sec:settle_proofs}).
 \hfill$\square$
 
 \textbf{P3 (No reentrancy).}
@@ -837,65 +660,215 @@ Twenty-three checks of P2, P7 and P8 on the deployed contract passed,
 51 checks in all.
 \hfill$\square$
 
-%----------------------------------------------------------------------
+\subsection{Gas Cost per Function}
+\label{sec:gas_table}
+
+Table~\ref{tab:gas} lists the gas of every contract function behind
+Fig.~\ref{fig:overhead} of the main paper, measured under the
+conditions of Appendix~\ref{sec:env}, with \texttt{submitAndSettle()}
+at five client counts and the cost of a full 200-client round.
+
+\begin{table}[t]
+\caption{Measured Gas and Transaction Cost per Contract Call}
+\label{tab:gas}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{threeparttable}
+\begin{tabular}{|l|l|r|r|r|}
+\hline
+\textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
+\textbf{ETH} & \textbf{USD} \\
+\hline
+\texttt{deploy}          & --  & 3{,}066{,}583 & 0.0920 & 275.99 \\
+\hline
+\texttt{fundRound}       & --  &   102{,}279   & 0.0031 &   9.21 \\
+\hline
+\texttt{stake}           & 1   &    97{,}218   & 0.0029 &   8.75 \\
+\hline
+\texttt{transfer}        & --  &    52{,}146   & 0.0016 &   4.69 \\
+\hline
+\texttt{approve}         & --  &    46{,}731   & 0.0014 &   4.21 \\
+\hline
+\texttt{reclaimStake}    & 1   &    43{,}670   & 0.0013 &   3.93 \\
+\hline
+\texttt{reclaimPool}     & --  &    36{,}589   & 0.0011 &   3.29 \\
+\hline
+\texttt{isBlacklisted}   & --  &        0      & 0      &   0 \\
+\hline
+\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   352{,}914 & 0.0106 &  31.76 \\
+\cline{2-5}
+& 25  &   800{,}437 & 0.0240 &  72.04 \\
+\cline{2-5}
+& 50  & 1{,}497{,}148 & 0.0449 & 134.74 \\
+\cline{2-5}
+& 100 & 2{,}927{,}543 & 0.0878 & 263.48 \\
+\cline{2-5}
+& 200 & 5{,}788{,}445 & 0.1737 & 520.96 \\
+\hline
+Round, FairPoC           & 200 & 25{,}334{,}324 & 0.7600 & 2{,}280.09 \\
+\hline
+Round, FedAvg            & 200 & N/A & N/A & N/A \\
+\hline
+\end{tabular}
+
+\begin{tablenotes}\footnotesize
+\item Settlement fits $G(n) = 73{,}601 + 28{,}567\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Recomputation of Scores by Validators}
+\label{sec:recompute}
+
+A deployment that does not trust the aggregator can go further and have
+the consortium validators of Section~\ref{subsec:consensus} recompute
+the scores, up to floating-point tolerance, within a challenge window
+before payment is released.
+Recomputation costs one forward pass of each client's model over the
+validation set and one norm per client: on four CPU threads it took
+$0.7$~s per client for the FashionMNIST model and $2.7$~s for
+ResNet-8, so a validator re-scores a ten-client round in under half a
+minute, against $28$ to $74$~s of wall-clock training per round in our
+runs, and the time grows linearly with the client count
+(Fig.~\ref{fig:overhead} of the main text).
+The price is disclosure, since a validator must receive the updates it
+re-scores.
+The case recomputation must catch is an aggregator colluding with one
+client: by Corollary~\ref{cor:no_inflation} it can raise that client's
+share towards the whole pool, and every inflated score sits on chain
+beside the update hash it claims to score.
+Recomputation catches a score that does not match its logged update,
+but the aggregator submits the hashes and could log a substitute
+update; binding a hash to its client needs the client's signature,
+which the contract does not yet require.
+We implemented and measured the commitments but neither client
+signatures nor the challenge.
 
 
-\section{Coalition Extension of Theorem~\ref{thm:nash}}
-\label{appendix:coalition}
+\FloatBarrier
+\section{Additional Experimental Results}
+\label{app:experiments}
 
-Let a coalition $\mathcal{M} = \{a_1, \ldots, a_m\}$ adopt the same
-deviation in the same round, with, as in Theorem~\ref{thm:nash}, each
-member's payoff compared with its own honest payoff.
+The settings behind every experiment come first, followed by results
+that the main paper summarises.
 
-\begin{theorem}[Coalition Unprofitable Deviations]
-\label{thm:coalition}
-Under FairPoC with $m < n/2$ and the conditions of
-Theorem~\ref{thm:nash}, (i) every member of a free-riding coalition is
-slashed in the first round it free-rides, and the deviation is
-unprofitable for each member whenever \eqref{eq:deterrence} holds;
-(ii) under Assumption~\ref{asm:gradscale_valacc}, a member whose honest
-update norm exceeds the norms that set the round median gains no payment
-by scaling its update.
-\end{theorem}
+\subsection{Experimental Environment}
+\label{sec:env}
 
-\begin{proof}
-(i) Each colluder returns $\|\Delta w_{a_k}\|_2 = 0$.
-With $m < n/2$ the median of update norms is taken over a set with an
-honest majority and is positive, so \eqref{eq:zero_rule} assigns
-$s_{a_k} = 0$ to every colluder in the first round $T_s$ in which it
-free-rides, and all $m$ are slashed in that round.
-The argument does not depend on the score ratio of
-\eqref{eq:coalition_slash}, which is why it still holds after the
-first rounds, where that ratio exceeds $\tau_s$ and the threshold alone
-admits no slash.
+Table~\ref{tab:env} lists the hardware and software behind every
+result.
+Federated training ran on the GPU, and the replays and the score
+recomputation timed in the main text on the CPU; the gas
+figures of Table~\ref{tab:gas} were measured on a fresh local node for
+each run, and the semantic and ERC-20 checks of
+Appendix~\ref{sec:contract_verification} passed in the same runs.
 
-(ii) Members whose norms exceed the norms that set the median only move
-further up the ordering when they scale, so the norms that set
-$\bar{g}$, and hence $\bar{g}$, the honest scores and each member's
-clipped gradient term, are unchanged, and the argument of
-Theorem~\ref{thm:nash}(ii) applies to each member.
-\end{proof}
+\begin{table}[h]
+\caption{Hardware and Software Environment}
+\label{tab:env}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Component} & \textbf{Version or specification} \\
+\hline
+Processor        & Intel Core i7-12700KF, 12 cores, 20 threads \\
+GPU              & NVIDIA GeForce RTX 4070 Ti SUPER, 16 GB \\
+Memory           & 64 GB \\
+Operating system & Windows 11 Pro \\
+Language         & Python 3.10.11 \\
+Learning         & PyTorch 2.6.0 (CUDA 12.4), torchvision 0.21.0 \\
+Numerics         & NumPy 2.2.6, SciPy 1.15.3 \\
+Smart contract   & Solidity 0.8.20, optimiser disabled \\
+Compiler driver  & py-solc-x 2.0.5 \\
+EVM node         & Ganache v7.9.2, Shanghai, 30M gas limit \\
+Client library   & web3.py 7.12.0 \\
+Static analysis  & Slither v0.11.5, 101 detectors \\
+\hline
+\end{tabular}
+\end{table}
 
-Part (ii) concerns payment, not detection: a scaling coalition keeps a
-score close to the honest clients' and is never slashed, as
-Table~\ref{tab:coalition} records.
-When $m \geq n/2$ the colluders control $\bar{g}$ and neither part
-holds; this is the honest-majority assumption of Byzantine-robust
-FL~\cite{blanchard2017krum,cao2020fltrust}, which FairPoC inherits.
+\subsection{Baseline Settings}
+\label{sec:baselines}
 
-\begin{remark}[Choice of $\epsilon_0$ and $\tau_s$]
-\label{cor:threshold_tight}
-With \eqref{eq:zero_rule}, detecting zero-update colluders no longer
-depends on $\tau_s$, which governs only clients whose score is low.
-Across 30{,}500 honest client-rounds in 64 logged runs the smallest
-honest update was $0.035$ of the round median, so $\epsilon_0 = 0.01$
-leaves a factor of $3.5$; at $\epsilon_0 = 0.05$ the rule would have
-slashed honest clients in ten client-rounds.
-\end{remark}
+The main paper compares FairPoC against nine methods spanning accuracy-based scoring,
+cosine-similarity filtering, Shapley-based attribution, reputation and
+two purpose-built Byzantine-robust aggregation algorithms, with FedAvg
+as the reference:
+\begin{itemize}
+  \item \textbf{FedAvg}~\cite{mcmahan2017communication}: uniform
+        aggregation; our lower bound.
+  \item \textbf{PoCL}~\cite{pocl2024}: peers rank each client's
+        predictions by accuracy, the five most-voted of ten are
+        aggregated and paid in proportion to the mean absolute change of
+        their weights, and the others are paid nothing.
+  \item \textbf{BLADE-FL}~\cite{bladefl2022}: cosine-similarity filter
+        excluding clients whose update direction deviates by
+        $>2\sigma$ from the mean.
+  \item \textbf{FLTrust}~\cite{cao2020fltrust}: aggregator trains a
+        reference model on the shared validation set each round;
+        client trust scores are cosine similarity with the server
+        update.
+  \item \textbf{Multi-Krum}~\cite{blanchard2017krum}: selects the
+        $n{-}f{=}8$ clients ($f{=}2$ suspected Byzantine) with the
+        lowest sum-of-nearest-neighbour $\ell_2$ distances.
+  \item \textbf{FLARE}~\cite{chai2026flare}: pays each client in
+        proportion to $\ln(1 + \|\Delta w_i\|_2^2/\tau_{\mathrm{F}})$ among the
+        clients whose squared update norm reaches $\tau_{\mathrm{F}}$, and nothing
+        to the others (Eqs.~(6)--(8) of~\cite{chai2026flare}).
+  \item \textbf{CFFL}~\cite{lyu2020cffl}: reputations from each client's
+        share of validation accuracy, smoothed over rounds and sharpened
+        by a hyperbolic sine, with clients below a third of an equal
+        share excluded permanently; computed with the authors' released
+        functions.
+  \item \textbf{CGSV}~\cite{gradient_driven_fairness2021}: reputation from
+        the cosine similarity between each client's normalised update and
+        the reputation-weighted aggregate, smoothed with $\alpha = 0.95$.
+  \item \textbf{ShapFed}~\cite{tastan2024shapfed}: class-wise cosine
+        similarity between each client's last-layer update and the
+        weighted aggregate, smoothed with $\mu = 0.9$ and mapped to shares
+        by Eq.~(6) of~\cite{tastan2024shapfed}.
+  \item \textbf{GTG-Shapley}~\cite{liu2022gtg}: per-round Shapley values
+        estimated by guided truncated Monte Carlo over subset models
+        rebuilt from the round's updates, with validation accuracy as the
+        utility.
+\end{itemize}
+FLARE gives no rule for $\tau_{\mathrm{F}}$, which it describes as automatically
+adjusted, and simulates no value for its resource score; we set the
+resource score to one, every client in the committee, and
+$\tau_{\mathrm{F},t} = c_{\mathrm{F}} \cdot \mathrm{med}_j \|\Delta w_j^{(t-1)}\|_2^2$, and
+report FLARE at $c_{\mathrm{F}} = 0.001$, its best worst case and lowest attacker
+payment among $c_{\mathrm{F}} \in \{0.001, 0.01, 0.1, 1\}$;
+$c_{\mathrm{F}} = 0.1$ raised its mean
+captured share to $40.7\%$ but cut its worst partition to $-296.6\%$ and
+paid a gradient-scaling attacker $1.77$ to $2.27$ equal shares.
+Its reputation, which selects committees rather than setting pay, is
+not modelled.
+CFFL and FLARE reward clients partly or wholly with model quality, so
+their per-round contribution shares serve as payment shares; for CFFL
+the accuracy fed to its reputation is that of the global model plus the
+client's update, which matches its server-side evaluation, and its
+smoothing coefficient is held at $5$ rather than ramped to $10$ as in the
+authors' default, which collapses the reputation on every partition we
+tried.
+PoCL, CGSV, ShapFed and GTG-Shapley were computed from per-round snapshots of
+every client's update, transcribing each method's released code and
+checking it against an independent implementation; GTG-Shapley's
+estimates lay within $10\%$ of the exact Shapley value over all 1024
+subsets on the rounds tested.
+For PoCL each client votes on a disjoint share of the validation set
+and votes rank by accuracy, as the released code does where the paper
+states loss.
+Their per-round contribution shares serve as payment shares, with
+GTG-Shapley's negative values clipped and the rounds it truncates
+excluded, and all four are replayed on the host protocol's
+trajectories without the reward feedback of their original training
+loops.
 
-%----------------------------------------------------------------------
-
-\section{What the Update Norm Tracks}
+\subsection{What the Update Norm Tracks}
 \label{sec:norm_tracks}
 
 Fig.~\ref{fig:norm_vs_data} plots, for every client of the 26 clean
@@ -916,136 +889,7 @@ $\alpha_D{=}0.1$), with the pooled Spearman correlation.}
 \label{fig:norm_vs_data}
 \end{figure}
 
-
-%----------------------------------------------------------------------
-\section{Settlement Proofs}
-\label{sec:settle_proofs}
-
-\begin{proof}[Proof of Proposition~\ref{prop:proportionality}]
-\texttt{\_distribute()} computes each transfer but the last in integer arithmetic as
-$r_i = \lfloor s_i P / S_{\mathcal{H}} \rfloor$ with
-$P = R + P_{\mathrm{slash}}$, and $S_{\mathcal{H}} > 0$ because a zero
-score is slashed, so every $i \in \mathcal{H}$ has $s_i > 0$.
-Since $x - 1 < \lfloor x \rfloor \le x$ for every real $x$, each such $r_i$
-differs from $s_i P / S_{\mathcal{H}}$ by less than one unit.
-The last receives $P$ minus the others' payments, so it exceeds its
-exact share by the others' rounding losses, fewer than
-$|\mathcal{H}| - 1$ units.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:conservation}]
-After the constructor mints \texttt{totalSupply}, every change of a
-balance passes through \texttt{\_move()}, which debits one account by
-exactly the amount it credits to another, so the sum of all balances,
-including the contract's own, equals \texttt{totalSupply} after every
-call.
-Within one settlement with $m$ slashed clients, each staking $\delta$,
-the contract holds the $n\delta$ staked tokens and receives the pool $R$
-from the aggregator; it returns $\delta$ to each of the $n - m$
-non-slashed clients and pays them
-$\sum_{i \in \mathcal{H}} r_i = P = R + m\delta$,
-since the last paid client receives what the others' rounded shares leave.
-$\mathcal{H}$ is never empty: a list of zero scores reverts, and the
-highest score $s_{\max} \ge S/n$ passes the test $s_i n \ge \tau_s S$
-because $\tau_s < 1$.
-The contract therefore pays out exactly what the round brought in and
-keeps none of it.
-\end{proof}
-
-%----------------------------------------------------------------------
-\section{Scoring Proofs}
-\label{sec:score_proofs}
-
-\begin{proof}[Proof of Lemma~\ref{lem:amplification}]
-Under GradScale by factor $k$, $\|\Delta w_a\|_2 = k \|\Delta w_a^0\|_2
-\geq \max_j \|\Delta w_j\|_2$ since $k \geq q_a$, so client $a$ holds
-the maximum and $\mathrm{GradNorm}_a^{\mathrm{max}} = 1.0$.
-For any honest client $i$,
-$\mathrm{GradNorm}_i^{\mathrm{max}} = \|\Delta w_i\|_2 / \|\Delta w_a\|_2
-\leq q_a \|\Delta w_a^0\|_2 / (k\|\Delta w_a^0\|_2) = q_a/k$.
-The score $s_a = \alpha_{\mathrm{p}} \mathrm{ValAcc}_a + \beta_{\mathrm{p}} \cdot 1$
-and $s_i \leq \alpha_{\mathrm{p}} \mathrm{ValAcc}_i + \beta_{\mathrm{p}} q_a/k$.
-The aggregation weight $w_a = s_a / \sum_j s_j$.
-As $k \to \infty$ the $\beta_{\mathrm{p}} q_a/k$ terms vanish, leaving
-$w_a \to (\alpha_{\mathrm{p}} \mathrm{ValAcc}_a + \beta_{\mathrm{p}}) /
-(\alpha_{\mathrm{p}} \sum_j \mathrm{ValAcc}_j + \beta_{\mathrm{p}})$.
-Writing $\sum_j \mathrm{ValAcc}_j = n\bar{V}$ and comparing with $1/n$,
-this exceeds the proportional share precisely when
-$n\alpha_{\mathrm{p}}(\mathrm{ValAcc}_a - \bar{V}) > -\beta_{\mathrm{p}}(n-1)$, which holds
-for every $\mathrm{ValAcc}_a \geq \bar{V}$ and, since the right-hand
-side is negative for $n > 1$, for attackers somewhat below the mean
-as well.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:mc_fix}]
-With $a$'s norm above the honest norms that set the median, raising $k$
-changes only the largest of the ordered norms, so $\bar{g}$, every honest
-term $\min(\|\Delta w_i\|_2, \bar{g})/\bar{g}$ and hence every honest
-score stay fixed, while $\min(\|\Delta w_a\|_2, \bar{g})/\bar{g} = 1$.
-Only $\mathrm{ValAcc}_a$ is left to vary with $k$.
-\end{proof}
-
-The update norm keeps a client-specific floor under a condition that
-non-IID data makes generic.
-
-\begin{proposition}[Update Norm Stays Client-Specific at a Stationary Point]
-\label{prop:nondegen}
-Let $\theta^*$ be a stationary point of the global objective
-$F = \sum_i p_i \mathcal{L}_i$ with $p_i = n_i/N$, let each $\mathcal{L}_i$ be
-$\beta$-smooth, and model client $i$'s local training as
-$K_i = E\lceil n_i/B\rceil$ steps of gradient descent with step size
-$\eta$ from the global model, with $\eta\beta K_i \le 1/2$.
-If $g_i = \|\nabla \mathcal{L}_i(\theta^*)\|_2 > 0$, then as
-$\theta^{(t)} \to \theta^*$ the update norm $\|\Delta w_i^{(t)}\|_2$
-converges to a constant $\nu_i$ with
-$0.35\,\eta K_i g_i \le \nu_i \le 1.65\,\eta K_i g_i$.
-\end{proposition}
-
-\begin{proof}
-Let $\theta_0 = \theta^*$, $\theta_{k+1} = \theta_k - \eta\nabla
-\mathcal{L}_i(\theta_k)$ and $d_k = \|\theta_k - \theta^*\|_2$.
-Smoothness gives $\|\nabla \mathcal{L}_i(\theta_k)\|_2 \le g_i + \beta
-d_k$, so $d_{k+1} \le (1 + \eta\beta) d_k + \eta g_i$ and
-$d_k \le (g_i/\beta)\bigl((1+\eta\beta)^k - 1\bigr) \le
-(g_i/\beta)(e^{\eta\beta k} - 1)$.
-The update $-\eta\sum_{k<K_i} \nabla \mathcal{L}_i(\theta_k)$ therefore
-differs from $-\eta K_i \nabla \mathcal{L}_i(\theta^*)$ by at most
-$\eta\beta\sum_{k<K_i} d_k \le \eta K_i g_i (e^{\eta\beta K_i} - 1)
-\le 0.65\,\eta K_i g_i$, using $\eta\beta K_i \le 1/2$, and the triangle
-inequality bounds its norm $\nu_i$ as stated.
-Since the $K_i$-step map is continuous in its starting point,
-$\|\Delta w_i^{(t)}\|_2 \to \nu_i$ as $\theta^{(t)} \to \theta^*$.
-\end{proof}
-
-At a stationary point of $F$ only the weighted sum of the local
-gradients vanishes, so under non-IID data the $g_i$ are generically
-positive and $\nu_i$ grows with $K_i$, hence with data volume
-(Section~\ref{sec:norm_tracks}).
-The proposition idealises local training: momentum rescales the step,
-and minibatch noise of standard deviation $\sigma$ adds a
-client-independent term of order $\eta\sqrt{K_i}\,\sigma$, which is all
-that remains under IID data, where every $g_i$ vanishes.
-The condition $\eta\beta K_i \le 1/2$ is far from met at the step
-counts used here, where $K_i$ reaches several hundred, so the bound is
-intentionally conservative; its value lies in identifying $K_i$ and
-$g_i$ as the quantities that set each client's floor, which
-Section~\ref{subsec:stability} checks empirically.
-
-Assumption~\ref{asm:gradscale_valacc} holds in parameter space under
-convexity but is not proved for the accuracy.
-For a $\beta$-smooth convex loss with step size
-$\eta = 1/\beta$ the overshoot in parameter space is immediate, since
-$w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
-gradient direction once $k$ exceeds one.
-We state the accuracy consequence as an assumption rather than prove
-it because neither step survives the non-convex losses used here: in
-directions whose curvature is below $\beta$ a factor $k > 1$ can
-decrease rather than increase the distance to a local minimiser, and
-validation accuracy is in any case not a monotone function of that
-distance.
-
-%----------------------------------------------------------------------
-\section{Headroom for All Concentrations}
+\subsection{Headroom for All Concentrations}
 \label{sec:headroom_full}
 
 Table~\ref{tab:headroom_full} extends Table~\ref{tab:headroom} of the
@@ -1103,11 +947,11 @@ main paper to $\alpha_D \geq 1$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
-%----------------------------------------------------------------------
-\section{Further Replays on the Clean Partitions}
+
+\subsection{Further Replays}
 \label{sec:more_replays}
 
-\subsection{Per-Rule Results on the Clean Partitions}
+\subsubsection{Per-Rule Results on the Clean Partitions}
 \label{subsec:clean_detail}
 
 This subsection gives the values that Section~\ref{subsec:clean} of the
@@ -1186,7 +1030,7 @@ and FLARE paid the gradient-scaling attacker $0.99$ to $1.31$ and
 $1.19$ to $1.49$ of an equal share, against $0.63$ to $0.80$ for
 FairPoC, and on CIFAR-10 finished $13.6$ to $41.2$ points less accurate.
 
-\subsection{Per-Rule Results under Attack}
+\subsubsection{Per-Rule Results under Attack}
 \label{subsec:attack_detail}
 
 This subsection gives the values summarised in Sections~\ref{subsec:attacks} and~\ref{subsec:ablation_sep} of the main paper; all are in equal shares unless stated.
@@ -1258,7 +1102,7 @@ measured.
 \end{threeparttable}
 \end{table}
 
-\subsection{Robust Aggregation Rules as Payment Rules}
+\subsubsection{Robust Aggregation Rules as Payment Rules}
 Table~\ref{tab:defences} pays each client the weight that BLADE-FL,
 FLTrust or Multi-Krum assigns it for aggregation.
 FLTrust and Multi-Krum, which exclude clients by construction
@@ -1300,7 +1144,7 @@ runs. Payment share = aggregation weight; replayed on logged signals.
 \end{table}
 
 
-\subsection{Attacker Earnings and Honest Fairness Under Attack}
+\subsubsection{Attacker Earnings and Honest Fairness Under Attack}
 Fig.~\ref{fig:attacks} gives the attacker's earnings and
 Fig.~\ref{fig:attack_fair} the fairness among honest clients under the
 three attacks of Section~\ref{subsec:attacks}.
@@ -1323,7 +1167,7 @@ are cut at the axis with their value printed.}
 \label{fig:attack_fair}
 \end{figure*}
 
-\subsection{Sensitivity to $\beta_{\mathrm{p}}$}
+\subsubsection{Sensitivity to $\beta_{\mathrm{p}}$}
 \label{subsec:ablation_beta}
 
 
@@ -1349,7 +1193,7 @@ The default therefore gives up about eight points of mean fairness for
 the best worst case and a lower attacker payment, although it was
 chosen on the same partitions used to evaluate the rule.
 Loosening the clip to $c\,\bar{g}$ trades the same way
-(Section~\ref{subsec:clipc}).
+(Appendix~\ref{subsec:clipc}).
 
 \begin{figure}[t]
   \centering
@@ -1363,7 +1207,7 @@ Loosening the clip to $c\,\bar{g}$ trades the same way
   \label{fig:ablation_beta}
 \end{figure}
 
-\subsection{Stability of the Update Norm}
+\subsubsection{Stability of the Update Norm}
 \label{subsec:stability}
 Fig.~\ref{fig:stability} tracks the per-client gradient norm
 against the leave-one-out margin across the rounds on one partition of
@@ -1385,13 +1229,13 @@ from one training honestly in the late rounds, which is the separation
   \includegraphics[width=\columnwidth]{figs/fig_stability.pdf}
   \caption{Per-client update norm, divided by the round maximum, and
     leave-one-out margin over 50 rounds on one partition of CIFAR-10
-    (C10) and FashionMNIST (FM) at $\alpha_D{=}0.1$, one line per
+    and FashionMNIST at $\alpha_D{=}0.1$, one line per
     client. $\rho$: range of the Spearman correlation between client
     rankings at consecutive ten-round checkpoints.}
   \label{fig:stability}
 \end{figure}
 
-\subsection{Proportionality Error and Rank Agreement}
+\subsubsection{Proportionality Error and Rank Agreement}
 \label{subsec:l1}
 Jain's index of $r_i/\mathrm{gt}_i$ falls sharply when any client is
 paid nothing, so Table~\ref{tab:l1} adds two measures that do not: the
@@ -1467,7 +1311,7 @@ client-rounds paid nothing. Equal payment: $L_1 = 0.370$.
 \end{threeparttable}
 \end{table}
 
-\subsection{Clip Factor}
+\subsubsection{Clip Factor}
 \label{subsec:clipc}
 Table~\ref{tab:clipc} replaces the median in
 \eqref{eq:gradnorm_mc} by $c\,\bar{g}$, so that
@@ -1520,9 +1364,7 @@ $\bar{\kappa}$: honest clients in those runs. max: FairPoC-max.
 \end{threeparttable}
 \end{table}
 
-%----------------------------------------------------------------------
-
-\section{Manipulating a Published Critical-Period Detector}
+\subsection{Manipulating a Published Critical-Period Detector}
 \label{sec:clp}
 
 The gradient-scaling failure is not specific to FairPoC: any mechanism
@@ -1630,8 +1472,311 @@ Adaptive + median clip & 0.0          & 1.000$\times$ & 1.0
 \end{threeparttable}
 \end{table}
 
-%----------------------------------------------------------------------
+\subsection{Live Runs of the Earlier Coupled Rule}
+\label{sec:live}
 
+The runs in this section were trained live under the coupled rule of
+Section~\ref{subsec:clean}, which uses the max-normalised or
+median-clipped norm, withholds payment from clients the outlier filter
+removes, and has neither the zero-update rule nor the one-round
+warm-up.
+They are not results for the final rule; the main paper uses them for
+the accuracy an attack costs, which a replay cannot measure, and for
+the fifty-client study.
+
+\subsubsection{Single-Attacker Runs}
+\label{subsec:adversarial}
+
+Tables~\ref{tab:adversarial} and~\ref{tab:adversarial_fmnist} report
+one attacker among ten clients on CIFAR-10 and FashionMNIST for FedAvg,
+BLADE-FL, the max-normalised score (Coupled-max) and the median-clipped
+score (Coupled-MC).
+The pattern is the same on both datasets.
+Median clipping removed the over-reward of gradient scaling and kept
+accuracy at the level of the clean runs.
+Both coupled scores slashed the free-rider in round~1, leaving it with
+a net loss.
+Label flipping remained the hardest attack and earned the attacker
+slightly more than its share, through the accuracy term rather than
+the norm: the attacker flips the labels of the few classes it holds, so
+its validation accuracy stayed at or above the honest mean in three of
+the four logged runs, whereas its norm exceeded the round median, where
+the clip caps it, in only two.
+
+\begin{table}[t]
+\caption{Adversarial Robustness on CIFAR-10}
+\label{tab:adversarial}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+\textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
+\hline
+\multirow{4}{*}{GradScale}
+ & FedAvg         & 55.54 & 0.904 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 59.69 & 0.901 & 1.01$\times$ & -- \\
+\cline{2-6}
+& Coupled-max    & 17.83 & 0.932 & 1.42$\times$ & 1.42$\times$ \\
+\cline{2-6}
+& Coupled-MC & 68.09 & 0.965 & 0.78$\times$ & 0.78$\times$ \\
+\hline
+\multirow{4}{*}{FreeRider}
+ & FedAvg         & 70.11 & 0.904 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 69.80 & 0.904 & 0.98$\times$ & -- \\
+\cline{2-6}
+& Coupled-max    & 71.71 & 0.968 & 1.01$\times$ & 1.01$\times$ \\
+\cline{2-6}
+& Coupled-MC & 72.02 & 0.856 & 0.00$\times$ & $-$1.67$\times$ \\
+\hline
+\multirow{4}{*}{LabelFlip}
+ & FedAvg         & 73.25 & 0.904 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 72.26 & 0.904 & 1.00$\times$ & -- \\
+\cline{2-6}
+& Coupled-max & 74.64 & 0.974 & 0.88$\times$ & 0.88$\times$ \\
+\cline{2-6}
+& Coupled-MC     & 74.33 & 0.960 & 0.88$\times$ & 0.88$\times$ \\
+\hline
+\end{tabular}
+
+\begin{tablenotes}\footnotesize
+\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Net-gain ${<}1.0{\times}$ means attacking is economically irrational. Coupled-max and Coupled-MC: the coupled rule with the max-normalised and the median-clipped norm.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[t]
+\caption{Adversarial Robustness on FashionMNIST}
+\label{tab:adversarial_fmnist}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+\textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
+\hline
+\multirow{4}{*}{GradScale}
+ & FedAvg         & 87.4 & 0.649 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 87.8 & 0.649 & 1.00$\times$ & -- \\
+\cline{2-6}
+& Coupled-max    & 76.5 & 0.569 & 0.91$\times$ & 0.91$\times$ \\
+\cline{2-6}
+& Coupled-MC & 89.1 & 0.594 & 0.05$\times$ & 0.05$\times$ \\
+\hline
+\multirow{4}{*}{FreeRider}
+ & FedAvg         & 88.7 & 0.649 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 88.5 & 0.647 & 0.96$\times$ & -- \\
+\cline{2-6}
+& Coupled-max & 88.4 & 0.597 & 0.00$\times$ & $-$1.67$\times$ \\
+\cline{2-6}
+& Coupled-MC     & 88.0 & 0.549 & 0.00$\times$ & $-$1.67$\times$ \\
+\hline
+\multirow{4}{*}{LabelFlip}
+ & FedAvg     & 88.9 & 0.649 & 1.00$\times$ & -- \\
+\cline{2-6}
+& BLADE-FL       & 88.7 & 0.649 & 1.00$\times$ & -- \\
+\cline{2-6}
+& Coupled-max    & 89.2 & 0.624 & 1.12$\times$ & 1.12$\times$ \\
+\cline{2-6}
+& Coupled-MC     & 88.7 & 0.580 & 1.16$\times$ & 1.16$\times$ \\
+\hline
+\end{tabular}
+
+\begin{tablenotes}\footnotesize
+\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to Table~\ref{tab:adversarial}. LabelFlip over-rewards the attacker because its validation accuracy stays close to the honest clients' under non-IID data (main text, Remark~\ref{rem:empirical_val}).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\subsubsection{Coalition Runs}
+
+Table~\ref{tab:coalition} reports two and three colluding clients on
+CIFAR-10 for one seed; the detection round is the first round by which
+every member has been slashed.
+The runs confirm the free-rider bound of
+Appendix~\ref{appendix:coalition} and contradict its extension to the
+other two attacks.
+Both coupled scores slashed every free-riding member in round~1 and kept
+the highest accuracy in the block, as \eqref{eq:coalition_slash}
+predicts.
+Against coalition gradient scaling the slash never fired: Coupled-max
+fell to chance accuracy while the coalition took more than its share,
+because the self-amplification of Lemma~\ref{lem:amplification}
+compounds when several clients inflate together.
+Coupled-MC removed the over-reward but recovered only part of the
+accuracy, and Multi-Krum was clearly more accurate at no over-reward.
+Under coalition label flipping the comparison was mixed: Coupled-max
+was the fairest rule and kept the coalition below its share, while
+Multi-Krum again led on accuracy.
+
+Stake-and-slash therefore deters coalitions that withhold work, whose
+score collapses below the threshold, but not coalitions that inflate
+work, whose score rises.
+Without clipping, Byzantine-robust aggregation is the stronger defence
+against coordinated inflation; with the clipping of the final rule,
+FairPoC matched or exceeded the accuracy of Multi-Krum against three
+inflating colluders in all four live runs (Fig.~\ref{fig:coalition_live}
+of the main paper).
+
+\begin{table*}[t]
+\caption{Coalition Robustness on CIFAR-10 ($n{=}10$ clients,
+$\alpha_D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at
+which all $m$ coalition members are slashed; ``none'' = the coalition
+was never slashed within 50 rounds; ``--'' = method has no slashing
+mechanism. Over-rwd is the coalition's realised share divided by its
+proportional share $m/n$.}
+\label{tab:coalition}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{|l|l|c|c|c|c|c|}
+\hline
+$m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
+\textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Det.\ Round} \\
+\hline
+\multirow{15}{*}{2}
+ & \multirow{5}{*}{FreeRider}
+    & FedAvg & 59.30 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 44.24 & 0.720 & 0.00$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 41.54 & 0.727 & 1.25$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 64.14 & 0.785 & 0.00$\times$ & 1 \\
+\cline{3-7}
+& & Coupled-MC & 63.59 & 0.776 & 0.00$\times$ & 1 \\
+\cline{2-7}
+& \multirow{5}{*}{GradScale}
+    & FedAvg & 30.12 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 24.65 & 0.799 & 0.53$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 61.94 & 0.742 & 0.00$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 10.00 & 0.887 & 1.86$\times$ & none \\
+\cline{3-7}
+& & Coupled-MC & 28.25 & 0.937 & 0.79$\times$ & none \\
+\cline{2-7}
+& \multirow{5}{*}{LabelFlip}
+    & FedAvg & 51.25 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 28.67 & 0.743 & 0.92$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 60.75 & 0.742 & 0.00$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 55.83 & 0.954 & 0.89$\times$ & none \\
+\cline{3-7}
+& & Coupled-MC & 57.73 & 0.934 & 0.78$\times$ & none \\
+\hline
+\multirow{15}{*}{3}
+ & \multirow{5}{*}{FreeRider}
+    & FedAvg & 58.75 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 49.16 & 0.671 & 0.00$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 34.37 & 0.639 & 1.43$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 64.83 & 0.686 & 0.00$\times$ & 1 \\
+\cline{3-7}
+& & Coupled-MC & 64.33 & 0.677 & 0.00$\times$ & 1 \\
+\cline{2-7}
+& \multirow{5}{*}{GradScale}
+    & FedAvg & 15.45 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 15.21 & 0.844 & 0.87$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 63.15 & 0.656 & 0.00$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 9.94 & 0.865 & 1.54$\times$ & none \\
+\cline{3-7}
+& & Coupled-MC & 22.38 & 0.941 & 0.82$\times$ & none \\
+\cline{2-7}
+& \multirow{5}{*}{LabelFlip}
+    & FedAvg & 52.08 & 0.904 & 1.00$\times$ & -- \\
+\cline{3-7}
+& & FLTrust & 47.25 & 0.872 & 0.67$\times$ & -- \\
+\cline{3-7}
+& & Multi-Krum & 44.16 & 0.655 & 0.48$\times$ & -- \\
+\cline{3-7}
+& & Coupled-max & 58.04 & 0.949 & 0.77$\times$ & none \\
+\cline{3-7}
+& & Coupled-MC & 58.75 & 0.934 & 0.75$\times$ & none \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsubsection{Fifty Clients}
+\label{subsec:scale50}
+
+To test whether the result survives a larger federation, FairPoC under
+the coupled rule, an accuracy-proportional rule (AccProp) and FedAvg
+were trained live with fifty clients on eight partitions
+(Table~\ref{tab:scale50}); being coupled, these runs bound the final
+rule from below rather than measure it.
+FairPoC was fairer than AccProp on six of the eight partitions and more
+accurate on all eight.
+Its two losses, both on CIFAR-10, were large: AccProp captured far more
+of the attainable range on each.
+The coupled rule withheld payment from every client its filter removed,
+which the ablation of Section~\ref{subsec:ablation_sep} identifies as a
+main source of unfairness with ten clients; per-client signals were not
+logged with fifty, so the same cause is plausible but not confirmed.
+Elsewhere the margins were small, because with fifty clients every rule
+stays close to the fairness of equal payment.
+
+\begin{table}[t]
+\caption{Fifty Clients: Final Accuracy and Fairness}
+\label{tab:scale50}
+\centering
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{threeparttable}
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Data} & \textbf{Seed} & \textbf{FairPoC} & \textbf{AccProp} & \textbf{FedAvg} \\
+\hline
+C10 & 42$^{\dagger}$ & 58.9 / $+4.2$ & 57.3 / $+39.7$ & 55.0 \\
+\hline
+C10 & 123  & 61.0 / $+0.8$ & 59.3 / $-0.4$ & 59.0 \\
+\hline
+C10 & 789  & 54.4 / $+0.9$ & 54.3 / $+30.9$ & 51.6 \\
+\hline
+C10 & 1011 & 62.0 / $+5.1$ & 61.4 / $-0.6$ & 59.7 \\
+\hline
+FM  & 42   & 87.4 / $+2.0$ & 87.2 / $-0.2$ & 87.3 \\
+\hline
+FM  & 123  & 88.2 / $-0.4$ & 88.0 / $-11.1$ & 88.1 \\
+\hline
+FM  & 456  & 88.0 / $+1.1$ & 87.7 / $+0.9$ & 88.1 \\
+\hline
+FM  & 1011 & 88.4 / $+6.1$ & 87.7 / $-6.4$ & 88.3 \\
+\hline
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Entries are final accuracy (\%) / share of the attainable fairness
+range captured (\%), with $n{=}50$, $\alpha_D{=}0.1$, 50 rounds; zero is
+the fairness of FedAvg. FairPoC is the coupled rule of Section~\ref{subsec:clean}
+(max-normalised score, no payment to filtered clients). Per-round
+payments were not logged in these runs, so their fairness uses the
+volume term $n_i/\sum_j n_j$ in place of $n_i/\max_j n_j$ in
+\eqref{eq:gt} and is not comparable with the $n{=}10$ results.
+\item[$\dagger$] Mean of three training seeds on one partition.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 \end{document}
