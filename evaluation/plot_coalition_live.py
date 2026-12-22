@@ -1,4 +1,4 @@
-"""Coalition gradient scaling (m = 3, x10), live, final rule with and without update clipping, Multi-Krum, FedAVG with and without the same clip:
+"""Coalition gradient scaling (m = 3, x10), live, final rule with and without update clipping, Multi-Krum, FedAvg with and without the same clip:
 test accuracy over rounds (mean of seeds 42 and 789) with a table of final accuracy per seed
 below the panels. Writes paper_tifs/figs/fig_coalition_live.pdf."""
 import numpy as np, matplotlib
@@ -6,7 +6,7 @@ matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 7.5,
                      "axes.labelweight": "bold", "axes.linewidth": 0.7, "pdf.fonttype": 42})
 M = [("fairpoc_clip", "FairPoC", "#2a78d6", "-", "o"), ("fairpoc_noclip", "FairPoC, no clip", "#2a78d6", "--", "s"),
-     ("krum", "Multi-Krum", "#c0392b", "-.", "D"), ("fedavg_clip", "FedAVG + clip", "#c77700", "-", "v"), ("fedavg", "FedAVG", "#7a7974", ":", "^")]
+     ("krum", "Multi-Krum", "#c0392b", "-.", "D"), ("fedavg_clip", "FedAvg + clip", "#c77700", "-", "v"), ("fedavg", "FedAvg", "#7a7974", ":", "^")]
 fig, ax = plt.subplots(3, 1, figsize=(3.5, 4.5), gridspec_kw={"height_ratios": [1, 1, 0.62]})
 final = {k: [] for k, *_ in M}
 for a, (ds, name) in zip(ax, [("cifar10", "(a) CIFAR-10"), ("fashionmnist", "(b) FashionMNIST")]):

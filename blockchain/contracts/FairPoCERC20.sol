@@ -44,8 +44,10 @@ contract FairPoCERC20 {
     mapping(address => uint256) public totalSlashed;
     uint256 public roundsSettled;
     mapping(uint256 => bool) public settled;   // a round can be settled once (Algorithm 2)
-    uint256 public currentRound;               // lowest round still open for staking   // number of completed settlements; the share threshold
-                                    // applies once roundsSettled > 0 (one-round warm-up)
+    uint256 public currentRound;               // lowest round still open for staking
+    // roundsSettled counts completed settlements; the share threshold applies once roundsSettled > 0
+    // (one-round warm-up).
+    mapping(uint256 => uint256) public roundPool;  // reward pool escrowed by fundRound() before any stake
 
     event Staked(address indexed client, uint256 amount, uint256 round);
     event Rewarded(address indexed client, uint256 amount, uint256 round);
@@ -54,6 +56,7 @@ contract FairPoCERC20 {
     event Blacklisted(address indexed client, uint256 round);
     event ScoreSubmitted(address indexed client, uint256 round, uint256 scoreE4, bytes32 updateHash);
     event RoundCommitted(uint256 indexed round, bytes32 valSetHash, bytes32 modelHash);
+    event RoundFunded(uint256 indexed round, uint256 amount);
 
     modifier onlyAggregator() {
         require(msg.sender == aggregator, "Only aggregator");
@@ -100,9 +103,24 @@ contract FairPoCERC20 {
         return true;
     }
 
+    // ----------------------------------------------------------- funding
+    // The task owner escrows a round's reward pool in the contract before
+    // any client can stake for that round. The pool can be set once and is
+    // paid out only by submitAndSettle(), so it cannot be lowered or
+    // withdrawn after clients have committed their stakes.
+    function fundRound(uint256 round, uint256 amount) external onlyAggregator {
+        require(round >= currentRound && !settled[round], "Round closed");
+        require(roundPool[round] == 0, "Round already funded");
+        require(amount > 0, "Empty pool");
+        _move(aggregator, address(this), amount);
+        roundPool[round] = amount;
+        emit RoundFunded(round, amount);
+    }
+
     // ----------------------------------------------------------- staking
     function stake(uint256 round) external {
         require(round >= currentRound && !settled[round], "Round closed");
+        require(roundPool[round] > 0, "Round not funded");
         require(!blacklisted[msg.sender], "Client is blacklisted");
         require(msg.sender != aggregator, "Aggregator cannot stake");
         require(balanceOf[msg.sender] >= STAKE_AMOUNT, "Insufficient balance to stake");
@@ -197,17 +215,17 @@ contract FairPoCERC20 {
         bytes32[] calldata updateHashes,
         bytes32            valSetHash,
         bytes32            modelHash,
-        uint256            rewardPool,
         uint256            round
     ) external onlyAggregator {
         require(!settled[round], "Round already settled");
+        uint256 rewardPool = roundPool[round];
+        require(rewardPool > 0, "Round not funded");
         require(clients.length == scoresE4.length &&
                 clients.length == updateHashes.length, "Length mismatch");
         // Commitments: the hash of each scored update, of the shared validation set and of the round's starting
         // model, so that anyone holding the data can recompute a score and compare it with the one paid.
         emit RoundCommitted(round, valSetHash, modelHash);
         _commit(clients, scoresE4, updateHashes, round);
-        require(balanceOf[aggregator] >= rewardPool, "Insufficient reward pool");
 
         uint256 n = clients.length;
         require(n > 0, "No clients");
@@ -222,9 +240,6 @@ contract FairPoCERC20 {
         (uint256 slashPool, uint256 honestTotalScore) =
             _classifyAndSlash(clients, scoresE4, totalScore, round, honest);
 
-        if (rewardPool > 0) {
-            _move(aggregator, address(this), rewardPool);
-        }
         _distribute(clients, scoresE4, honest,
                     rewardPool + slashPool, honestTotalScore, n, round);
         roundsSettled += 1;

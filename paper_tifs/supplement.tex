@@ -42,7 +42,7 @@ final rule.
 
 The replays of Section~\ref{subsec:attacks} hold training fixed and
 therefore say nothing about the accuracy an attack costs.
-The live runs below supply it, for FedAVG, BLADE-FL, the max-normalised
+The live runs below supply it, for FedAvg, BLADE-FL, the max-normalised
 score (Coupled-max) and the median-clipped score (Coupled-MC), with payment withheld from
 filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
 
@@ -58,7 +58,7 @@ filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
 \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
 \hline
 \multirow{4}{*}{GradScale}
- & FedAVG         & 55.54 & 0.904 & 1.00$\times$ & -- \\
+ & FedAvg         & 55.54 & 0.904 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 59.69 & 0.901 & 1.01$\times$ & -- \\
 \cline{2-6}
@@ -67,7 +67,7 @@ filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
 & Coupled-MC & 68.09 & 0.965 & 0.78$\times$ & 0.78$\times$ \\
 \hline
 \multirow{4}{*}{FreeRider}
- & FedAVG         & 70.11 & 0.904 & 1.00$\times$ & -- \\
+ & FedAvg         & 70.11 & 0.904 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 69.80 & 0.904 & 0.98$\times$ & -- \\
 \cline{2-6}
@@ -76,7 +76,7 @@ filtered clients as in the coupled rule of Section~\ref{subsec:clean}.
 & Coupled-MC & 72.02 & 0.856 & 0.00$\times$ & $-$1.67$\times$ \\
 \hline
 \multirow{4}{*}{LabelFlip}
- & FedAVG         & 73.25 & 0.904 & 1.00$\times$ & -- \\
+ & FedAvg         & 73.25 & 0.904 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 72.26 & 0.904 & 1.00$\times$ & -- \\
 \cline{2-6}
@@ -122,7 +122,7 @@ $88.7\%$, comparable to the clean baseline of $88.6\%$).
 \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} & \textbf{GT-Fair} & \textbf{Over-rwd} & \textbf{Net-gain} \\
 \hline
 \multirow{4}{*}{GradScale}
- & FedAVG         & 87.4 & 0.649 & 1.00$\times$ & -- \\
+ & FedAvg         & 87.4 & 0.649 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 87.8 & 0.649 & 1.00$\times$ & -- \\
 \cline{2-6}
@@ -131,7 +131,7 @@ $88.7\%$, comparable to the clean baseline of $88.6\%$).
 & Coupled-MC & 89.1 & 0.594 & 0.05$\times$ & 0.05$\times$ \\
 \hline
 \multirow{4}{*}{FreeRider}
- & FedAVG         & 88.7 & 0.649 & 1.00$\times$ & -- \\
+ & FedAvg         & 88.7 & 0.649 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 88.5 & 0.647 & 0.96$\times$ & -- \\
 \cline{2-6}
@@ -140,7 +140,7 @@ $88.7\%$, comparable to the clean baseline of $88.6\%$).
 & Coupled-MC     & 88.0 & 0.549 & 0.00$\times$ & $-$1.67$\times$ \\
 \hline
 \multirow{4}{*}{LabelFlip}
- & FedAVG     & 88.9 & 0.649 & 1.00$\times$ & -- \\
+ & FedAvg     & 88.9 & 0.649 & 1.00$\times$ & -- \\
 \cline{2-6}
 & BLADE-FL       & 88.7 & 0.649 & 1.00$\times$ & -- \\
 \cline{2-6}
@@ -184,7 +184,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 \hline
 \multirow{15}{*}{2}
  & \multirow{5}{*}{FreeRider}
-    & FedAVG & 59.30 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 59.30 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 44.24 & 0.720 & 0.00$\times$ & -- \\
 \cline{3-7}
@@ -195,7 +195,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 & & Coupled-MC & 63.59 & 0.776 & 0.00$\times$ & 1 \\
 \cline{2-7}
 & \multirow{5}{*}{GradScale}
-    & FedAVG & 30.12 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 30.12 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 24.65 & 0.799 & 0.53$\times$ & -- \\
 \cline{3-7}
@@ -206,7 +206,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 & & Coupled-MC & 28.25 & 0.937 & 0.79$\times$ & none \\
 \cline{2-7}
 & \multirow{5}{*}{LabelFlip}
-    & FedAVG & 51.25 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 51.25 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 28.67 & 0.743 & 0.92$\times$ & -- \\
 \cline{3-7}
@@ -218,7 +218,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 \hline
 \multirow{15}{*}{3}
  & \multirow{5}{*}{FreeRider}
-    & FedAVG & 58.75 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 58.75 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 49.16 & 0.671 & 0.00$\times$ & -- \\
 \cline{3-7}
@@ -229,7 +229,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 & & Coupled-MC & 64.33 & 0.677 & 0.00$\times$ & 1 \\
 \cline{2-7}
 & \multirow{5}{*}{GradScale}
-    & FedAVG & 15.45 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 15.45 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 15.21 & 0.844 & 0.87$\times$ & -- \\
 \cline{3-7}
@@ -240,7 +240,7 @@ $m$ & \textbf{Attack} & \textbf{Method} & \textbf{Acc (\%)} &
 & & Coupled-MC & 22.38 & 0.941 & 0.82$\times$ & none \\
 \cline{2-7}
 & \multirow{5}{*}{LabelFlip}
-    & FedAVG & 52.08 & 0.904 & 1.00$\times$ & -- \\
+    & FedAvg & 52.08 & 0.904 & 1.00$\times$ & -- \\
 \cline{3-7}
 & & FLTrust & 47.25 & 0.872 & 0.67$\times$ & -- \\
 \cline{3-7}
@@ -289,7 +289,7 @@ Fig.~\ref{fig:coalition_live}).
 \label{subsec:scale50}
 
 To test whether the result survives a larger federation, we trained
-FairPoC, an accuracy-proportional rule (AccProp) and FedAVG live with $n{=}50$ clients on eight partitions.
+FairPoC, an accuracy-proportional rule (AccProp) and FedAvg live with $n{=}50$ clients on eight partitions.
 These runs used the coupled rule of Section~\ref{subsec:clean},
 with max-normalised gradient norm and payment withheld from filtered
 clients, so they bound the rule from below rather than measure the
@@ -297,7 +297,7 @@ final one.
 Table~\ref{tab:scale50} summarises the results.
 FairPoC was fairer than AccProp on six of the eight partitions and reached
 a higher final accuracy than AccProp on all eight, by up to $1.7$ points,
-and than FedAVG on seven.
+and than FedAvg on seven.
 However, both CIFAR-10 losses were large: on seed 789 AccProp captured
 $30.9\%$ of the range against $0.9\%$, and on seed 42 it captured
 $39.7\%$ against $4.2\%$.
@@ -319,7 +319,7 @@ equal payment.
 \begin{threeparttable}
 \begin{tabular}{|l|l|c|c|c|}
 \hline
-\textbf{Data} & \textbf{Seed} & \textbf{FairPoC} & \textbf{AccProp} & \textbf{FedAVG} \\
+\textbf{Data} & \textbf{Seed} & \textbf{FairPoC} & \textbf{AccProp} & \textbf{FedAvg} \\
 \hline
 C10 & 42$^{\dagger}$ & 58.9 / $+4.2$ & 57.3 / $+39.7$ & 55.0 \\
 \hline
@@ -341,7 +341,7 @@ FM  & 1011 & 88.4 / $+6.1$ & 87.7 / $-6.4$ & 88.3 \\
 \begin{tablenotes}\footnotesize
 \item Entries are final accuracy (\%) / share of the attainable fairness
 range captured (\%), with $n{=}50$, $\alpha_D{=}0.1$, 50 rounds; zero is
-the fairness of FedAVG. FairPoC is the coupled rule of Section~\ref{subsec:clean}
+the fairness of FedAvg. FairPoC is the coupled rule of Section~\ref{subsec:clean}
 (max-normalised score, no payment to filtered clients). Per-round
 payments were not logged in these runs, so their fairness uses the
 volume term $n_i/\sum_j n_j$ in place of $n_i/\max_j n_j$ in
@@ -364,7 +364,7 @@ read as evidence that the fairness results are robust to the data
 partition:
 the Dirichlet split is identical in all three runs, so GT-Fairness
 varies only through model initialisation and mini-batch ordering.
-This is why the FedAVG and BLADE-FL fairness entries are constant;
+This is why the FedAvg and BLADE-FL fairness entries are constant;
 the variation across partitions is reported in the main text, over 26
 re-seeded partitions.
 
@@ -384,7 +384,7 @@ re-seeded partitions.
 \cline{2-3} \cline{4-5} \cline{6-7}
 \textbf{Method} & Acc & GT-F & Acc & GT-F & Acc & GT-F \\
 \hline
-FedAVG     & 73.2 & 0.904 & 72.8 & 0.904 & 73.1 & 0.904 \\
+FedAvg     & 73.2 & 0.904 & 72.8 & 0.904 & 73.1 & 0.904 \\
 \hline
 AccProp       & 71.3 & 0.924 & 73.3 & 0.925 & 74.5 & 0.938 \\
 \hline
@@ -448,10 +448,10 @@ Static analysis  & Slither v0.11.5, 101 detectors \\
 
 The main paper compares FairPoC against nine methods spanning accuracy-based scoring,
 cosine-similarity filtering, Shapley-based attribution, reputation and
-two purpose-built Byzantine-robust aggregation algorithms, with FedAVG
+two purpose-built Byzantine-robust aggregation algorithms, with FedAvg
 as the reference:
 \begin{itemize}
-  \item \textbf{FedAVG}~\cite{mcmahan2017communication}: uniform
+  \item \textbf{FedAvg}~\cite{mcmahan2017communication}: uniform
         aggregation; our lower bound.
   \item \textbf{PoCL}~\cite{pocl2024}: peers rank each client's
         predictions by accuracy, the five most-voted of ten are
@@ -549,7 +549,7 @@ signatures nor the challenge.
 \section{Contract Pseudocode}
 \label{sec:pseudocode}
 
-Algorithm~\ref{alg:contract} states the three FL-specific functions of
+Algorithm~\ref{alg:contract} states the four FL-specific functions of
 the contract and their two internal helpers as deployed.
 The helpers keep each function within the EVM's 16-variable stack limit
 and make the slash logic independently verifiable.
@@ -558,13 +558,22 @@ and make the slash logic independently verifiable.
 \caption{Settlement logic of the FairPoC contract}
 \label{alg:contract}
 \SetKwInOut{State}{State}
-\State{\texttt{bal}: ERC-20 balances; \texttt{staked[t][i]};
+\State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{staked[t][i]};
        \texttt{blacklist[i]}; \texttt{settled[t]}; \texttt{rounds}}
 \BlankLine
 \SetKwProg{Fn}{Function}{:}{}
+\Fn{\textnormal{\texttt{fundRound}}$(t, R)$}{
+  \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}\;
+  \textbf{require} $t \geq$ \texttt{currentRound} \textbf{and}
+    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] = 0$
+    \textbf{and} $R > 0$\;
+  Transfer $R$ from \texttt{aggregator} to the contract;
+    \texttt{pool}$[t] \leftarrow R$\;
+}
+\BlankLine
 \Fn{\textnormal{\texttt{stake}}$(t)$}{
   \textbf{require} $t \geq$ \texttt{currentRound} \textbf{and}
-    $\neg$\texttt{settled}$[t]$\;
+    $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] > 0$\;
   \textbf{require} $\neg$\texttt{blacklist}$[\mathrm{msg.sender}]$
     \textbf{and} \texttt{staked}$[t][\mathrm{msg.sender}] = 0$\;
   \textbf{require} $\mathrm{msg.sender} \neq$ \texttt{aggregator}\;
@@ -572,10 +581,12 @@ and make the slash logic independently verifiable.
     \texttt{staked}$[t][\mathrm{msg.sender}] \leftarrow \delta$\;
 }
 \BlankLine
-\Fn{\textnormal{\texttt{submitAndSettle}}$(\mathcal{C}, \mathbf{s}_{E4}, \mathbf{h}, h_V, h_\theta, R, t)$}{
+\Fn{\textnormal{\texttt{submitAndSettle}}$(\mathcal{C}, \mathbf{s}_{E4}, \mathbf{h}, h_V, h_\theta, t)$}{
   \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}\;
   \textbf{require} $\neg$\texttt{settled}$[t]$ \textbf{and}
+    \texttt{pool}$[t] > 0$ \textbf{and}
     $|\mathcal{C}| = |\mathbf{s}_{E4}| = |\mathbf{h}|$\;
+  $R \leftarrow$ \texttt{pool}$[t]$\;
   emit $(t, h_V, h_\theta)$ and, for each $i$, $(i, s_{E4}[i], h_i)$\;
   $(\mathcal{H}, P) \leftarrow$ \texttt{\_classifyAndSlash}$(\mathcal{C}, \mathbf{s}_{E4}, \tau_s, t)$\;
   \texttt{\_distribute}$(\mathcal{H}, \mathbf{s}_{E4}, R + P)$\;
@@ -619,7 +630,7 @@ and make the slash logic independently verifiable.
 
 We analyse the FairPoC contract through two complementary methods:
 Slither static analysis~\cite{feist2019slither} and manual proof
-of five invariants that must hold for any deployment.
+of six invariants that must hold for any deployment.
 
 \subsection{Security Properties}
 
@@ -639,6 +650,9 @@ the contract:
         a stake for the round, so the aggregator cannot pay an address
         that did not stake, a blacklisted client, its own address, or
         one client twice.
+  \item \textbf{Pool committed before staking.} A round's reward pool
+        is escrowed in the contract before any client can stake for
+        that round and cannot be lowered or withdrawn afterwards.
 \end{enumerate}
 
 \subsection{External-Call Surface}
@@ -680,7 +694,8 @@ recipient hooks, ERC-777 among them, which we do not.
 \subsection{Static Analysis: Slither}
 
 We analysed the final contract, including the
-zero-update rule, the one-round warm-up and the round checks, with
+zero-update rule, the one-round warm-up, the round checks and the
+escrowed round funding, with
 Slither~\cite{feist2019slither} v0.11.5 (101 detectors, Solidity 0.8.20).
 It reports no high-, medium- or low-severity finding.
 The single informational finding concerns known issues of the 0.8.20
@@ -707,8 +722,9 @@ at entry, permanently excluding the client.
 \hfill$\square$
 
 \textbf{P2 (Token conservation).}
-In each round, \texttt{submitAndSettle()} debits \texttt{rewardPool}
-from \texttt{balances[aggregator]} and adds slashed stakes to a local
+\texttt{fundRound()} moves the round's \texttt{rewardPool} from
+\texttt{balances[aggregator]} to the contract, and
+\texttt{submitAndSettle()} adds slashed stakes to a local
 \texttt{slashPool}.
 The total distributed in \texttt{\_distribute()} equals
 \texttt{rewardPool + slashPool} distributed proportionally, so the sum
@@ -743,6 +759,19 @@ sets it to zero, whether the stake is confiscated or returned, so a
 second occurrence of $c$ in the list reverts the transaction.
 A slashed client is blacklisted with a zero stake and cannot stake
 again by P1.
+\hfill$\square$
+
+\textbf{P6 (Pool committed before staking).}
+\texttt{fundRound()} is guarded by \texttt{onlyAggregator} and
+requires \texttt{roundPool[t] == 0}, so a round's pool is written once
+and cannot be lowered or withdrawn; no other function writes
+\texttt{roundPool}.
+\texttt{stake()} requires \texttt{roundPool[t] > 0}, so every stake for
+round $t$ is committed against a pool already held by the contract, and
+\texttt{submitAndSettle()} requires the same and distributes exactly
+\texttt{roundPool[t]} plus the confiscated stakes.
+Nine checks of these rules, run on the deployed contract alongside the
+earlier ones, all passed.
 \hfill$\square$
 
 %----------------------------------------------------------------------
@@ -1009,6 +1038,85 @@ main paper to $\alpha_D \geq 1$.
 %----------------------------------------------------------------------
 \section{Further Replays on the Clean Partitions}
 \label{sec:more_replays}
+
+\subsection{Per-Rule Results on the Clean Partitions}
+\label{subsec:clean_detail}
+
+This subsection gives the values that Section~\ref{subsec:clean} of the
+main paper summarises. The 26 clean partitions span a headroom of
+$0.061$ to $0.550$. In the logged runs the coupled rule used the
+max-normalised score, the slash threshold from round~1, no zero-update
+rule, and withheld payment from filtered clients.
+
+FairPoC captured $25.7\%$ of the range on average, $7.4$ points more
+than ShapFed and $4.1$ fewer than FLARE, and stayed above equal payment
+on all 25 partitions with a headroom of at least $0.07$, at worst by
+$0.3\%$ on FashionMNIST seed 3333. FLARE also stayed above equal payment
+on all 25, and FairPoC was the fairer of the two on 10 of the 26.
+ShapFed captured $18.3\%$ on average and was the fairer rule on 15 of
+the 26, but fell to $-64.6\%$ on CIFAR-10 seed 1111. PoCL, CGSV and
+GTG-Shapley captured $-257.2\%$, $-148.8\%$ and $-338.9\%$ on average
+and fell below equal payment on 25, 23 and 25 of the 25 partitions with
+appreciable headroom; FairPoC was the fairer rule on 26, 25 and 26 of
+the 26. GTG-Shapley evaluated 843 subset models per round on average,
+about $97$ minutes per CIFAR-10 run against seconds for FairPoC. CFFL's
+reputation collapsed onto a single client on 12 of the 26 partitions;
+it fell below equal payment on 20 of the 25 and captured $-79.4\%$ on
+average. FairPoC-max captured $33.1\%$ on average and fell below equal
+payment on no partition with appreciable headroom. Over the 26
+partitions a paired Wilcoxon signed-rank test, Holm-corrected over 13
+comparisons, gives $p < 10^{-5}$ for FairPoC against PoCL, CGSV,
+GTG-Shapley, CFFL, BLADE-FL, FLTrust and Multi-Krum, $p = 1$ against
+ShapFed and FLARE, with median differences of $-1.3$ and $-6.7$ points,
+and $p = 0.02$ for FairPoC-max over FairPoC.
+
+Paying by the clipped norm alone, $\beta_{\mathrm{p}} = 1$, captured
+$24.4\%$ and paying by data size $17.2\%$, neither significantly
+different from FairPoC, but they fell to $-24.0\%$ and $-117.5\%$ on
+their worst partitions. Paying in proportion to the raw norm captured
+$49.6\%$ ($p = 0.003$) but paid a gradient-scaling attacker $2.42$ to
+$4.18$ times an equal share.
+
+At $\gamma = 0$ FairPoC captured $17.8\%$, against $20.6\%$ for
+FairPoC-max and $14.5\%$ for ShapFed; at $\gamma = 0.75$ paying by size
+captured $72.8\%$ and the raw-norm rule $61.5\%$ against FairPoC's
+$18.3\%$; at $\gamma = 1$ paying by size reproduces the ground truth.
+Across all five weightings FairPoC's worst partition stayed at
+$-2.2\%$, against $-21.0\%$ for BLADE-FL and $-49.2\%$ or lower for
+every other rule.
+
+Mixing a rule with equal payment trades its mean for its worst case,
+but no rule that scores the update matched FairPoC on both: kept at
+FairPoC's mean, FairPoC-max and FLARE fell to $-34.4\%$ and $-35.9\%$,
+and ShapFed never reached it. Only paying by data size, mixed $80\%$
+with equal payment, did, at $-1.7\%$, since volume is half of
+$\mathrm{gt}$; it scores no update, so it pays a zero-update free-rider
+in full and trusts the declared size.
+
+On the eight held-out partitions of Section~\ref{subsec:confirm},
+FairPoC captured $29.6\%$ on average, at worst $6.8\%$, against
+$15.0\%$ for AccProp, which fell below equal payment on three
+partitions, $14.8\%$ for ShapFed, $22.9\%$ for FLARE and $34.6\%$ for
+FairPoC-max; FairPoC was the fairer rule on six, six and five of the
+eight against the first three. A paired Wilcoxon test, Holm-corrected
+over four comparisons, gives $p \geq 0.16$; with eight partitions the
+smallest attainable two-sided $p$ is $0.0078$. Under the five
+weightings the worst results were $-2.0\%$ for FairPoC, $0.0\%$ for
+ShapFed, $-0.6\%$ for FLARE, $-7.7\%$ for FairPoC-max and $-32.6\%$ for
+AccProp; in the replay ShapFed and FLARE reached $-128.5\%$ and
+$-49.2\%$. Under the ground truth in force when the criteria were fixed,
+FairPoC's mean was $+22.9$ against $+10.7$ for AccProp and its worst
+$+5.6$ against $-34.4$, with five wins of eight. Against the same rule
+without clipping, final accuracy fell by $1.0$ points on FashionMNIST
+and $2.7$ on CIFAR-10 on average, by at most $4.0$ on CIFAR-10 seed
+9191; FairPoC's mean accuracy was $75.8\%$ against $76.1\%$ to
+$77.2\%$ for the other rules. Clipping lowered FedAvg's accuracy on all
+eight partitions, by $2.0$ points on average ($p = 0.016$,
+Holm-corrected over two tests), and FairPoC finished $0.9$ points above
+the clipped FedAvg ($p = 0.055$). On the four attack partitions ShapFed
+and FLARE paid the gradient-scaling attacker $0.99$ to $1.31$ and
+$1.19$ to $1.49$ of an equal share, against $0.63$ to $0.80$ for
+FairPoC, and on CIFAR-10 finished $13.6$ to $41.2$ points less accurate.
 
 \subsection{Robust Aggregation Rules as Payment Rules}
 Table~\ref{tab:defences} pays each client the weight that BLADE-FL,
