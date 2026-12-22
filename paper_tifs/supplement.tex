@@ -1213,6 +1213,37 @@ disguised free-riders $1.42$ to $1.93$.
 Raising $\beta_{\mathrm{p}}$ from $0$ to $0.5$ raised the mean captured
 share from $-0.7\%$ to $33.4\%$ and the attacker's mean earnings from
 $0.07$ to $0.85$.
+Table~\ref{tab:clipbase} replays FLARE and ShapFed with the median-norm
+clip of FairPoC.
+
+\begin{table}[t]
+\caption{FLARE and ShapFed with the Median-Norm Clip}
+\label{tab:clipbase}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{threeparttable}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Rule} & \textbf{Mean} & \textbf{Worst} & \textbf{Worst $\gamma$} & \textbf{Scaling} & \textbf{Flip} & \textbf{Free-ride} \\
+\hline
+\rowcolor{gray!15}
+FairPoC        & $+25.7$ & $+0.3$  & $-2.2$   & 0.59--0.79 & 0.89--1.08 & 0 (slashed) \\ \hline
+FLARE          & $+29.8$ & $+1.7$  & $-49.2$  & 1.28--1.49 & 0.78--1.08 & 0 \\ \hline
+FLARE + clip   & $+19.5$ & $-3.6$  & $-14.7$  & 1.04--1.05 & 0.82--1.05 & 0 \\ \hline
+ShapFed        & $+18.3$ & $-64.6$ & $-128.5$ & 1.04--1.50 & 0.61--1.08 & 0.81--0.92 \\ \hline
+ShapFed + clip & $+1.2$  & $-90.9$ & $-162.8$ & 0.30--0.86 & 0.88--1.19 & 0.81--0.83 \\ \hline
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Mean and Worst: captured share of the attainable fairness range (\%) on the 26 clean partitions at
+$\gamma = 0.5$; Worst $\gamma$: worst over the partitions and the five weightings $\gamma$. Scaling, Flip,
+Free-ride: attacker earnings in equal shares over the four runs of each attack. Clip: every update norm
+capped at the round median before scoring (FLARE) or before the reference aggregate is formed (ShapFed).
+Payment replays on logged trajectories, $n{=}10$, $\alpha_D{=}0.1$; the clip's effect on training is not
+measured.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
 
 \subsection{Robust Aggregation Rules as Payment Rules}
 Table~\ref{tab:defences} pays each client the weight that BLADE-FL,

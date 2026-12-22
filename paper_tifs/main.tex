@@ -87,9 +87,11 @@ filtered out of the model is still paid, and slashes clients that
 return the model unchanged.
 We also show that the fairness of equal payment follows from the data
 partition before training and bounds what any rule can gain.
-Against nine baselines, FairPoC matches the fairness of the strongest,
-class-wise gradient alignment (ShapFed) and a log-norm score (FLARE).
-It is also the only rule that stays fairer than equal payment wherever
+The fairness of FairPoC does not differ significantly from that of the
+strongest of nine baselines, class-wise gradient alignment (ShapFed) and
+a log-norm score (FLARE), each of which is fairer than FairPoC on more
+than half of the replayed partitions.
+FairPoC is, however, the only rule that stays fairer than equal payment wherever
 the partition leaves room while paying a gradient-scaling attacker less
 than an equal share; ShapFed and FLARE pay that attacker up to $1.49$
 equal shares.
@@ -1537,9 +1539,11 @@ lowered FedAvg's accuracy by a similar amount.
 Under gradient scaling the comparison reverses.
 Trained live on the four attack partitions of
 Section~\ref{subsec:attacks}, ShapFed and FLARE paid the attacker up to
-$1.49$ equal shares, whereas FairPoC paid it less than an equal share,
-and on CIFAR-10 they finished up to $41$ points less accurate than
-FairPoC, because the inflated update entered their aggregate unclipped.
+$1.49$ equal shares, whereas FairPoC paid it less than an equal share.
+On CIFAR-10 they also finished up to $41$ points less accurate, a gap
+that comes from aggregating the inflated update unclipped rather than
+from their scores, as the clipped FedAvg runs of
+Section~\ref{subsec:attacks} show.
 
 \begin{table}[t]
 \caption{Live Comparison on Eight Held-Out Partitions}
@@ -1594,7 +1598,16 @@ partitions, as Lemma~\ref{lem:amplification} predicts.
 FLARE, whose logarithm damps inflation without bounding it, and
 ShapFed, whose reference aggregate is built from unnormalised updates,
 overpaid the attacker in every run.
-PoCL and GTG-Shapley deterred it more strongly and paid it nothing.
+Giving both rules the median-norm clip that FairPoC uses does not close
+the gap.
+Clipped FLARE still paid the attacker slightly more than an equal share
+and lost about a third of its clean fairness, because the clip removes
+the norm differences through which it measures data volume.
+Clipped ShapFed paid the attacker less than an equal share, but it fell
+close to equal payment on clean data and still paid the free-rider
+(Table~\ref{S-tab:clipbase} of the supplementary material).
+PoCL and GTG-Shapley deterred the gradient-scaling attacker more
+strongly and paid it nothing.
 The inflated update lowered the attacker's accuracy, so the attacker
 never won a PoCL vote, and the update also lowered the accuracy of every
 GTG-Shapley subset that contained it.
@@ -1941,8 +1954,10 @@ The fairness of equal payment, computable from the data partition
 before training, set the range against which every rule was judged and
 showed that a rule can improve on equal payment reliably only where
 class distributions are strongly skewed.
-Across replayed and live runs, FairPoC matched the fairness of the
-strongest baselines, ShapFed and FLARE, and was the only rule that
+Across replayed and live runs, the fairness of FairPoC did not differ
+significantly from that of the strongest baselines, ShapFed and FLARE,
+each of which was fairer on more than half of the replayed partitions.
+FairPoC was, however, the only rule that
 stayed fairer than equal payment wherever the partition left room while
 paying a gradient-scaling attacker less than an equal share.
 A zero-update free-rider was slashed in the round it began, and median
