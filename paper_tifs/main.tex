@@ -636,21 +636,18 @@ computable in $O(n)$ per round.
 We score each client's contribution by two signals: the quality of
 its model, measured directly by validation accuracy on a shared
 server-side validation set, and the scale of its parameter update
-(Section~\ref{subsec:gradnorm}).
-
+(Section~\ref{subsec:gradnorm}), combined as
 \begin{equation}
-  s_i = \alpha_{\mathrm{p}} \cdot \mathrm{ValAcc}_i
-        + \beta_{\mathrm{p}} \cdot \mathrm{GradNorm}_i ,
+  s_i = \alpha_{\mathrm{p}} \mathrm{ValAcc}_i
+        + \beta_{\mathrm{p}} \mathrm{GradNorm}_i ,
   \label{eq:poc}
 \end{equation}
-with $\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$
-(selected by ablation; Section~\ref{subsec:ablation_sep}).
-$\mathrm{ValAcc}_i \in [0,1]$ is the top-1 accuracy of client $i$'s
+where $\mathrm{ValAcc}_i \in [0,1]$ is the top-1 accuracy of client $i$'s
 local model on the shared validation set, evaluated after local
-training but before aggregation.
-$\mathrm{GradNorm}_i \in [0,1]$ is the median-clipped gradient norm
-of \eqref{eq:gradnorm_mc}, defined in
-Section~\ref{subsec:gradnorm}.
+training but before aggregation, $\mathrm{GradNorm}_i \in [0,1]$ is the
+median-clipped gradient norm of \eqref{eq:gradnorm_mc}, and
+$\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$ were selected
+by ablation (Section~\ref{subsec:ablation_sep}).
 A client whose update carries no information receives no score,
 \begin{equation}
   s_i \leftarrow 0 \quad \text{if} \quad
@@ -716,10 +713,11 @@ Two normalisation variants handle the adversarial case:
   \label{eq:gradnorm_max} \\
   \mathrm{GradNorm}_i^{\mathrm{mc}}
     &= \frac{\min\!\left(\|\Delta w_i\|_2,\;
-       \bar{g}\right)}{\bar{g}},\quad
-       \bar{g} \triangleq \mathrm{med}_j\|\Delta w_j\|_2 .
+       \bar{g}\right)}{\bar{g}} ,
   \label{eq:gradnorm_mc}
 \end{align}
+where $\bar{g} = \mathrm{med}_j\|\Delta w_j\|_2$ is the median update
+norm of the round.
 FairPoC uses the median-clipped form of \eqref{eq:gradnorm_mc}
 throughout.
 The max-normalised form of \eqref{eq:gradnorm_max} is retained as a
