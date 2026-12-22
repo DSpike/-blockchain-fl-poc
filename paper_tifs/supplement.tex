@@ -558,7 +558,7 @@ and make the slash logic independently verifiable.
 \caption{Settlement logic of the FairPoC contract}
 \label{alg:contract}
 \SetKwInOut{State}{State}
-\State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{staked[t][i]};
+\State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{staked[i]};
        \texttt{blacklist[i]}; \texttt{settled[t]}; \texttt{rounds}}
 \BlankLine
 \SetKwProg{Fn}{Function}{:}{}
@@ -574,11 +574,10 @@ and make the slash logic independently verifiable.
 \Fn{\textnormal{\texttt{stake}}$(t)$}{
   \textbf{require} $t \geq$ \texttt{currentRound} \textbf{and}
     $\neg$\texttt{settled}$[t]$ \textbf{and} \texttt{pool}$[t] > 0$\;
-  \textbf{require} $\neg$\texttt{blacklist}$[\mathrm{msg.sender}]$
-    \textbf{and} \texttt{staked}$[t][\mathrm{msg.sender}] = 0$\;
+  \textbf{require} $\neg$\texttt{blacklist}$[\mathrm{msg.sender}]$\;
   \textbf{require} $\mathrm{msg.sender} \neq$ \texttt{aggregator}\;
   Transfer $\delta$ from $\mathrm{msg.sender}$ to the contract;
-    \texttt{staked}$[t][\mathrm{msg.sender}] \leftarrow \delta$\;
+    \texttt{staked}$[\mathrm{msg.sender}] \leftarrow$ \texttt{staked}$[\mathrm{msg.sender}] + \delta$\;
 }
 \BlankLine
 \Fn{\textnormal{\texttt{submitAndSettle}}$(\mathcal{C}, \mathbf{s}_{E4}, \mathbf{h}, h_V, h_\theta, t)$}{
@@ -598,16 +597,16 @@ and make the slash logic independently verifiable.
   $S \leftarrow \sum_{j \in \mathcal{C}} s_{E4}[j]$\;
   $P \leftarrow 0$; $\mathcal{H} \leftarrow \emptyset$\;
   \ForEach{$i \in \mathcal{C}$}{
-    \textbf{require} \texttt{staked}$[t][i] > 0$\;
+    \textbf{require} \texttt{staked}$[i] > 0$\;
     \uIf{$s_{E4}[i] = 0$ \textbf{or} (\texttt{rounds} $> 0$ \textbf{and}
       $s_{E4}[i] \cdot n < \tau_s \cdot S$)}{
       \texttt{blacklist}$[i] \leftarrow$ \textbf{true};
-      $P \leftarrow P + $ \texttt{staked}$[t][i]$;
-      \texttt{staked}$[t][i] \leftarrow 0$\;
+      $P \leftarrow P + $ \texttt{staked}$[i]$;
+      \texttt{staked}$[i] \leftarrow 0$\;
     }
     \Else{$\mathcal{H} \leftarrow \mathcal{H} \cup \{i\}$;
-      return \texttt{staked}$[t][i]$ to $i$;
-      \texttt{staked}$[t][i] \leftarrow 0$\;}
+      return \texttt{staked}$[i]$ to $i$;
+      \texttt{staked}$[i] \leftarrow 0$\;}
   }
   \Return $(\mathcal{H}, P)$\;
 }
@@ -647,7 +646,7 @@ the contract:
   \item \textbf{Aggregator exclusivity.} Only the designated
         aggregator address can call \texttt{submitAndSettle()}.
   \item \textbf{Staked recipients only.} Every scored address holds
-        a stake for the round, so the aggregator cannot pay an address
+        a stake, so the aggregator cannot pay an address
         that did not stake, a blacklisted client, its own address, or
         one client twice.
   \item \textbf{Pool committed before staking.} A round's reward pool
@@ -751,9 +750,9 @@ constructor), no subsequent call can change who holds this privilege.
 
 \textbf{P5 (Staked recipients only).}
 Each iteration of \texttt{\_classifyAndSlash()} begins with
-\texttt{require(staked[t][c] > 0)}, and \texttt{\_distribute()} pays only
+\texttt{require(staked[c] > 0)}, and \texttt{\_distribute()} pays only
 indices that passed it.
-\texttt{staked[t][c]} becomes positive only in \texttt{stake()}, which
+\texttt{staked[c]} becomes positive only in \texttt{stake()}, which
 rejects a blacklisted sender and the aggregator, and the same iteration
 sets it to zero, whether the stake is confiscated or returned, so a
 second occurrence of $c$ in the list reverts the transaction.

@@ -517,8 +517,9 @@ The reward pool is escrowed before any client stakes and cannot be
 lowered afterwards, and the round's payout cannot exceed that pool plus
 the confiscated stakes (Proposition~\ref{prop:conservation}).
 Every paid client receives exactly in proportion to its submitted score
-(Proposition~\ref{prop:proportionality}), and only clients holding a
-stake for the round can be scored.
+(Proposition~\ref{prop:proportionality}).
+Only clients holding a stake can be scored, and settlement returns or
+confiscates each scored client's whole stake.
 The aggregator cannot pay its own address, and no allocation can be
 altered once settled.
 The scores are computed off chain, and we assume that the aggregator
@@ -1049,8 +1050,7 @@ round remain in the contract as integer rounding residue.
 \begin{corollary}[Bounded Payout]
 \label{cor:no_inflation}
 No score vector the aggregator submits raises a round's total payout
-above $R + P_{\mathrm{slash}}$ or pays an address that holds no stake
-for the round.
+above $R + P_{\mathrm{slash}}$ or pays an address that holds no stake.
 Within that bound the split is the aggregator's to set.
 Scaling one client's score by $\lambda$ raises its share to
 $\lambda s_a / (\lambda s_a + S_{-a})$, where
@@ -1805,7 +1805,7 @@ the zero-update rule and the one-round warm-up of
 Section~\ref{subsec:poc_def}, executed through web3.py on a local
 Ganache v7.9.2 node under the Shanghai gas schedule of current EVM
 chains, with \texttt{submitAndSettle()} repeated at five client counts, each client
-holding a real stake for the round.
+holding a real stake.
 The contract was compiled with solc 0.8.20 and the optimiser disabled,
 so the figures bound the cost of the contract as written; Table~\ref{S-tab:env}
 of the supplementary material lists the full environment.
