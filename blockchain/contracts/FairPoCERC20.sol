@@ -213,11 +213,22 @@ contract FairPoCERC20 {
         uint256            n,
         uint256            round
     ) internal {
+        // The last paid client receives the rounding remainder, so the whole
+        // pool and every confiscated stake leave the contract at settlement.
+        // At least one client is always paid: the highest score holds a
+        // share of at least 1/n > SLASH_THRESHOLD/(n*SCALE), and an
+        // all-zero score list reverts in submitAndSettle().
+        uint256 last = n;
+        for (uint i = 0; i < n; i++) {
+            if (honest[i]) last = i;
+        }
+        uint256 paid = 0;
         for (uint i = 0; i < n; i++) {
             if (!honest[i]) continue;
-            uint256 share = (honestTotalScore > 0)
-                ? (totalPool * scoresE4[i]) / honestTotalScore
-                : totalPool / n;
+            uint256 share = (i == last)
+                ? totalPool - paid
+                : (totalPool * scoresE4[i]) / honestTotalScore;
+            paid += share;
             if (share > 0) {
                 _move(address(this), clients[i], share);
             }
