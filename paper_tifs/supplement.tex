@@ -1117,6 +1117,47 @@ and FLARE paid the gradient-scaling attacker $0.99$ to $1.31$ and
 $1.19$ to $1.49$ of an equal share, against $0.63$ to $0.80$ for
 FairPoC, and on CIFAR-10 finished $13.6$ to $41.2$ points less accurate.
 
+\subsection{Per-Rule Results under Attack}
+\label{subsec:attack_detail}
+
+This subsection gives the values summarised in Sections~\ref{subsec:attacks} and~\ref{subsec:ablation_sep} of the main paper; all are in equal shares unless stated.
+Under gradient scaling FairPoC paid the attacker $0.59$ to $0.79$,
+FairPoC-max $1.33$ and $1.15$ on the two CIFAR-10 partitions, FLARE
+$1.28$ to $1.49$, ShapFed $1.04$ to $1.50$, and PoCL and GTG-Shapley
+nothing; FairPoC captured $35.1\%$ of the honest clients' range on
+average, against $-232.3\%$ for PoCL, and GTG-Shapley stayed below equal
+payment in every run.
+Under label flipping FairPoC paid the attacker $0.89$ to $1.08$, GTG-Shapley
+paid it nothing in two of four runs, and PoCL paid it more than an
+equal share in three of four, up to $1.59$; among the honest clients
+FairPoC captured $35.7\%$, ShapFed $30.0\%$ and FLARE $26.9\%$, and
+FairPoC was fairer than both in three of the four runs.
+Under free-riding CGSV paid at most $0.02$, GTG-Shapley $1.25$ to $5.29$
+and ShapFed $0.81$ to $0.92$; replayed from round 5 or round 10, FairPoC
+without the zero-update rule would have paid $0.84$ to $0.88$.
+Multi-Krum paid the free-rider and the label-flipper about $1.25$.
+The adaptive attacker earned more than an equal share on 10 of 20 runs,
+by up to $1.21$.
+Between consecutive ten-round checkpoints the update-norm rankings
+correlated at $0.98$ to $1.00$ on CIFAR-10 and $0.79$ to $0.96$ on
+FashionMNIST, and the LOO rankings at $-0.44$ to $0.37$ on FashionMNIST.
+Without the zero-update rule, the coalition bound admits up to six of
+ten free-riders in round~1, where $\rho \approx 0.13$ on CIFAR-10.
+In the coalition runs, clipping recovered $45.6$ to $46.1$ points on
+CIFAR-10 and $21.0$ to $25.3$ on FashionMNIST, matched or exceeded
+Multi-Krum by $0.6$ to $4.7$ points, and FedAvg with the same clip
+finished $3.9$ points below FairPoC in the fourth run; FairPoC paid each
+attacker $0.68$ to $0.86$ with clipping and $0.66$ to $0.88$ without.
+In the ablation the coupled rule lifted the worst case from $-55.4\%$
+to $-2.2\%$ when separated, the norm term added $26$ to $31$ points, the
+coupled rule paid the attacker as little as $0.10$ against $0.59$ for the
+final rule, and the multiplicative score paid the attacker at most
+$0.02$, slashed $1.3$ honest clients per clean partition and paid the
+disguised free-riders $1.42$ to $1.93$.
+Raising $\beta_{\mathrm{p}}$ from $0$ to $0.5$ raised the mean captured
+share from $-0.7\%$ to $33.4\%$ and the attacker's mean earnings from
+$0.07$ to $0.85$.
+
 \subsection{Robust Aggregation Rules as Payment Rules}
 Table~\ref{tab:defences} pays each client the weight that BLADE-FL,
 FLTrust or Multi-Krum assigns it for aggregation.

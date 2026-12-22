@@ -1584,26 +1584,26 @@ better worst case (met).
 To measure what an attacker earns and what the attack costs honest
 clients, we ran gradient scaling ($k{=}10$), label flipping and
 free-riding, each with one attacker among ten clients on two partitions
-of each dataset, and replayed every rule on the logged signals;
+of each dataset, and replayed every rule on the logged signals.
 Figs.~\ref{S-fig:attacks} and~\ref{S-fig:attack_fair} of the
-supplementary material plot both for every rule.
+supplementary material plot both quantities for every rule.
 
-Under gradient scaling FairPoC paid the attacker between $0.59$ and
-$0.79$ of an equal share, so the attack never paid, whereas
-FairPoC-max paid it $1.33$ and $1.15$ on the two CIFAR-10 partitions,
-as Lemma~\ref{lem:amplification} predicts.
-FLARE, whose logarithm damps inflation without bounding it, paid the
-attacker between $1.28$ and $1.49$ of an equal share, so the attack
-paid in every run.
+\textbf{Gradient scaling.}
+Under FairPoC the attack never paid: the attacker earned less than an
+equal share in every run without being slashed, because median clipping
+removes the inflation from the score without making the score low.
+FairPoC-max paid it more than an equal share on both CIFAR-10
+partitions, as Lemma~\ref{lem:amplification} predicts.
+FLARE, whose logarithm damps inflation without bounding it, and
 ShapFed, whose reference aggregate is built from unnormalised updates,
-paid it $1.04$ to $1.50$.
-PoCL and GTG-Shapley deterred the attacker more strongly, paying it nothing in
-all four runs.
+overpaid the attacker in every run.
+PoCL and GTG-Shapley deterred it more strongly and paid it nothing.
 The inflated update lowered the attacker's accuracy, so the attacker
 never won a PoCL vote, and the update also lowered the accuracy of every
 GTG-Shapley subset that contained it.
-FairPoC never slashed it, because median clipping removes the
-inflation from the score without making the score low.
+Both rules, however, paid the honest clients far less fairly than equal
+payment, whereas FairPoC paid them more fairly than equal payment on
+average.
 Fig.~\ref{fig:tradeoff} places every rule by its clean fairness and
 the attacker's best earnings: FairPoC is the only rule that is fairer
 than equal payment and keeps the attacker below an equal share in every
@@ -1620,75 +1620,69 @@ with their clean value in brackets.}
 \label{fig:tradeoff}
 \end{figure}
 
-For honest clients the ordering reverses: FairPoC captured $35.1\%$ of
-their range on average, against $-232.3\%$ for PoCL and below equal
-payment for GTG-Shapley in every run.
-Only GTG-Shapley detected label flipping, paying the attacker nothing
-in two of the four runs; under FairPoC the attacker earned $0.89$ to
-$1.08$ of an equal share, and PoCL paid it more than an equal share in
-three of the four runs, up to $1.59$.
-The difference again lay with the honest clients, among whom FairPoC
-captured $35.7\%$ against $30.0\%$ for ShapFed and $26.9\%$ for FLARE,
-the next fairest, and was fairer than both in three of the four runs.
+\textbf{Label flipping.}
+The score neither rewards nor deters label flipping, because a client
+that flips only the few classes it holds barely changes its accuracy on
+the shared validation set; FairPoC paid the attacker about an equal
+share.
+Only GTG-Shapley detected the attack, in half of the runs, and PoCL
+overpaid the attacker in most of them.
+FairPoC again paid the honest clients most fairly on average, ahead of
+ShapFed and FLARE, the next fairest.
 
+\textbf{Free-riding.}
 Free-riding separates the rules most clearly.
-Because an unchanged global model scores well on the shared
-validation set, PoCL's voters ranked the free-rider among the five winners in
-nearly every round and aggregated it, although its zero weight change
-earned it nothing.
-FairPoC slashed the free-rider in round~1 in all four runs through
-\eqref{eq:zero_rule}.
-FLARE also paid the free-rider nothing, since a zero update cannot
-reach its threshold $\tau_{\mathrm{F}}$, and CGSV paid it at most $0.02$ of an
-equal share, since its cosine for a zero update is zero.
-GTG-Shapley overpaid the free-rider in all four runs, by $1.25$ to
-$5.29$ times an equal share, because its marginal contributions were
-positive while those of many honest clients were negative and clipped;
-a likely cause is that averaging a zero update into a subset damps the
-other updates, which can raise validation accuracy late in training.
-ShapFed paid it $0.81$ to $0.92$ of an equal share.
-Across all 12 attack runs FairPoC paid the honest clients more fairly
-than PoCL, GTG-Shapley and CGSV.
-In replays in which the free-rider started at round 5 or round 10,
-FairPoC without \eqref{eq:zero_rule} would have paid it $0.84$ to
-$0.88$ of an equal share, since its score never fell below $\tau_s/n$,
-while with the rule it was slashed in the round it began.
+FairPoC slashed the free-rider in the round it began in every run,
+through \eqref{eq:zero_rule}.
+Without that rule, a free-rider that started later in training would
+have been paid close to an equal share, because its score never fell
+below $\tau_s/n$.
+FLARE and CGSV also paid it almost nothing, since a zero update cannot
+reach FLARE's threshold and has a zero cosine with any aggregate.
+GTG-Shapley overpaid it in every run, up to about five equal shares,
+because its marginal contributions were positive while those of many
+honest clients were negative and clipped; a likely cause is that
+averaging a zero update into a subset damps the other updates, which can
+raise validation accuracy late in training.
+PoCL's voters ranked the free-rider among the winners in nearly every
+round and aggregated it, although its zero weight change earned it
+nothing.
+Across all twelve attack runs, FairPoC paid the honest clients more
+fairly than PoCL, GTG-Shapley and CGSV.
 
-Robust aggregation rules make poor payment rules: when they paid each client its aggregation weight,
-FLTrust and Multi-Krum fell below equal payment on
-all 25 partitions with appreciable headroom, and Multi-Krum paid the
-free-rider and the label-flipper about $1.25$ of an equal share
+\textbf{Other attackers.}
+Robust aggregation rules make poor payment rules: when they paid each
+client its aggregation weight, FLTrust and Multi-Krum fell below equal
+payment on every partition with appreciable headroom, and Multi-Krum
+overpaid the free-rider and the label-flipper
 (Table~\ref{S-tab:defences} of the supplementary material).
-
-Adaptive attackers expose the limit of every rule evaluated here.
 An attacker that copies the mean honest direction and rescales it to the
 median norm is indistinguishable from an honest client to a magnitude
-score, and earned more than an equal share under FairPoC on 10 of 20
-adaptive and stale-copy runs, by up to $1.21$; like the disguised
-free-riders of Remark~\ref{rem:uncovered}, it lies outside
-Theorem~\ref{thm:nash}.
+score.
+It earned more than an equal share under FairPoC in half of the adaptive
+and stale-copy runs and, like the disguised free-riders of
+Remark~\ref{rem:uncovered}, lies outside Theorem~\ref{thm:nash}.
+The update norm itself stayed informative to the last round: its client
+rankings changed little between consecutive ten-round checkpoints on
+either dataset, whereas the LOO margins, stable on CIFAR-10, lost their
+ranking on FashionMNIST (Section~\ref{S-subsec:stability} of the
+supplementary material).
 
-The update norm also stayed informative to the last round: its client
-rankings at consecutive ten-round checkpoints correlated at $0.98$ to
-$1.00$ on CIFAR-10 and $0.79$ to $0.96$ on FashionMNIST; the LOO margins
-also ranked clients stably on CIFAR-10, but on FashionMNIST their
-rankings correlated at only $-0.44$ to $0.37$
-(Section~\ref{S-subsec:stability} of the supplementary material).
-
+\textbf{Coalitions.}
 \label{subsec:coalition}%
 A coalition of $m < n/2$ zero-update free-riders is slashed in full in
 the first round it free-rides (Theorem~\ref{thm:nash}).
-Without \eqref{eq:zero_rule} the share bound
+Without \eqref{eq:zero_rule}, the share bound
 \begin{equation}
   \hat{s}_a = \frac{\rho}{m\rho + (n - m)}, \qquad
   m < \frac{n(\tau_s - \rho)}{\tau_s(1 - \rho)},
   \label{eq:coalition_slash}
 \end{equation}
-with $\rho = s_a / s_h$, admits up to six of ten free-riders in
-round~1, where $\rho \approx 0.13$ on CIFAR-10, but none once $\rho$
-exceeds $0.3$, which it does after the first rounds.
-A coalition that inflates its updates is never slashed, so what it
-costs is accuracy, which only live training measures.
+with $\rho = s_a / s_h$, admits a large coalition in round~1, when
+$\rho$ is small, but none once $\rho$ exceeds $0.3$, which it does after
+the first rounds.
+A coalition that inflates its updates is never slashed, so its cost
+falls on accuracy, which only live training measures.
 To quantify that cost, we trained the final rule live with three of
 ten clients scaling their updates tenfold on two partitions of each
 dataset, with and without the update clipping of
@@ -1706,25 +1700,19 @@ averages uniformly with the same median-norm clip.}
 \end{figure}
 
 Fig.~\ref{fig:coalition_live} shows the runs.
-Without clipping the inflated updates entered the model at full
-magnitude and FairPoC fell to $21.7\%$ and $27.1\%$ on CIFAR-10, close
-to FedAvg, although the median-clipped score still paid each attacker
-less than an equal share.
-With clipping it recovered $45.6$ to $46.1$ points on CIFAR-10 and $21.0$
-to $25.3$ on FashionMNIST and matched or exceeded Multi-Krum in all four
-runs, by $0.6$ to $4.7$ points.
-Multi-Krum, which pays each client its aggregation weight, paid the attackers
-nothing, whereas FairPoC paid each $0.68$ to $0.86$ of an equal share,
-against $0.66$ to $0.88$ without clipping, since the clipped score cannot tell
-an inflated update from an honest one at the median.
-Multi-Krum, however, discards a fixed number of updates in every round whether or
-not anyone attacks, which is why it fell below equal payment on clean
-data.
+Without clipping, the inflated updates entered the model at full
+magnitude and FairPoC fell close to FedAvg on CIFAR-10, although its
+score still paid each attacker less than an equal share.
+With clipping, it recovered most of that loss on both datasets and
+matched or exceeded Multi-Krum in every run.
 The clip, not the score, accounts for most of this recovery: FedAvg
-with the same clip finished within $1$ point of FairPoC in three of the
-four runs and $3.9$ points below it in the fourth.
-FedAvg pays every client equally, however, so each attacker still collects
-a full share.
+with the same clip finished within a point of FairPoC in three of the
+four runs.
+FedAvg pays every client equally, however, so each attacker still
+collects a full share.
+Multi-Krum paid the attackers nothing, but it discards a fixed number of
+updates in every round whether or not anyone attacks, which is why it
+fell below equal payment on clean data.
 The clip therefore buys protection against coordinated inflation for
 the clean-accuracy cost that Table~\ref{tab:confirm} records.
 
@@ -1741,16 +1729,16 @@ score of \eqref{eq:poc}, with two payment sets, $\mathcal{H}_t$ of
 of Section~\ref{subsec:poc_def}.
 Table~\ref{tab:ablation_sep} summarises the results.
 Separation roughly doubled the mean captured share and lifted the worst
-case from $-55.4\%$ to $-2.2\%$, because the coupled rule withholds
-payment from every honest client the filter rejects, and the norm term
-added $26$ to $31$ points at either setting.
-However, the coupled rule paid the gradient-scaling attacker as little
-as $0.10$ of an equal share, against $0.59$ for the final rule.
+case to within a few points of equal payment, because the coupled rule
+withholds payment from every honest client the filter rejects.
+The norm term added more still, under either payment set.
+The coupled rule did pay the gradient-scaling attacker less, in one run
+as little as a tenth of an equal share.
 A multiplicative score, the clipped norm times
-$\max(\mathrm{ValAcc}_i - 1/C, 0)$, paid that attacker at most $0.02$,
-but it slashed $1.3$ honest clients per clean partition on average and
-paid the disguised free-riders of Remark~\ref{rem:uncovered}
-$1.42$ to $1.93$ equal shares in seven of eight runs, more than FairPoC.
+$\max(\mathrm{ValAcc}_i - 1/C, 0)$, nearly removed the attacker's
+payment, but it slashed honest clients on clean partitions and paid the
+disguised free-riders of Remark~\ref{rem:uncovered} more than FairPoC
+did, above an equal share in seven of eight runs.
 
 \begin{table}[t]
 \caption{Ablation of Separation and of the Norm Term}
@@ -1786,10 +1774,9 @@ $\alpha_D{=}0.1$.
 \end{threeparttable}
 \end{table}
 
-Raising $\beta_{\mathrm{p}}$ from $0$ to $0.5$ raised the mean captured
-share from $-0.7\%$ to $33.4\%$ and the attacker's mean earnings from
-$0.07$ to $0.85$ of an equal share, whereas the worst partition peaked at
-$\beta_{\mathrm{p}} = 0.3$, at $-2.2\%$.
+Raising $\beta_{\mathrm{p}}$ from zero raised both the mean captured
+share and the attacker's earnings, whereas the worst partition was best
+at $\beta_{\mathrm{p}} = 0.3$.
 The default therefore gives up mean fairness for the best worst case,
 although it was chosen on the same partitions used to evaluate the rule
 (Section~\ref{S-subsec:ablation_beta} of the supplementary material).
@@ -1803,32 +1790,25 @@ estimating it.
 Table~\ref{tab:gas} reports every function of the contract, including
 the zero-update rule and the one-round warm-up of
 Section~\ref{subsec:poc_def}, executed through web3.py on a local
-Ganache v7.9.2 node under the Shanghai gas schedule of current EVM
-chains, with \texttt{submitAndSettle()} repeated at five client counts, each client
+Ganache node under the Shanghai gas schedule of current EVM chains, with
+\texttt{submitAndSettle()} repeated at five client counts, each client
 holding a real stake.
-The contract was compiled with solc 0.8.20 and the optimiser disabled,
-so the figures bound the cost of the contract as written; Table~\ref{S-tab:env}
-of the supplementary material lists the full environment.
+The contract was compiled with the optimiser disabled, so the figures
+bound the cost of the contract as written; Table~\ref{S-tab:env} of the
+supplementary material lists the full environment.
 
-Settlement is linear in the client count,
-$G(n) = 74{,}287 + 25{,}574\,n$ with $R^2 > 0.9999$ over the five
-measurements, because summing the scores, testing the slash condition,
-returning the stake, logging the commitment and crediting the reward
-are each one pass over the client list.
-A 200-client settlement consumes 5.2M gas, which fits in a single Ethereum
-block and sits well inside a block limit a consortium chain sets for
-itself.
-Staking is paid once per client per round, at a median of 67{,}661 gas
-over 385 stakes, and funding the pool once per round costs 62{,}782 gas,
-so a round costs about 93.9k gas per client in total and 18.8M gas for
-200 clients, spread over 202 transactions.
+Settlement cost grows linearly with the client count, because summing
+the scores, testing the slash condition, returning the stake, logging
+the commitment and crediting the reward are each one pass over the
+client list.
+A 200-client settlement fits in a single Ethereum block and well inside
+the block limit a consortium chain sets for itself.
+Over a full round, with the pool funded once and every client staking,
+FairPoC costs about 94k gas per client.
+Most of that is the stake, renewed every round; a bond posted once at
+enrolment would cut the per-client cost to under a third.
 The update-hash commitments of Section~\ref{subsec:contract_arch} add
-$4.5\%$ to every settlement, and a holder moving tokens out of the
-federation pays 52{,}190 gas.
-Deployment costs 2.47M gas once.
-Most of the per-client cost is the stake, renewed every round; a
-bond posted once at enrolment would leave about 26k gas per client per
-round.
+under $5\%$ to each settlement.
 
 The dollar figures price a mainnet transaction and are an upper bound:
 on the consortium chain of Section~\ref{subsec:consensus} gas bounds
@@ -1878,7 +1858,7 @@ Round, FedAvg            & 200 & N/A & N/A & N/A \\
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
+\item Settlement fits $G(n) = 74{,}287 + 25{,}574\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
