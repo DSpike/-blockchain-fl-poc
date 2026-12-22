@@ -605,11 +605,14 @@ what the contract enforces.
 The deployment target is therefore a permissioned EVM chain whose
 validators are the consortium members themselves, running a
 proof-of-authority protocol such as Quorum Byzantine fault tolerance
-(QBFT) under Hyperledger Besu.
+(QBFT)~\cite{saltini2023qbft, moniz2020ibft} under Hyperledger Besu.
 Authority rotates among known organisations, which is the same trust
 assumption the enrolment step already makes, and it gives
 deterministic finality, so settlement is final in the round that
 produced it rather than probabilistically final some blocks later.
+Finality holds while fewer than a third of the validators are
+faulty~\cite{saltini2023qbft}, a bound the consortium controls when it
+admits its validators.
 
 The contract itself is plain EVM bytecode and runs unchanged on a public
 chain or an L2 rollup, but on such a chain proof of work would leave a slashing
