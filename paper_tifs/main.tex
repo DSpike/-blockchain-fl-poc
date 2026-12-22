@@ -46,8 +46,9 @@
 
 \begin{document}
 
-\title{FairPoC: Adversary-Tolerant Proof-of-Contribution Incentives
-for Blockchain-Based Federated Learning}
+\title{FairPoC: Proof-of-Contribution Incentives Robust to Gradient
+Scaling for Blockchain-Based Federated Learning under Non-IID Data
+Distribution}
 
 % Journal author block, matching the PPO-Proto IoTJ submission profile.
 % Changed 2026-10-27:
@@ -521,7 +522,7 @@ scores, and (7) aggregate the clipped updates.}
 Given the submitted score vector, settlement is deterministic and
 atomic.
 The reward pool is escrowed before any client stakes and cannot be
-lowered afterwards, and the round's payout cannot exceed that pool plus
+lowered afterwards, and the round pays out exactly that pool plus
 the confiscated stakes (Proposition~\ref{prop:conservation}).
 Every paid client receives exactly in proportion to its submitted score
 (Proposition~\ref{prop:proportionality}).
@@ -585,8 +586,9 @@ It then settles the round from the escrowed pool as in
 Fig.~\ref{fig:round} in one transaction; the slash test is written as
 $s_i n < \tau_s S$ so that a common rescaling of the scores changes no
 outcome.
-If every scored client is slashed, no client is paid and the round's
-pool remains in the contract.
+The highest-scoring client is never slashed, since its share of the
+total is at least $1/n$, and a list of zero scores is rejected, so every
+settlement pays out the whole pool and the confiscated stakes.
 If a round's window closes unsettled, \texttt{reclaimStake()} returns
 each client's stake and \texttt{reclaimPool()} returns the pool to the
 task owner, so no tokens stay locked when the aggregator stops.
@@ -1045,20 +1047,21 @@ For any vector of non-negative scores $\mathbf{s} = (s_1,\ldots,s_n)$
 with $S = \sum_i s_i > 0$, the contract distributes rewards
 $r_i = \lfloor s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}} \rfloor$,
 in the token's smallest unit,
-to every non-slashed client $i \in \mathcal{H}$, where
+to every non-slashed client $i \in \mathcal{H}$ except the last one
+listed, which receives the remainder, where
 $S_{\mathcal{H}} = \sum_{j \in \mathcal{H}} s_j$ and
 $P_{\mathrm{slash}}$ is the total slashed stake.
 The distribution is proportional up to rounding: each $r_i$ differs
-from $s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}}$ by less than one
-unit.
+from $s_i (R + P_{\mathrm{slash}}) / S_{\mathcal{H}}$ by less than
+$|\mathcal{H}|$ units.
 \end{proposition}
 
 \begin{proposition}[Token Conservation]
 \label{prop:conservation}
 The total token supply is non-inflationary across each call to
 \texttt{submitAndSettle()}: the sum of all balances, the contract's own
-included, equals the total supply, and fewer than $n$ units per
-round remain in the contract as integer rounding residue.
+included, equals the total supply, and the contract keeps no token
+of a settled round.
 \end{proposition}
 
 \begin{corollary}[Bounded Payout]
@@ -1838,9 +1841,9 @@ at the scales evaluated here.
 \textbf{Function} & $\boldsymbol{n}$ & \textbf{Gas} &
 \textbf{ETH} & \textbf{USD} \\
 \hline
-\texttt{deploy}          & --  & 3{,}047{,}750 & 0.0914 & 274.30 \\
+\texttt{deploy}          & --  & 3{,}066{,}583 & 0.0920 & 275.99 \\
 \hline
-\texttt{fundRound}       & --  &    85{,}179   & 0.0026 &   7.67 \\
+\texttt{fundRound}       & --  &   102{,}279   & 0.0031 &   9.21 \\
 \hline
 \texttt{stake}           & 1   &    97{,}218   & 0.0029 &   8.75 \\
 \hline
@@ -1854,24 +1857,24 @@ at the scales evaluated here.
 \hline
 \texttt{isBlacklisted}   & --  &        0      & 0      &   0 \\
 \hline
-\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   353{,}636 & 0.0106 &  31.83 \\
+\multirow{5}{*}{\texttt{submitAndSettle}} & 10  &   352{,}914 & 0.0106 &  31.76 \\
 \cline{2-5}
-& 25  &   794{,}723 & 0.0238 &  71.53 \\
+& 25  &   800{,}437 & 0.0240 &  72.04 \\
 \cline{2-5}
-& 50  & 1{,}480{,}566 & 0.0444 & 133.25 \\
+& 50  & 1{,}497{,}148 & 0.0449 & 134.74 \\
 \cline{2-5}
-& 100 & 2{,}889{,}280 & 0.0867 & 260.04 \\
+& 100 & 2{,}927{,}543 & 0.0878 & 263.48 \\
 \cline{2-5}
-& 200 & 5{,}706{,}868 & 0.1712 & 513.62 \\
+& 200 & 5{,}788{,}445 & 0.1737 & 520.96 \\
 \hline
-Round, FairPoC           & 200 & 25{,}235{,}647 & 0.7571 & 2{,}271.21 \\
+Round, FairPoC           & 200 & 25{,}334{,}324 & 0.7600 & 2{,}280.09 \\
 \hline
 Round, FedAvg            & 200 & N/A & N/A & N/A \\
 \hline
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item Settlement fits $G(n) = 78{,}684 + 28{,}134\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
+\item Settlement fits $G(n) = 73{,}601 + 28{,}567\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

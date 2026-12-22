@@ -25,7 +25,7 @@
 \renewcommand{\theequation}{S\arabic{equation}}
 \renewcommand{\thealgocf}{S\arabic{algocf}}
 \begin{document}
-\title{Supplementary Material for\\ FairPoC: Adversary-Tolerant Proof-of-Contribution Incentives\\ for Blockchain-Based Federated Learning}
+\title{Supplementary Material for\\ FairPoC: Proof-of-Contribution Incentives Robust to Gradient Scaling\\ for Blockchain-Based Federated Learning under Non-IID Data Distribution}
 \author{Derara Senay Shanka and Peter Shaojui Wang}
 \maketitle
 
@@ -590,7 +590,8 @@ and make the slash logic independently verifiable.
   \textbf{require} $\mathrm{msg.sender} =$ \texttt{aggregator}\;
   \textbf{require} $\neg$\texttt{settled}$[t]$ \textbf{and}
     \texttt{pool}$[t] > 0$ \textbf{and}
-    $\mathrm{block} \leq$ \texttt{deadline}$[t]$\;
+    $\mathrm{block} \leq$ \texttt{deadline}$[t]$ \textbf{and}
+    $\sum_i s_{E4}[i] > 0$\;
   \textbf{require} $|\mathcal{C}| =$ \texttt{count}$[t]$ \textbf{and}
     $|\mathcal{C}| = |\mathbf{s}_{E4}| = |\mathbf{h}|$\;
   $R \leftarrow$ \texttt{pool}$[t]$\;
@@ -622,10 +623,12 @@ and make the slash logic independently verifiable.
 \BlankLine
 \Fn{\textnormal{\texttt{\_distribute}}$(\mathcal{H}, \mathbf{s}_{E4}, V)$}{
   $S_{\mathcal{H}} \leftarrow \sum_{j \in \mathcal{H}} s_{E4}[j]$\;
-  \ForEach{$i \in \mathcal{H}$}{
-    Transfer $V \cdot s_{E4}[i] / S_{\mathcal{H}}$ to $i$;
-      emit \texttt{Transfer}\;
+  $V' \leftarrow V$\;
+  \ForEach{$i \in \mathcal{H}$ except the last}{
+    $r_i \leftarrow \lfloor V \cdot s_{E4}[i] / S_{\mathcal{H}} \rfloor$;
+      transfer $r_i$ to $i$; $V' \leftarrow V' - r_i$\;
   }
+  Transfer $V'$ to the last client of $\mathcal{H}$\;
 }
 \BlankLine
 \Fn{\textnormal{\texttt{reclaimStake}}$(t)$}{
@@ -683,7 +686,8 @@ the contract:
         has passed unsettled.
   \item \textbf{Every staker settled.} A settlement lists every client
         that staked for the round, each once.
-  \item \textbf{No permanent lock.} If a round is not settled by its
+  \item \textbf{No permanent lock.} A settled round pays out its whole
+        pool and every stake, and if a round is not settled by its
         deadline, every stake and the pool can be recovered.
 \end{enumerate}
 
@@ -760,10 +764,10 @@ at entry, permanently excluding the client.
 \texttt{balances[aggregator]} to the contract, and
 \texttt{submitAndSettle()} adds slashed stakes to a local
 \texttt{slashPool}.
-The total distributed in \texttt{\_distribute()} equals
-\texttt{rewardPool + slashPool} distributed proportionally, so the sum
-of all balances is conserved.
-Integer rounding leaves fewer than $n$ units undistributed
+\texttt{\_distribute()} pays out exactly
+\texttt{rewardPool + slashPool}, the last paid client receiving the
+rounding remainder, so the sum of all balances is conserved and the
+contract keeps nothing of a settled round
 (Proposition~\ref{prop:conservation}, proved in
 Section~\ref{sec:settle_proofs}).
 \hfill$\square$
@@ -819,14 +823,18 @@ long as \texttt{stakerCount[t]}, so no staker can be left out.
 \hfill$\square$
 
 \textbf{P8 (No permanent lock).}
+At settlement at least one client is paid: a list of zero scores
+reverts, and the highest score holds a share of at least $1/n$ of the
+total, above the slash threshold $\tau_s/n$, so $\mathcal{H}$ is never
+empty and, by P2, the pool and the confiscated stakes leave the contract.
 After a round's deadline, \texttt{submitAndSettle()} and
 \texttt{stake()} revert for that round, so its stakes and pool can no
 longer change.
 \texttt{reclaimStake()} returns each outstanding stake once and
 \texttt{reclaimPool()} returns the pool once, and \texttt{fundRound()}
 cannot reopen the round because its deadline is already set.
-Seventeen checks of P7 and P8 on the deployed contract passed, 45 checks
-in all.
+Twenty-three checks of P2, P7 and P8 on the deployed contract passed,
+51 checks in all.
 \hfill$\square$
 
 %----------------------------------------------------------------------
@@ -914,12 +922,15 @@ $\alpha_D{=}0.1$), with the pooled Spearman correlation.}
 \label{sec:settle_proofs}
 
 \begin{proof}[Proof of Proposition~\ref{prop:proportionality}]
-\texttt{\_distribute()} computes each transfer in integer arithmetic as
+\texttt{\_distribute()} computes each transfer but the last in integer arithmetic as
 $r_i = \lfloor s_i P / S_{\mathcal{H}} \rfloor$ with
 $P = R + P_{\mathrm{slash}}$, and $S_{\mathcal{H}} > 0$ because a zero
 score is slashed, so every $i \in \mathcal{H}$ has $s_i > 0$.
-Since $x - 1 < \lfloor x \rfloor \le x$ for every real $x$, each $r_i$
+Since $x - 1 < \lfloor x \rfloor \le x$ for every real $x$, each such $r_i$
 differs from $s_i P / S_{\mathcal{H}}$ by less than one unit.
+The last receives $P$ minus the others' payments, so it exceeds its
+exact share by the others' rounding losses, fewer than
+$|\mathcal{H}| - 1$ units.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:conservation}]
@@ -932,11 +943,13 @@ Within one settlement with $m$ slashed clients, each staking $\delta$,
 the contract holds the $n\delta$ staked tokens and receives the pool $R$
 from the aggregator; it returns $\delta$ to each of the $n - m$
 non-slashed clients and pays them
-$\sum_{i \in \mathcal{H}} r_i \le P = R + m\delta$ by
-Proposition~\ref{prop:proportionality}.
-The contract therefore never pays out more than it holds, and
-$P - \sum_{i \in \mathcal{H}} r_i < |\mathcal{H}| \le n$ units remain in
-it as rounding residue.
+$\sum_{i \in \mathcal{H}} r_i = P = R + m\delta$,
+since the last paid client receives what the others' rounded shares leave.
+$\mathcal{H}$ is never empty: a list of zero scores reverts, and the
+highest score $s_{\max} \ge S/n$ passes the test $s_i n \ge \tau_s S$
+because $\tau_s < 1$.
+The contract therefore pays out exactly what the round brought in and
+keeps none of it.
 \end{proof}
 
 %----------------------------------------------------------------------
