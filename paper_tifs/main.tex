@@ -199,6 +199,10 @@ The contributions of this paper are as follows.
         preferred to zero-update free-riding and to inflation from above
         the median, including by coalitions of fewer than half the
         clients (Section~\ref{sec:gametheory}, Theorem~\ref{thm:nash}).
+        The guarantee covers the free-rider that returns the global
+        model unchanged; one that disguises skipped training as a
+        non-zero update falls outside it, and
+        Remark~\ref{rem:uncovered} reports what such a client earns.
 
   \item We show that, against a ground truth that weighs each client's
         data volume and class diversity, the fairness of equal payment
@@ -868,7 +872,6 @@ payment, we define the fairness reference used throughout, derive the
 fairness that equal payment itself attains, and measure how much room
 remains above it across data partitions.
 
-\textbf{Fairness metric.}
 \label{subsec:gt_fairness}
 We measure fairness against a data-quality ground truth
 $\mathrm{gt}_i$ derived solely from the client's local partition,
@@ -908,7 +911,6 @@ means fair with respect to this volume and coverage ground truth.
 Section~\ref{subsec:clean} therefore also varies $\gamma$ and compares
 against exact Shapley values.
 
-\textbf{Fairness of equal payment.}
 Under a uniform allocation $r_i = R/n$ the ratio $r_i/\mathrm{gt}_i$ is
 proportional to $1/\mathrm{gt}_i$, and Jain's index is invariant to
 positive scaling, so the fairness of equal payment is
@@ -945,7 +947,6 @@ so that $\kappa = 0$ is equal payment, $\kappa = 1$ is perfect
 proportionality, and $\kappa < 0$ is an allocation less fair than equal
 payment.
 
-\textbf{Headroom across partitions.}
 Because the headroom depends on the partition, one Dirichlet draw says
 little about a setting. Table~\ref{tab:headroom} reports it over 50
 re-drawn partitions per configuration, 1600 draws in total, at a cost
@@ -999,8 +1000,8 @@ before the live comparison of Section~\ref{subsec:confirm}.
 \end{threeparttable}
 \end{table}
 
-\textbf{Which datasets can answer the question.}
-The statistic settles a choice that is usually made by convention. On
+The headroom also settles which datasets can test a scoring rule, a
+choice usually made by convention. On
 CIFAR-100 the headroom never exceeds $0.045$ across all 400 draws, at
 either client count and every $\alpha_D$, because 100 classes give
 each client a sample of nearly every class and drive $H_i$ towards one
@@ -1304,7 +1305,6 @@ label flipping is neither rewarded nor deterred by the score.
 \subsection{Experimental Setup}
 \label{subsec:setup}
 
-\textbf{Datasets and models.}
 We evaluate on two datasets.
 \emph{CIFAR-10}~\cite{krizhevsky2009learning}: 60{,}000 colour images,
 10 classes, ResNet-8.
@@ -1320,7 +1320,6 @@ parameter
 $\alpha_D \in \{0.1, 0.5, 1.0, 10.0\}$, spanning extreme non-IID
 ($\alpha_D{=}0.1$) to near-IID ($\alpha_D{=}10.0$).
 
-\textbf{Baselines.}
 We compare against nine methods, six that score contributions and three
 that aggregate robustly, and use FedAvg~\cite{mcmahan2017communication},
 which aggregates uniformly and pays every client equally, as the
@@ -1349,7 +1348,6 @@ mutually inconsistent allocation rules and leaves about fifteen
 constants unspecified, TAFL never defines the quality score that forms
 the main term of its reward, and neither releases code.
 
-\textbf{Training protocol.}
 Table~\ref{tab:params} lists the training and mechanism parameters,
 which are shared by every method.
 Non-IID partitions are held fixed across methods within each run,
@@ -1404,14 +1402,12 @@ the headroom analysis; $|\mathcal{V}|$: shared validation set.
 \end{threeparttable}
 \end{table}
 
-\textbf{Attacker earnings.}
 Under attack, $\kappa$ of \eqref{eq:captured} is computed over the
 honest clients against their own equal-payment fairness, and the
 attacker $a$ is described by its earnings relative to an equal share,
 $e_a = (n/T)\sum_{t=1}^{T} r_a^{(t)} / \sum_{j} r_j^{(t)}$, so that
 $e_a > 1$ means the attack paid.
 
-\textbf{Evaluation protocol.}
 The fairness and attack results come from two sources.
 Training runs that logged every client's validation accuracy and
 update norm in every round were used to replay each payment rule
@@ -1446,7 +1442,6 @@ the axis with their value printed.}
 \label{fig:clean}
 \end{figure*}
 
-\textbf{Comparison with the baselines.}
 The rules fall into two groups.
 FairPoC, FLARE and ShapFed spread payment across clients and stayed
 close to or above equal payment.
@@ -1463,7 +1458,6 @@ FairPoC is significantly fairer than these four rules and the three
 robust-aggregation rules ($p < 10^{-5}$, Holm-corrected), whereas its
 differences from ShapFed and FLARE are not significant.
 
-\textbf{The two FairPoC variants.}
 On clean data FairPoC-max is significantly fairer than FairPoC
 ($p = 0.02$).
 Median clipping gives every client above the median the same gradient
@@ -1471,15 +1465,14 @@ term and so loses the ordering among them;
 Section~\ref{subsec:attacks} shows what this buys once an attacker
 inflates its update.
 
-\textbf{What the score adds.}
-Paying by the clipped norm alone or by data size was not significantly
+Simpler payment rules show what the score adds: paying by the clipped
+norm alone or by data size was not significantly
 less fair than FairPoC on average, but both fell far below equal payment
 on their worst partitions.
 Paying in proportion to the raw norm, close to TFFL's reward, was
 significantly fairer on clean data ($p = 0.003$) but paid a
 gradient-scaling attacker several times an equal share.
 
-\textbf{Sensitivity to the ground truth.}
 The ranking depends on how the ground truth weighs volume against
 diversity.
 Weighting diversity alone, FairPoC was second only to FairPoC-max; as
@@ -1501,7 +1494,6 @@ held-out partitions beside four rules, each trained live with its own
 aggregation: AccProp, an accuracy-proportional rule whose outlier filter
 withholds payment, FairPoC-max, ShapFed and FLARE.
 
-\textbf{Pre-registered test.}
 Before the runs we fixed four criteria against AccProp: no result below
 equal payment where the headroom allowed one, at least six wins of
 eight, a mean margin of at least five points, and a better worst case.
@@ -1514,7 +1506,6 @@ fifth of each client's entitlement.
 equal weight, is used throughout this paper; under it FairPoC wins six
 of eight, and Table~\ref{tab:confirm} reports that scoring.
 
-\textbf{Fairness.}
 FairPoC stayed above equal payment on every held-out partition and
 captured more of the range on average than AccProp, ShapFed and FLARE,
 while FairPoC-max captured more still (Table~\ref{tab:confirm}).
@@ -1527,7 +1518,6 @@ ShapFed and FLARE fared better live than in the replay of
 Section~\ref{subsec:clean}, which covers more partitions and
 trajectories produced by another rule.
 
-\textbf{Accuracy.}
 Median clipping costs accuracy on clean data: against the same rule
 aggregating unclipped updates, FairPoC lost $2.7$ points on CIFAR-10 and
 $1.0$ on FashionMNIST on average, and its mean accuracy was the lowest
@@ -1587,8 +1577,7 @@ of each dataset, and replayed every rule on the logged signals.
 Figs.~\ref{S-fig:attacks} and~\ref{S-fig:attack_fair} of the
 supplementary material plot both quantities for every rule.
 
-\textbf{Gradient scaling.}
-Under FairPoC the attack never paid: the attacker earned less than an
+Gradient scaling never paid under FairPoC: the attacker earned less than an
 equal share in every run without being slashed, because median clipping
 removes the inflation from the score without making the score low.
 FairPoC-max paid it more than an equal share on both CIFAR-10
@@ -1619,7 +1608,6 @@ with their clean value in brackets.}
 \label{fig:tradeoff}
 \end{figure}
 
-\textbf{Label flipping.}
 The score neither rewards nor deters label flipping, because a client
 that flips only the few classes it holds barely changes its accuracy on
 the shared validation set; FairPoC paid the attacker about an equal
@@ -1629,7 +1617,6 @@ overpaid the attacker in most of them.
 FairPoC again paid the honest clients most fairly on average, ahead of
 ShapFed and FLARE, the next fairest.
 
-\textbf{Free-riding.}
 Free-riding separates the rules most clearly.
 FairPoC slashed the free-rider in the round it began in every run,
 through \eqref{eq:zero_rule}.
@@ -1649,7 +1636,6 @@ nothing.
 Across all twelve attack runs, FairPoC paid the honest clients more
 fairly than PoCL, GTG-Shapley and CGSV.
 
-\textbf{Other attackers.}
 Robust aggregation rules make poor payment rules: when they paid each
 client its aggregation weight, FLTrust and Multi-Krum fell below equal
 payment on every partition with appreciable headroom, and Multi-Krum
@@ -1667,7 +1653,6 @@ either dataset, whereas the LOO margins, stable on CIFAR-10, lost their
 ranking on FashionMNIST (Section~\ref{S-subsec:stability} of the
 supplementary material).
 
-\textbf{Coalitions.}
 \label{subsec:coalition}%
 A coalition of $m < n/2$ zero-update free-riders is slashed in full in
 the first round it free-rides (Theorem~\ref{thm:nash}).
