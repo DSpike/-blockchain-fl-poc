@@ -1,0 +1,48 @@
+clean cifar10_seed1011_none        FairPoC   +2.7 FLARE   +5.7 FLARE+clip   +1.2 ShapFed  +13.7 ShapFed+clip  -13.0
+clean cifar10_seed1111_none        FairPoC  +10.1 FLARE  +10.9 FLARE+clip   -7.3 ShapFed -115.5 ShapFed+clip -148.4
+clean cifar10_seed123_none         FairPoC  +13.7 FLARE   +0.4 FLARE+clip   -0.4 ShapFed   +4.8 ShapFed+clip   +8.8
+clean cifar10_seed2222_none        FairPoC  +24.0 FLARE   -4.6 FLARE+clip   -6.1 ShapFed   -3.1 ShapFed+clip   -6.9
+clean cifar10_seed3033_none        FairPoC  +35.7 FLARE   +4.4 FLARE+clip   -1.9 ShapFed  +33.9 ShapFed+clip   +6.8
+clean cifar10_seed3333_none        FairPoC  +22.9 FLARE   +6.6 FLARE+clip   +0.4 ShapFed  +50.8 ShapFed+clip  +21.9
+clean cifar10_seed42_none          FairPoC  +58.3 FLARE  +36.8 FLARE+clip  +22.2 ShapFed  +43.9 ShapFed+clip  -71.1
+clean cifar10_seed4444_none        FairPoC  +27.5 FLARE  +12.3 FLARE+clip   +7.7 ShapFed  +19.8 ShapFed+clip   -6.2
+clean cifar10_seed456_none         FairPoC  +20.0 FLARE   +4.4 FLARE+clip   -0.4 ShapFed   -4.8 ShapFed+clip  -16.6
+clean cifar10_seed5055_none        FairPoC  +39.1 FLARE  +81.2 FLARE+clip  +78.7 ShapFed   +9.2 ShapFed+clip   -9.8
+clean cifar10_seed6066_none        FairPoC  +10.3 FLARE   -9.5 FLARE+clip  -13.6 ShapFed  +34.4 ShapFed+clip  +25.0
+clean cifar10_seed789_none         FairPoC  +70.9 FLARE  +35.2 FLARE+clip  +26.8 ShapFed  +21.9 ShapFed+clip  -17.4
+clean fashionmnist_seed1011_none   FairPoC  +20.2 FLARE   +9.1 FLARE+clip  +21.8 ShapFed  +44.8 ShapFed+clip  +28.4
+clean fashionmnist_seed1111_none   FairPoC  +63.8 FLARE  +30.4 FLARE+clip  +12.7 ShapFed  +63.7 ShapFed+clip  +52.5
+clean fashionmnist_seed123_none    FairPoC  +11.6 FLARE  +15.5 FLARE+clip   +6.2 ShapFed  +18.7 ShapFed+clip  +17.7
+clean fashionmnist_seed2024_none   FairPoC   +1.3 FLARE   +5.1 FLARE+clip   -3.3 ShapFed  +13.4 ShapFed+clip  +18.6
+clean fashionmnist_seed2222_none   FairPoC  +27.4 FLARE  +30.6 FLARE+clip  +17.8 ShapFed  +26.7 ShapFed+clip  +26.6
+clean fashionmnist_seed3333_none   FairPoC   +2.2 FLARE   +8.3 FLARE+clip   +2.9 ShapFed  +14.6 ShapFed+clip   +6.3
+clean fashionmnist_seed42_none     FairPoC   -0.8 FLARE   +6.6 FLARE+clip   +1.6 ShapFed   +9.9 ShapFed+clip  +14.5
+clean fashionmnist_seed4444_none   FairPoC  +12.7 FLARE  +66.8 FLARE+clip  +46.1 ShapFed  +38.6 ShapFed+clip  +23.4
+clean fashionmnist_seed456_none    FairPoC  +30.9 FLARE   +6.1 FLARE+clip   -1.6 ShapFed  +36.8 ShapFed+clip  +31.3
+clean fashionmnist_seed5055_none   FairPoC   +9.6 FLARE  +14.2 FLARE+clip   +8.4 ShapFed  +29.3 ShapFed+clip  +24.0
+clean fashionmnist_seed6066_none   FairPoC  +23.0 FLARE   +1.0 FLARE+clip   -4.2 ShapFed  +19.9 ShapFed+clip   +6.9
+clean fashionmnist_seed7077_none   FairPoC  +39.5 FLARE  +47.0 FLARE+clip  +28.1 ShapFed  +48.1 ShapFed+clip  +37.2
+clean fashionmnist_seed789_none    FairPoC  +42.2 FLARE  +28.8 FLARE+clip  +24.6 ShapFed  +31.9 ShapFed+clip  +27.0
+clean fashionmnist_seed8088_none   FairPoC   +1.5 FLARE   +4.4 FLARE+clip   -6.3 ShapFed  +21.5 ShapFed+clip   +8.6
+sanity: max |ShapFed recomputed - cached| over clean runs = 0.00e+00
+CLEAN FairPoC       mean  +23.9 worst    -0.8 worst-over-gamma    -2.2 | fairer than FairPoC on  0/26
+CLEAN FLARE         mean  +17.6 worst    -9.5 worst-over-gamma   -49.2 | fairer than FairPoC on 12/26
+CLEAN FLARE+clip    mean  +10.1 worst   -13.6 worst-over-gamma   -14.7 | fairer than FairPoC on  5/26
+CLEAN ShapFed       mean  +20.3 worst  -115.5 worst-over-gamma  -128.5 | fairer than FairPoC on 13/26
+CLEAN ShapFed+clip  mean   +3.7 worst  -148.4 worst-over-gamma  -162.8 | fairer than FairPoC on 10/26
+ATTACK gradscale FairPoC       attacker min 0.59 max 0.79 mean 0.67 | honest kappa mean  +43.3
+ATTACK gradscale FLARE         attacker min 1.28 max 1.49 mean 1.41 | honest kappa mean  +20.1
+ATTACK gradscale FLARE+clip    attacker min 1.04 max 1.05 mean 1.05 | honest kappa mean  +15.7
+ATTACK gradscale ShapFed       attacker min 1.04 max 1.50 mean 1.22 | honest kappa mean   +3.7
+ATTACK gradscale ShapFed+clip  attacker min 0.30 max 0.86 mean 0.63 | honest kappa mean  +34.1
+ATTACK labelflip FairPoC       attacker min 0.89 max 1.08 mean 0.98 | honest kappa mean  +43.9
+ATTACK labelflip FLARE         attacker min 0.78 max 1.08 mean 0.98 | honest kappa mean  +25.7
+ATTACK labelflip FLARE+clip    attacker min 0.82 max 1.05 mean 0.98 | honest kappa mean  +17.5
+ATTACK labelflip ShapFed       attacker min 0.61 max 1.08 mean 0.85 | honest kappa mean  +30.9
+ATTACK labelflip ShapFed+clip  attacker min 0.88 max 1.19 mean 1.07 | honest kappa mean  -11.7
+ATTACK freerider FairPoC       attacker min 0.00 max 0.00 mean 0.00 | honest kappa mean  +41.3
+ATTACK freerider FLARE         attacker min 0.00 max 0.00 mean 0.00 | honest kappa mean  +24.6
+ATTACK freerider FLARE+clip    attacker min 0.00 max 0.00 mean 0.00 | honest kappa mean  +16.0
+ATTACK freerider ShapFed       attacker min 0.81 max 0.92 mean 0.86 | honest kappa mean  +30.3
+ATTACK freerider ShapFed+clip  attacker min 0.81 max 0.83 mean 0.82 | honest kappa mean   -8.7
+sanity: max |ShapFed recomputed - cached| over all runs = 0.00e+00
