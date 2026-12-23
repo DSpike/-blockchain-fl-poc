@@ -26,7 +26,7 @@
 \makeatother
 \newenvironment{restated}[2]{\par\medskip\noindent\textbf{#1} (#2, restated)\textbf{.}\ \itshape\ignorespaces}{\par\medskip}
 \begin{document}
-\title{Supplementary Document of\\ ``FairPoC: Proof-of-Contribution Incentives Robust to Gradient Scaling for Blockchain-Based Federated Learning under Non-IID Data Distribution''}
+\title{Supplementary Document of\\ ``FairPoC: Proof-of-Contribution Incentives Robust to Gradient Scaling for Blockchain-Based Federated Learning under Non-IID Data''}
 \author{Derara Senay Shanka and Peter Shaojui Wang}
 \maketitle
 
@@ -372,7 +372,7 @@ costs are measured per function.
 \subsection{Pseudocode}
 \label{sec:pseudocode}
 
-Algorithm~\ref{alg:contract} states the four FL-specific functions of
+Algorithm~\ref{alg:contract} states the six FL-specific functions of
 the contract and their two internal helpers as deployed.
 The helpers keep each function within the EVM's 16-variable stack limit
 and make the slash logic independently verifiable.
@@ -383,7 +383,8 @@ and make the slash logic independently verifiable.
 \SetKwInOut{State}{State}
 \State{\texttt{bal}: ERC-20 balances; \texttt{pool[t]}; \texttt{deadline[t]};
        \texttt{count[t]}; \texttt{staked[i]}; \texttt{round[i]};
-       \texttt{blacklist[i]}; \texttt{settled[t]}; \texttt{rounds}}
+       \texttt{blacklist[i]}; \texttt{settled[t]}; \texttt{rounds};
+       \texttt{currentRound}: lowest round open for staking}
 \BlankLine
 \SetKwProg{Fn}{Function}{:}{}
 \Fn{\textnormal{\texttt{fundRound}}$(t, R)$}{
@@ -423,8 +424,14 @@ and make the slash logic independently verifiable.
   \texttt{\_distribute}$(\mathcal{H}, \mathbf{s}_{E4}, R + P)$\;
   \texttt{settled}$[t] \leftarrow$ \textbf{true};
     \texttt{rounds} $\leftarrow$ \texttt{rounds} $+ 1$\;
+  \lIf{$t \geq$ \textnormal{\texttt{currentRound}}}{\texttt{currentRound} $\leftarrow t + 1$}
 }
-\BlankLine
+\end{algorithm}
+
+\begin{algorithm}[t]
+\addtocounter{algocf}{-1}
+\caption{Settlement logic of the FairPoC contract (continued)}
+\SetKwProg{Fn}{Function}{:}{}
 \Fn{\textnormal{\texttt{\_classifyAndSlash}}$(\mathcal{C}, \mathbf{s}_{E4}, \tau_s, t)$}{
   $S \leftarrow \sum_{j \in \mathcal{C}} s_{E4}[j]$\;
   $P \leftarrow 0$; $\mathcal{H} \leftarrow \emptyset$\;

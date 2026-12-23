@@ -47,8 +47,7 @@
 \begin{document}
 
 \title{FairPoC: Proof-of-Contribution Incentives Robust to Gradient
-Scaling for Blockchain-Based Federated Learning under Non-IID Data
-Distribution}
+Scaling for Blockchain-Based Federated Learning under Non-IID Data}
 
 % Journal author block, matching the PPO-Proto IoTJ submission profile.
 % Changed 2026-10-27:
@@ -94,7 +93,7 @@ a log-norm score (FLARE), each of which is fairer than FairPoC on more
 than half of the replayed partitions.
 FairPoC is, however, the only rule that stays fairer than equal payment wherever
 the partition leaves room while paying a gradient-scaling attacker less
-than an equal share; ShapFed and FLARE pay that attacker up to $1.49$
+than an equal share; ShapFed and FLARE pay that attacker up to $1.50$
 equal shares.
 A client that skips training but scales its update to the median norm
 still earns more than an equal share.
@@ -226,7 +225,7 @@ The contributions of this paper are as follows.
         payment on every partition with appreciable headroom while
         paying a gradient-scaling attacker less than an equal share in
         every run, whereas ShapFed and FLARE, which aggregate unclipped,
-        pay that attacker up to $1.50$ equal shares
+        pay that attacker up to $1.50$ equal shares in the replays
         (Section~\ref{sec:experiments}, Fig.~\ref{fig:tradeoff},
         Table~\ref{tab:confirm}).
 \end{enumerate}
@@ -1568,7 +1567,8 @@ lowered FedAvg's accuracy by a similar amount.
 Under gradient scaling the comparison reverses.
 Trained live on the four attack partitions of
 Section~\ref{subsec:attacks}, ShapFed and FLARE paid the attacker up to
-$1.49$ equal shares, whereas FairPoC paid it less than an equal share.
+$1.49$ equal shares, close to their replay maximum, whereas FairPoC paid
+it less than an equal share.
 On CIFAR-10 they also finished up to $41$ points less accurate, a gap
 that comes from aggregating the inflated update unclipped rather than
 from their scores, as the clipped FedAvg runs of
