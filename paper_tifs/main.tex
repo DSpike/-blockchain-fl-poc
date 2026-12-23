@@ -74,27 +74,29 @@ Corresponding author: Peter Shaojui Wang.}%
 
 %----------------------------------------------------------------------
 \begin{abstract}
-Federated learning offered as a service across organisations must
-pay each client for what it contributes.
+Federated learning across organisations must pay each client for its
+contribution.
 Blockchain-based mechanisms usually let one score decide
-both which updates enter the model and who is paid.
-Under non-independent and identically distributed data, this coupling
+both which updates are aggregated and who is paid.
+Under heterogeneous (non-IID) data, this coupling
 withholds payment from honest clients with unusual data, while
-norm-based scores reward a client that inflates its update.
+norm-based scores reward inflated updates.
 This paper presents FairPoC, which scores updates by validation accuracy
-and a median-clipped update norm and uses its outlier filter for aggregation only, so that a client
-filtered out of the model is still paid, and slashes clients that
-return the model unchanged.
-We also show that the fairness of equal payment follows from the data
-partition before training and bounds what any rule can gain.
-Against nine baselines, FairPoC is as fair as the strongest two,
-class-wise gradient alignment (ShapFed) and a log-norm score (FLARE),
-and is the only rule that stays fairer than equal payment wherever the
+and a median-clipped update norm, pays clients that its outlier filter
+excludes from aggregation, and slashes clients that return the model
+unchanged.
+We also show that the data partition fixes, before training, how much
+any rule can improve on equal payment.
+Against nine baselines, FairPoC's fairness does not differ
+significantly from that of class-wise gradient alignment (ShapFed) and
+a log-norm score (FLARE), and FairPoC is the only rule that stays fairer than equal payment wherever the
 partition leaves room while paying a gradient-scaling attacker less
-than an equal share; ShapFed and FLARE pay that attacker up to $1.50$
-equal shares.
-Settling a 200-client round fits in one Ethereum block, and update
-clipping reduces clean accuracy by at most $2.7$ points on average.
+than an equal share, whom ShapFed and FLARE pay up to $1.50$ equal
+shares.
+A client that skips training but scales its update to the median norm
+still earns more than an equal share.
+Settling a 200-client round fits in one Ethereum block, and clipping costs
+at most $2.7$ points of clean accuracy on average.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -1338,7 +1340,7 @@ model plus isotropic noise, or plus the last global update, it earned
 up to $1.31$ equal shares in eight live runs, because a model this
 close to the global one scores the highest validation accuracy of any
 client on non-IID data.
-No evaluated rule deters it: on the same submissions the
+None of the rules tested against it deters it: on the same submissions the
 max-normalised and accuracy-proportional rules paid it up to $1.49$
 equal shares, and FLARE, which scores the norm alone, about one equal
 share while overpaying gradient scaling.
@@ -1470,9 +1472,12 @@ A replay holds the training trajectory fixed, so it isolates the
 payment rule but not its effect on aggregation.
 Live runs, in which the rule also drives training, provide the
 held-out test of Section~\ref{subsec:confirm}, the accuracy under
-attack and the 50-client study.
+attack and the 50-client study, which ran the earlier coupled rule.
 The replays cover 26 clean partitions, 12 of them from CIFAR-10, and
 twelve attack runs on two partitions of each dataset.
+The same logs set $\epsilon_0$, the warm-up and $\beta_{\mathrm{p}}$,
+so the held-out partitions of Section~\ref{subsec:confirm} provide
+the independent test of these choices.
 
 We compare FairPoC with six incentive rules, PoCL~\cite{pocl2024},
 FLARE~\cite{chai2026flare}, CFFL~\cite{lyu2020cffl},
@@ -1534,7 +1539,9 @@ CGSV and CFFL and the marginal values of GTG-Shapley drive many honest
 clients to zero payment.
 FairPoC is significantly fairer than these four rules and the three
 robust-aggregation rules ($p < 10^{-5}$, Holm-corrected), whereas its
-differences from ShapFed and FLARE are not significant.
+differences from ShapFed and FLARE are not significant; each of the two
+was nonetheless fairer than FairPoC on more than half of the partitions
+(Appendix~\ref{S-subsec:clean_detail} of the supplementary material).
 Multi-Krum and FLTrust exclude clients by construction, the former
 discarding $f = \max(1, \lceil \phi n \rceil)$ updates per round even
 when the Byzantine fraction $\phi$ is zero, the latter zeroing any update with
@@ -1946,10 +1953,11 @@ clipping, at a cost of a few points of clean accuracy, kept the model
 at or above the accuracy of Multi-Krum against inflating colluders.
 
 FairPoC secures the payment supply and deters the deviations its rules
-name, but two aspects warrant further consideration.
-Its scores are computed off chain, so their integrity rests on the
-aggregator, and no rule evaluated here deters a client that submits an
-untrained update at the median norm.
+name, but three aspects warrant further consideration.
+Its fairness was measured mainly with ten clients in full
+participation, its scores are computed off chain, so their integrity
+rests on the aggregator, and none of the rules tested against it deters
+a client that submits an untrained update at the median norm.
 To address these issues, future work will implement client-signed
 update hashes and the validator challenge on a Besu network, where QBFT
 finality and throughput can also be measured, and will combine FairPoC
