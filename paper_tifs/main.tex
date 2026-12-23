@@ -512,9 +512,9 @@ mean of the filtered updates, each clipped to the median update norm~(7).
 \includegraphics[width=0.94\columnwidth]{figs/fig_system_v3.pdf}
 \caption{One FairPoC round: (1) stake, (2) download the global model,
 (3) train locally and upload the update, (4) score, (5) filter for
-aggregation, (6) settle on chain, slashing every client whose share
-falls below $\tau_s/n$ and paying the rest in proportion to their
-scores, and (7) aggregate the clipped updates.}
+aggregation, (6) settle on chain, slashing every client with a zero
+score or a share below $\tau_s/n$ and paying the rest in proportion to
+their scores, and (7) aggregate the clipped updates.}
 \label{fig:round}
 \end{figure}
 
@@ -533,8 +533,8 @@ recovers its stake and the task owner its pool.
 The aggregator cannot pay its own address, and no allocation can be
 altered once settled.
 The scores are computed off chain, and we assume that the aggregator
-computes them as specified, so the adversary of
-Section~\ref{subsec:threat} is a client.
+computes them as specified, so the adversary is a client
+(Section~\ref{subsec:threat}).
 An aggregator that departed from this assumption could move a round's
 pool among the enrolled clients, up to all of it to one client, or
 slash an honest client with a zero score.
@@ -559,6 +559,57 @@ at the price of receiving the updates
 A colluding aggregator could still log a substitute update, which only a
 client's signature on the hash would expose; both the signatures and
 the challenge are left to future work (Section~\ref{sec:limitations}).
+
+\subsection{Threat Model}
+\label{subsec:threat}
+
+The adversary is a rational client that deviates from the protocol only
+when doing so raises its cumulative token reward, net of its training
+cost and of any stake it loses.
+Several such clients may collude, provided that fewer than $n/2$ of them
+deviate.
+Below this bound, honest updates set the median of update norms, on
+which both the median clip and the zero-update rule depend.
+The adversary knows the scoring function of \eqref{eq:poc}, the
+zero-update rule of \eqref{eq:zero_rule} and the slash threshold
+$\tau_s/n$, with $\tau_s = 0.3$.
+Like every client, it receives the global model each round and controls
+only its own submission.
+It cannot alter the deployed contract, submit on behalf of another
+client or read the server-side validation set.
+The adaptive attacks of Section~\ref{subsec:attacks} also give it the
+other clients' updates of the same round.
+
+We analyse three deviations,
+$\mathcal{A} = \{\mathrm{GradScale}, \mathrm{FreeRider},
+\mathrm{LabelFlip}\}$: gradient scaling, in which the client multiplies
+its update by a factor $k > 1$; zero-update free-riding, in which it
+returns the global model unchanged; and label flipping.
+The experiments also test inflating coalitions, adaptive and stale-copy
+attackers, disguised free-riders and an attacker that manipulates the
+critical-period detector of R3T~\cite{nguyen2026carpediem}.
+The mechanism has three goals: a deviation earns no more than honest
+training, no honest client is slashed, and settlement neither creates
+nor keeps tokens.
+Theorem~\ref{thm:nash} establishes the first for zero-update
+free-riding and for inflation from above the median, and
+Remark~\ref{rem:uncovered} discusses the deviations it leaves open.
+The logged runs confirm the second (Assumption~\ref{asm:honest_noslash}),
+and Proposition~\ref{prop:conservation} proves the third.
+
+Enrolment binds each client to a single identity, so Sybil clients
+are excluded, and we assume that clients reach the aggregator over
+authenticated channels.
+The trust placed in the aggregator and the validators is stated in
+Sections~\ref{subsec:trust} and~\ref{subsec:consensus}, so a dishonest
+aggregator lies outside the model.
+The contract is a settlement and audit layer rather than a defence
+against poisoning: backdoor attacks~\cite{bagdasaryan2020backdoor} and other poisoning
+that targets accuracy are left to robust
+aggregation~\cite{blanchard2017krum, yin2018byzantine}.
+The aggregator also receives every update, so FairPoC protects
+clients against inference from their updates~\cite{zhu2019deep} no
+better than standard FL does.
 
 \subsection{Smart Contract and Deployment Target}
 \label{subsec:contract_arch}
@@ -657,11 +708,10 @@ A client whose update carries no information receives no score,
   \label{eq:zero_rule}
 \end{equation}
 with $\epsilon_0 = 0.01$.
-The rule is needed because validation accuracy does not expose a
-client that returns the global model unchanged: under non-IID data the
-unchanged global model scores higher on the shared validation set than
-honest local models once training is under way, so its score stays
-above the slash threshold after the first rounds.
+The rule is needed because validation accuracy alone does not expose
+a client that returns the global model unchanged
+(Section~\ref{sec:intro}), and such a client's score stays above the
+slash threshold after the first rounds.
 Since a zero score always falls below $\tau_s/n$, the rule requires no
 change to the contract.
 Across 30{,}500 honest client-rounds in 64 logged runs, no honest update
@@ -1104,22 +1154,11 @@ Whether a self-interested client would rather be honest is the
 question a stake-and-slash mechanism exists to answer; we answer it
 for each named deviation, without establishing an equilibrium.
 
-\subsection{Threat Model and Utility}
-\label{subsec:threat}
+\subsection{Utility}
+\label{subsec:utility}
 
-We consider a rational adversary: a single client $a$, extended to
-coalitions in Section~\ref{subsec:coalition}, that seeks to maximise its
-cumulative token reward net of staking costs.
-The adversary knows the PoC scoring function and the slash
-threshold $\tau_s/n$ with $\tau_s = 0.3$, but cannot modify
-the deployed smart contract.
-We consider three attack strategies,
-$\mathcal{A} = \{\mathrm{GradScale}, \mathrm{FreeRider},
-\mathrm{LabelFlip}\}$: gradient scaling, in which the client multiplies
-its update by a factor $k > 1$; zero-update free-riding, in which it
-returns the global model unchanged; and label flipping.
-
-Let $r_a^{(t)}$ denote client $a$'s reward in round $t$, $\delta$ the
+For the client adversary $a$ of Section~\ref{subsec:threat}, let
+$r_a^{(t)}$ denote its reward in round $t$, $\delta$ the
 stake amount, and $\mathbb{I}_{\mathrm{slash}}^{(t)}$ the indicator
 that $a$ is slashed in round $t$.
 Two quantities outside the token ledger also enter the decision, and
@@ -1649,19 +1688,20 @@ GTG-Shapley subset that contained it.
 Both rules, however, paid the honest clients far less fairly than equal
 payment, whereas FairPoC paid them more fairly than equal payment on
 average.
-Fig.~\ref{fig:tradeoff} places every rule by its clean fairness and
-the attacker's best earnings: FairPoC is the only rule that is fairer
-than equal payment and keeps the attacker below an equal share in every
-run.
+Fig.~\ref{fig:tradeoff} shows both quantities for every rule: FairPoC
+is the only rule whose bars end in the shaded region of both panels,
+fairer than equal payment while keeping the attacker below an equal
+share in every run.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_tradeoff.pdf}
-\caption{Clean fairness against what a gradient-scaling attacker earns:
-mean captured share of the attainable range on 26 clean partitions and
-the attacker's highest earnings over four runs, with the bar spanning
-lowest to highest; rules far below equal payment are drawn off scale
-with their clean value in brackets.}
+\caption{Clean fairness and attacker earnings for every rule:
+(a)~mean captured share of the attainable range on 26 clean partitions,
+where 0 is equal payment; (b)~the highest earnings of a gradient-scaling
+attacker over four runs, where 1 is an equal share. Shading marks the
+side of each line a rule should end on; bars below $-60\%$ are cut,
+with their value printed.}
 \label{fig:tradeoff}
 \end{figure}
 
@@ -1675,10 +1715,8 @@ of a three-client coalition under FairPoC.}
 \label{fig:earn_rounds}
 \end{figure}
 
-The score neither rewards nor deters label flipping, because a client
-that flips only the few classes it holds barely changes its accuracy on
-the shared validation set; FairPoC paid the attacker about an equal
-share.
+As Remark~\ref{rem:uncovered} anticipates, FairPoC paid the
+label-flipping attacker about an equal share.
 Only GTG-Shapley detected the attack, in half of the runs, and PoCL
 overpaid the attacker in most of them.
 FairPoC again paid the honest clients most fairly on average, ahead of
@@ -1914,12 +1952,12 @@ against diversity (Section~\ref{subsec:clean}).
 In addition, $\beta_{\mathrm{p}}$ was not varied with $n$.
 
 The adversaries the mechanism stops are the ones its rules name.
-An attacker that copies the mean honest direction at the median norm
-earned more than an equal share on 10 of 20 runs, by up to $1.21$, and an untrained update at the median norm earned
-$1.16$ to $1.31$ (Remark~\ref{rem:uncovered}).
-Only GTG-Shapley detected label flipping, in two of four runs, and PoCL
-and GTG-Shapley deterred gradient scaling more strongly by paying the
-attacker nothing.
+Attackers that copy the mean honest direction or submit an untrained
+update at the median norm still earned more than an equal share
+(Remark~\ref{rem:uncovered}), and label flipping was neither rewarded
+nor deterred.
+PoCL and GTG-Shapley deterred gradient scaling more strongly than
+FairPoC by paying the attacker nothing (Section~\ref{subsec:attacks}).
 The median clip and the zero-update rule both rest on the median of
 update norms, which a coalition of
 half the clients or more controls, and a patient attacker can behave
@@ -1956,7 +1994,8 @@ This paper presented FairPoC, a proof-of-contribution mechanism for
 blockchain-based FL that scores updates by validation accuracy and a
 median-clipped update norm, uses its outlier filter for aggregation
 only, slashes a zero update in any round, and settles every payment in
-one contract transaction.
+one contract transaction, which for 200 clients fitted in one Ethereum
+block.
 Its central design choice is that a client filtered out of the model is
 still paid in proportion to its score, which roughly doubled the share
 of the attainable fairness range captured on clean partitions.
@@ -1964,16 +2003,13 @@ The fairness of equal payment, computable from the data partition
 before training, set the range against which every rule was judged and
 showed that a rule can improve on equal payment reliably only where
 class distributions are strongly skewed.
-Across replayed and live runs, the fairness of FairPoC did not differ
-significantly from that of the strongest baselines, ShapFed and FLARE,
-each of which was fairer on more than half of the replayed partitions.
-FairPoC was, however, the only rule that
-stayed fairer than equal payment wherever the partition left room while
-paying a gradient-scaling attacker less than an equal share.
+Across replayed and live runs, its fairness did not differ
+significantly from that of ShapFed and FLARE, but only FairPoC both
+stayed fairer than equal payment wherever the partition left room and
+kept a gradient-scaling attacker below an equal share.
 A zero-update free-rider was slashed in the round it began, and median
 clipping, at a cost of a few points of clean accuracy, kept the model
 at or above the accuracy of Multi-Krum against inflating colluders.
-On chain, settling a 200-client round fits in one Ethereum block.
 
 FairPoC does not dominate partition by partition, and it deters only
 the deviations its rules name (Section~\ref{sec:limitations}).

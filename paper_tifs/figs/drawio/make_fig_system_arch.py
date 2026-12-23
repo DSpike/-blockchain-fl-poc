@@ -68,8 +68,8 @@ vertex(52, 220, 50, 22, "sketch=0;html=1;shape=mxgraph.aws4.blockchain_resource;
 text(18, 243, 130, 10, "QBFT validators", 8.5, ORANGE, "center")
 icon(168, 178, 30, 40, "img/lib/azure2/general/File.svg")
 text(204, 168, 290, 16, "<b><font face=\"Courier New\">FairPoCERC20.sol</font></b>", 10.5, INK)
-text(204, 182, 290, 48, "escrow stakes; log scores and update hashes<br>slash and blacklist below the threshold<br>"
-     "pay every other client <i>r<sub>i</sub></i> &#8733; <i>s<sub>i</sub></i>", 9.5, INK)
+text(204, 182, 290, 48, "escrow the pool and stakes; log scores and hashes<br>slash and blacklist zero or low-share clients<br>"
+     "return the others' stakes and pay <i>r<sub>i</sub></i> &#8733; <i>s<sub>i</sub></i>", 9.5, INK)
 
 # ---------------- clients
 CL = [(26, "img/lib/clip_art/buildings/Office_Building_128x128.png", "Client 1"),
