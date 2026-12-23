@@ -609,16 +609,16 @@ token contract augmented with six FL-specific functions.
 Because stakes are held by the contract itself rather than in a side
 ledger, the balances sum to the total supply after every call.
 Algorithm~\ref{S-alg:contract} of the supplementary material states them as deployed.
-In the order a round calls them, \texttt{fundRound()}, callable only by
+In the order a round calls them, \textit{fundRound()}, callable only by
 the aggregator, escrows a round's
 pool $R$ once and opens a settlement window of 7{,}200 blocks, about a
 day.
-\texttt{stake()} accepts $\delta$ tokens only while a funded round's
+\textit{stake()} accepts $\delta$ tokens only while a funded round's
 window is open, so the pool is fixed before any client commits a stake.
 It records the round the stake is for and rejects blacklisted senders,
 the aggregator and any client whose previous stake is still
 outstanding.
-\texttt{submitAndSettle()}, callable only by the aggregator, takes the
+\textit{submitAndSettle()}, callable only by the aggregator, takes the
 scores as fixed-point integers ($s_i \times 10^4$) together with the
 three hashes, logs them, and requires the list to contain every client
 that staked for the round, each exactly once.
@@ -630,10 +630,10 @@ The highest-scoring client is never slashed, since its share of the
 total is at least $1/n$, and a list of zero scores is rejected, so every
 settlement pays out the whole pool and the confiscated stakes
 (Proposition~\ref{prop:conservation}).
-If a round's window closes unsettled, \texttt{reclaimStake()} returns
-each client's stake and \texttt{reclaimPool()} returns the pool to the
+If a round's window closes unsettled, \textit{reclaimStake()} returns
+each client's stake and \textit{reclaimPool()} returns the pool to the
 task owner, so no tokens stay locked when the aggregator stops.
-Finally, \texttt{isBlacklisted()} is a free view function.
+Finally, \textit{isBlacklisted()} is a free view function.
 
 The contract inherits the consensus of its host chain, and its
 stake-and-slash design determines which chain suits it: slashing
@@ -1112,7 +1112,7 @@ $|\mathcal{H}|$ units.
 \begin{proposition}[Token Conservation]
 \label{prop:conservation}
 The total token supply is non-inflationary across each call to
-\texttt{submitAndSettle()}: the sum of all balances, the contract's own
+\textit{submitAndSettle()}: the sum of all balances, the contract's own
 included, equals the total supply, and the contract keeps no token
 of a settled round.
 \end{proposition}
@@ -1880,7 +1880,7 @@ can serve and the scoring cost how quickly a round can close, so we
 measured both rather than estimating them.
 Gas was measured for every function of the contract, including the
 zero-update rule and the one-round warm-up of
-Section~\ref{subsec:poc_def}, with \texttt{submitAndSettle()} repeated at five client counts, each client
+Section~\ref{subsec:poc_def}, with \textit{submitAndSettle()} repeated at five client counts, each client
 holding a real stake.
 The contract was compiled with the optimiser disabled, so the figures
 bound the cost of the contract as written.
@@ -1894,7 +1894,7 @@ of every function.
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_overhead.pdf}
 \caption{Cost of FairPoC against the number of clients per round: (a) gas of one
-\texttt{submitAndSettle()} call, (b) off-chain scoring time on four CPU
+\textit{submitAndSettle()} call, (b) off-chain scoring time on four CPU
 threads.}
 \label{fig:overhead}
 \end{figure}
@@ -1957,11 +1957,6 @@ with a verifiable proof of training~\cite{auricchio2024pot,su2026opfl}.
 It will also extend the evaluation to larger federations with partial
 participation, and the deviation analysis from single rounds to the
 whole task.
-
-\section*{Code and Data Availability}
-The contract, the training, replay and analysis code, and the logged
-per-client signals of every run are available from the corresponding
-author and will be released in a public repository on publication.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
