@@ -721,7 +721,11 @@ Round, FedAvg            & 200 & N/A & N/A & N/A \\
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item Settlement fits $G(n) = 73{,}601 + 28{,}567\,n$ gas ($R^2 > 0.9999$, five client counts). ETH and USD are quoted at 30~Gwei and \$3{,}000 per ETH and scale linearly with both. \texttt{stake} is the median over 385 first stakes. \texttt{isBlacklisted} is a view function and consumes no gas. Round: one funding, one stake per client and one settlement, 202 transactions; FedAvg settles nothing on chain.
+\item Settlement fits $G(n) = 73{,}601 + 28{,}567\,n$ gas ($R^2 > 0.9999$,
+five client counts). ETH and USD at 30~Gwei and \$3{,}000 per ETH.
+\texttt{stake}: median over 385 first stakes. \texttt{isBlacklisted} is
+a view function. Round: one funding, one stake per client and one
+settlement, 202 transactions; FedAvg settles nothing on chain.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -889,10 +893,10 @@ entropy, $\rho = 0.49$.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_norm_vs_data.pdf}
-\caption{Update norm relative to the round median, averaged over 50
-rounds, against data share $n_i/N$ and normalised class entropy $H_i$;
-one point per client of the 26 clean partitions ($n{=}10$,
-$\alpha_D{=}0.1$), with the pooled Spearman correlation.}
+\caption{Update norm relative to the round median, averaged over 50 rounds,
+against data share $n_i/N$ and normalised class entropy $H_i$, one point
+per client of the 26 clean partitions, with the pooled Spearman
+correlation.}
 \label{fig:norm_vs_data}
 \end{figure}
 
@@ -950,7 +954,8 @@ main paper to $\alpha_D \geq 1$.
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item $n{=}10$, $\gamma{=}0.5$. The last column is the share of draws leaving less than $0.05$ of room, in which no scoring rule can separate itself from equal payment by a margin the metric can resolve.
+\item $n{=}10$, $\gamma{=}0.5$. The last column is the share of draws
+leaving less than $0.05$ of room.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1099,12 +1104,13 @@ ShapFed        & $+18.3$ & $-64.6$ & $-128.5$ & 1.04--1.50 & 0.61--1.08 & 0.81--
 ShapFed + clip & $+1.2$  & $-90.9$ & $-162.8$ & 0.30--0.86 & 0.88--1.19 & 0.81--0.83 \\ \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Mean and Worst: captured share of the attainable fairness range (\%) on the 26 clean partitions at
-$\gamma = 0.5$; Worst $\gamma$: worst over the partitions and the five weightings $\gamma$. Scaling, Flip,
-Free-ride: attacker earnings in equal shares over the four runs of each attack. Clip: every update norm
-capped at the round median before scoring (FLARE) or before the reference aggregate is formed (ShapFed).
-Payment replays on logged trajectories, $n{=}10$, $\alpha_D{=}0.1$; the clip's effect on training is not
-measured.
+\item Mean and Worst: captured share of the attainable fairness range (\%)
+on the 26 clean partitions at $\gamma = 0.5$; Worst $\gamma$: worst over
+the partitions and the five weightings $\gamma$. Scaling, Flip,
+Free-ride: attacker earnings in equal shares over four runs of each
+attack. Clip: every update norm capped at the round median before
+scoring (FLARE) or before the reference aggregate is formed (ShapFed).
+Payment replayed on logged trajectories, $n{=}10$, $\alpha_D{=}0.1$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1168,9 +1174,8 @@ equal share.}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_attack_fair.pdf}
-\caption{Captured share of the honest clients' attainable fairness
-range under the three attacks, mean of four runs; bars below $-120\%$
-are cut at the axis with their value printed.}
+\caption{Captured share of the honest clients' attainable fairness range under
+the three attacks, mean of four runs.}
 \label{fig:attack_fair}
 \end{figure*}
 
@@ -1205,12 +1210,10 @@ Loosening the clip to $c\,\bar{g}$ trades the same way
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figs/fig_beta_final.pdf}
-  \caption{Effect of $\beta_{\mathrm{p}}$ on FairPoC. (a) Captured share of the
-    attainable fairness range over 26 clean partitions, mean and worst
-    partition at $\gamma = 0.5$, and worst partition under the five
-    weightings $\gamma$. (b) Earnings of a gradient-scaling attacker as a multiple
-    of an equal share over four runs, mean and maximum. Dotted line:
-    $\beta_{\mathrm{p}} = 0.3$. Replayed on logged signals.}
+  \caption{Effect of $\beta_{\mathrm{p}}$ on FairPoC: (a) captured share of the
+attainable fairness range on 26 clean partitions, (b) earnings of a
+gradient-scaling attacker in equal shares over four runs. Dotted line:
+$\beta_{\mathrm{p}} = 0.3$.}
   \label{fig:ablation_beta}
 \end{figure}
 
@@ -1234,11 +1237,10 @@ from one training honestly in the late rounds, which is the separation
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figs/fig_stability.pdf}
-  \caption{Per-client update norm, divided by the round maximum, and
-    leave-one-out margin over 50 rounds on one partition of CIFAR-10
-    and FashionMNIST at $\alpha_D{=}0.1$, one line per
-    client. $\rho$: range of the Spearman correlation between client
-    rankings at consecutive ten-round checkpoints.}
+  \caption{Per-client update norm, relative to the round maximum, and
+leave-one-out margin over 50 rounds on one partition of each dataset.
+$\rho$: range of the Spearman correlation between client rankings at
+consecutive ten-round checkpoints.}
   \label{fig:stability}
 \end{figure}
 
@@ -1254,9 +1256,8 @@ $\mathrm{gt}$.
 Equal payment has a mean error of $0.370$.
 FairPoC's error of $0.303$ was not significantly different from
 ShapFed's $0.313$ and FLARE's $0.290$ and was larger than
-FairPoC-max's $0.259$, all four below equal payment, although its median
-rank agreement of $0.70$ was the lowest of the four, against $0.73$ to
-$0.88$; PoCL and GTG-Shapley reached $0.688$ and $0.962$ and were
+FairPoC-max's $0.259$, all four below equal payment, with a median
+rank agreement of $0.70$ against $0.73$ to $0.88$ for the other three; PoCL and GTG-Shapley reached $0.688$ and $0.962$ and were
 significantly worse (Holm-corrected $p < 10^{-6}$), so their low
 fairness is not an artefact of the index.
 
@@ -1374,9 +1375,9 @@ $\bar{\kappa}$: honest clients in those runs. max: FairPoC-max.
 \subsection{Manipulating a Published Critical-Period Detector}
 \label{sec:clp}
 
-The gradient-scaling failure is not specific to FairPoC: any mechanism
-that aggregates gradient magnitudes inherits it, including schedules
-that gate payment on a detector built from those magnitudes.
+Gradient scaling threatens any mechanism that aggregates gradient
+magnitudes, including schedules that gate payment on a detector built
+from those magnitudes.
 R3T~\cite{nguyen2026carpediem}, a contract-theoretic incentive framework,
 pays a bonus multiplier $h(t) = 1 + \vartheta/\ln(2t)$ during
 critical learning periods (CLPs) and $h(t)=1$ otherwise, and identifies those
@@ -1597,7 +1598,8 @@ the clip caps it, in only two.
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to Table~\ref{tab:adversarial}. LabelFlip over-rewards the attacker because its validation accuracy stays close to the honest clients' under non-IID data (main text, Remark~\ref{rem:empirical_val}).
+\item $\alpha_D{=}0.1$, 1 attacker among 10 clients. Layout identical to
+Table~\ref{tab:adversarial}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1634,12 +1636,9 @@ inflating colluders in all four live runs (Fig.~\ref{fig:coalition_live}
 of the main paper).
 
 \begin{table*}[t]
-\caption{Coalition Robustness on CIFAR-10 ($n{=}10$ clients,
-$\alpha_D{=}0.1$, single seed $s{=}42$). Det.\ Round: first round at
-which all $m$ coalition members are slashed; ``none'' = the coalition
-was never slashed within 50 rounds; ``--'' = method has no slashing
-mechanism. Over-rwd is the coalition's realised share divided by its
-proportional share $m/n$.}
+\caption{Coalition Robustness on CIFAR-10 ($n{=}10$, $\alpha_D{=}0.1$, Seed 42).
+Det.\ Round: first round at which all $m$ members are slashed; Over-rwd:
+coalition share over $m/n$.}
 \label{tab:coalition}
 \centering
 \renewcommand{\arraystretch}{1.1}
@@ -1770,13 +1769,12 @@ FM  & 1011 & 88.4 / $+6.1$ & 87.7 / $-6.4$ & 88.3 \\
 \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Entries are final accuracy (\%) / share of the attainable fairness
-range captured (\%), with $n{=}50$, $\alpha_D{=}0.1$, 50 rounds; zero is
-the fairness of FedAvg. FairPoC is the coupled rule of Section~\ref{subsec:clean}
-(max-normalised score, no payment to filtered clients). Per-round
-payments were not logged in these runs, so their fairness uses the
-volume term $n_i/\sum_j n_j$ in place of $n_i/\max_j n_j$ in
-\eqref{eq:gt} and is not comparable with the $n{=}10$ results.
+\item Final accuracy (\%) / captured share of the attainable fairness range
+(\%), $n{=}50$, $\alpha_D{=}0.1$, 50 rounds; zero is the fairness of
+FedAvg. FairPoC is the coupled rule of Section~\ref{subsec:clean}.
+Fairness uses the volume term $n_i/\sum_j n_j$ in place of
+$n_i/\max_j n_j$ in \eqref{eq:gt}, so it is not comparable with the
+$n{=}10$ results.
 \item[$\dagger$] Mean of three training seeds on one partition.
 \end{tablenotes}
 \end{threeparttable}
