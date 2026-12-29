@@ -139,10 +139,12 @@ First, an incentive scheme that filters updates must also decide what
 a filtered client is paid, and the natural choice is to pay it nothing
 for that round, as PoCL~\cite{pocl2024} does for every client it does
 not select as a winner.
-This coupling protects the model, but under non-independent and identically distributed (non-IID) data the filter
-also rejects honest clients whose local distributions are unusual,
-typically those with little or narrow data, and paying them nothing
-leaves them with far less than the small share their data still warrant.
+This coupling protects the model, but under non-independent and
+identically distributed (non-IID) data the filter also rejects honest
+clients whose local distributions are unusual, typically those with
+little or narrow data.
+Paying them nothing leaves them with far less than the small share
+their data still warrant.
 When payment followed the filter in this way, an accuracy-proportional
 rule allocated rewards less
 fairly than equal payment on three of the eight held-out partitions of
@@ -190,8 +192,8 @@ alone would overpay.
 The main contributions of this paper are as follows.
 \begin{enumerate}
   \item We prove that max-normalised scoring amplifies gradient
-        inflation and that median clipping removes the amplification,
-        and an ablation shows that separating payment from aggregation
+        inflation and that median clipping removes the amplification.
+        An ablation shows that separating payment from aggregation
         roughly doubles the captured share, the part of the possible fairness
         gain over equal payment that a rule realises, on clean partitions
         (Section~\ref{sec:poc}, Lemma~\ref{lem:amplification},
@@ -210,9 +212,9 @@ The main contributions of this paper are as follows.
         depends on the data partition alone and can be computed before
         training. Over re-drawn Dirichlet partitions of four datasets,
         we find that a scoring rule has room to improve on equal payment
-        reliably only when the clients' class distributions are strongly
-        skewed, so partitions should be screened for this headroom, the most any rule
-        could improve on equal payment, before rules are compared on them
+        reliably only when the clients' class distributions are strongly skewed. Partitions should therefore be screened for this
+        headroom, the most any rule could improve on equal payment,
+        before rules are compared on them
         (Section~\ref{sec:attainable},
         Table~\ref{tab:headroom}).
 
@@ -221,9 +223,8 @@ The main contributions of this paper are as follows.
         held-out partitions under gradient-scaling, label-flipping and
         free-riding attacks. It is the only rule that stays above equal
         payment on every partition with appreciable headroom while
-        paying a gradient-scaling attacker less than an equal share in
-        every run, whereas ShapFed and FLARE, which aggregate unclipped,
-        pay that attacker up to $1.50$ equal shares in the replays
+        paying a gradient-scaling attacker less than an equal share in every run.
+        ShapFed and FLARE, which aggregate unclipped, pay that attacker up to $1.50$ equal shares in the replays
         (Section~\ref{sec:experiments}, Fig.~\ref{fig:tradeoff},
         Table~\ref{tab:confirm}).
 \end{enumerate}
@@ -254,11 +255,11 @@ However, exact computation requires $O(2^n)$ model evaluations and is
 impractical beyond toy settings, which Ghorbani and
 Zou~\cite{ghorbani2019data} reduce to $O(T n)$ with truncated Monte
 Carlo sampling over $T$ permutations.
-Approximation does not reach a second defect: as the global model
-saturates, removing any one client can cost little accuracy, so
-marginal contributions shrink towards the noise of their
-measurement~\cite{poshapley2023}, although whether this happens within
-a training run depends on the task (Section~\ref{subsec:attacks}).
+Faster approximation does not fix a second problem.
+As the global model saturates, removing any one client can cost little
+accuracy, so marginal contributions shrink towards the noise of their
+measurement~\cite{poshapley2023}; whether this happens within a
+training run depends on the task (Section~\ref{subsec:attacks}).
 GTG-Shapley~\cite{liu2022gtg} lowers the cost further by rebuilding
 subset models from the round's updates without retraining, while
 ShapleyFL~\cite{sun2023shapleyfl} and FairFed~\cite{liu2024fairfed} use
@@ -268,9 +269,10 @@ al.~\cite{chen2024flce} compare these estimators experimentally.
 Gradient-based signals avoid that loss of resolution.
 Xu et al.~\cite{gradient_driven_fairness2021} score each client by the
 cosine similarity between its normalised gradient and the
-reputation-weighted aggregate, accumulated into a reputation, and since
-every gradient is normalised before scoring, scaling an update gains
-nothing; ShapFed~\cite{tastan2024shapfed} applies a class-wise version
+reputation-weighted aggregate, accumulated into a reputation.
+Since every gradient is normalised before scoring, scaling an update
+gains nothing.
+ShapFed~\cite{tastan2024shapfed} applies a class-wise version
 of the same alignment to the last layer.
 Alignment rewards agreement with the majority direction, however, and
 under non-IID data the clients holding unusual data are exactly those
@@ -461,9 +463,9 @@ class of attack, which targets the reward mechanism and need not harm
 accuracy at all.
 Lin et al.~\cite{lin2019free} define the free-rider as a client that
 submits the current global model as its own update, and show that Krum~\cite{blanchard2017krum}
-and Trimmed Mean~\cite{yin2018byzantine} do not detect it, since a zero update is not
-statistically divergent from the convergent honest ones; validation
-accuracy does not detect it either (Section~\ref{subsec:poc_def}).
+and Trimmed Mean~\cite{yin2018byzantine} do not detect it, since a zero update looks like the small honest updates of a
+converging model.
+Validation accuracy does not detect it either (Section~\ref{subsec:poc_def}).
 Robust aggregation tolerates up to $f < n/2$ Byzantine
 clients~\cite{blanchard2017krum, yin2018byzantine} and composes with
 stake-and-slash, but it is enforced by the aggregator and leaves no
@@ -660,9 +662,9 @@ Finality holds while fewer than a third of the validators are
 faulty~\cite{saltini2023qbft}, a bound the consortium controls when it
 admits its validators.
 
-The contract itself is plain EVM bytecode and runs unchanged on a public
-chain or an L2 rollup, but on such a chain proof of work would leave a slashing
-decision reversible by reorganisation, and proof of stake would add a
+The contract itself is plain EVM bytecode and runs unchanged on a public chain or an L2 rollup.
+On such a chain, however, a reorganisation under proof of work could
+reverse a slashing decision, and proof of stake would add a
 second staking economy to the one the mechanism defines.
 Section~\ref{subsec:gas} reports what a round consumes against the
 block gas limit.
@@ -694,9 +696,9 @@ server-side validation set, and the scale of its parameter update
 where $\mathrm{ValAcc}_i \in [0,1]$ is the top-1 accuracy of client $i$'s
 local model on the shared validation set, evaluated after local
 training but before aggregation, $\mathrm{GradNorm}_i \in [0,1]$ is the
-median-clipped gradient norm of \eqref{eq:gradnorm_mc}, and
-$\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$ were selected
-by ablation (Section~\ref{subsec:ablation_sep}).
+median-clipped gradient norm of \eqref{eq:gradnorm_mc}.
+The weights $\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$
+were selected by ablation (Section~\ref{subsec:ablation_sep}).
 The choice $\alpha_{\mathrm{p}} > \beta_{\mathrm{p}}$ reflects the
 empirical observation that validation accuracy is a lower-variance
 signal than gradient norm across all tested datasets and heterogeneity
@@ -737,16 +739,18 @@ correction.
 The raw parameter update
 $\Delta w_i = \theta_i^{(t)} - \theta^{(t-1)}$ is the displacement
 produced by $E$ local epochs, that is, by
-$K_i = E\lceil n_i/B \rceil$ steps of stochastic gradient descent (SGD) on client $i$'s data, so its
-norm grows with the client's data volume and with the distance between
+$K_i = E\lceil n_i/B \rceil$ steps of stochastic gradient descent (SGD) on client $i$'s data.
+Its norm therefore grows with the client's data volume and with the distance between
 the current model and the client's local optimum, which under non-IID
 data depends on its class mix.
-The logs confirm that ordering.
+In the training logs, the norm followed data volume much more closely
+than class mix.
 Across the 26 clean partitions of Section~\ref{sec:experiments}, the
 update norm relative to the round median, averaged over rounds, had a
 median Spearman correlation with $n_i$ of $0.85$ on FashionMNIST and
 $0.92$ on CIFAR-10, against $0.57$ and $0.55$ with the class entropy
-$H_i$ (Fig.~S1 of the supplementary material), and it was positively correlated with $\mathrm{gt}_i$, the share of
+$H_i$ (Fig.~S1 of the supplementary material).
+It was also positively correlated with $\mathrm{gt}_i$, the share of
 payment that a client's data volume and class diversity warrant
 (Section~\ref{subsec:gt_fairness}), on every partition, with a median of
 $0.88$.
@@ -860,10 +864,10 @@ Median clipping bounds the signal rather than the payout.
 FLARE~\cite{chai2026flare} addresses the same weakness by applying a
 logarithmic transform to the reward, so inflating by $s$ adds only
 $\log s$ to what the attacker is paid.
-A payout transform and median clipping are complementary: the first
-limits what inflation earns, the second what inflation registers.
-Only clipping therefore also protects a test computed downstream from
-the aggregated norms.
+A payout transform and median clipping are complementary: the first limits how much an inflated update is paid, the second how
+much of the inflation reaches the score at all.
+Only clipping therefore also protects later tests that use the
+aggregated update norms.
 In Appendix~\ref{S-sec:clp} of the supplementary material, an
 attacker that holds open the critical-period detector of
 R3T~\cite{nguyen2026carpediem} raises its bonus budget by more than a
@@ -957,8 +961,8 @@ not from any model or scoring method:
 \end{equation}
 where $n_i$ is the number of training samples held by client $i$ and
 $H_i = -\sum_k p_{i,k}\log p_{i,k} / \log C$ is the normalised Shannon
-entropy of its class distribution over $C$ classes; $\mathrm{gt}$ is
-normalised to sum to one over the clients, with $\epsilon = 10^{-12}$
+entropy of its class distribution over $C$ classes.
+The vector $\mathrm{gt}$ is normalised to sum to one over the clients, with $\epsilon = 10^{-12}$
 added to every $\mathrm{gt}_i$ to prevent division by zero.
 The two terms capture data volume (a client with more data
 contributes more) and data diversity (a client with broader class
@@ -997,14 +1001,13 @@ positive scaling, so the fairness of equal payment is
   \label{eq:ceiling}
 \end{equation}
 Since $\mathrm{gt}$ is a function of the partition alone,
-$\mathcal{J}^{\star}$ is known before training begins; on every
-configuration we train it matched the GT-Fairness measured for FedAvg
+$\mathcal{J}^{\star}$ is known before training begins.
+On every configuration we train, it matched the GT-Fairness measured for FedAvg
 to within $8 \times 10^{-9}$. We call
-$1 - \mathcal{J}^{\star}$ the \textbf{headroom} of a setting: the
-entire range any scoring rule can occupy above equal payment.
-Two consequences follow. No rule can be credited with a gain larger
-than the headroom, and where the headroom is small, no rule can improve
-on equal payment by a margin an experiment resolves, although a rule
+$1 - \mathcal{J}^{\star}$ the \textbf{headroom} of a setting: the most that any scoring rule can gain over equal payment.
+No rule can therefore be credited with a gain larger than the headroom.
+Where the headroom is small, no rule can improve on equal payment by a
+margin an experiment can detect, although a rule
 can still fall below it by any amount.
 Seo et al.~\cite{seo2026federated} observed empirically that uniform
 allocation is often sufficient when partitions are close to IID;
@@ -1095,8 +1098,8 @@ reward any client that overstates its data.
 \section{Settlement Guarantees}
 \label{sec:theory}
 
-Two invariants hold for every execution of the contract, whatever
-scores the aggregator submits; both follow from the integer arithmetic
+Two invariants hold for every execution of the contract, whatever scores the aggregator submits.
+Both follow from the integer arithmetic
 of its distribution step, and Appendix~\ref{S-sec:settle_proofs} of the
 supplementary material proves them.
 
@@ -1531,7 +1534,6 @@ partitions.}
 \label{fig:clean}
 \end{figure*}
 
-The rules fall into two groups.
 FairPoC, FLARE and ShapFed spread payment across clients and stayed
 close to or above equal payment in Fig.~\ref{fig:clean}(a).
 FairPoC captured $25.7\%$ of the range on average and, as
@@ -1600,9 +1602,10 @@ and a better worst case.
 Under \eqref{eq:gt}, used throughout this paper, FairPoC meets all four
 and wins six of eight partitions.
 The criteria were fixed under an earlier ground truth, in which data
-volume supplied about a fifth of each client's entitlement; there
-FairPoC won five, one short of the second criterion, and \eqref{eq:gt}
-was adopted afterwards so that volume and diversity carry equal
+volume supplied about a fifth of each client's entitlement.
+Under that ground truth, FairPoC won five of the eight partitions, one
+short of the second criterion.
+Equation~\eqref{eq:gt} was adopted afterwards so that volume and diversity carry equal
 weight.
 
 Table~\ref{tab:confirm} reports the captured share on each held-out
@@ -1705,10 +1708,10 @@ fairly than equal payment on average.
 The inflated update lowered the attacker's accuracy, so the attacker
 never won a PoCL vote, and the update also lowered the accuracy of every
 GTG-Shapley subset that contained it.
-Fig.~\ref{fig:tradeoff} shows both quantities for every rule, the mean
+Fig.~\ref{fig:tradeoff} shows both quantities for every rule: the mean
 captured share on the clean partitions in (a) and the highest earnings
-of a gradient-scaling attacker over four runs in (b): FairPoC is the
-only rule whose bars end on the shaded target side of both panels,
+of a gradient-scaling attacker over four runs in (b).
+FairPoC is the only rule whose bars end on the shaded target side of both panels,
 fairer than equal payment while keeping the attacker below an equal
 share in every run.
 
@@ -1922,8 +1925,8 @@ staking.
 Scoring 200 ResNet-8 clients took under ten minutes, and a consortium
 validator re-scoring the round pays the same cost.
 Priced as mainnet transactions, these costs are an upper bound, since
-on the consortium chain of Section~\ref{subsec:consensus} gas bounds
-throughput but carries no price; the measurement thus establishes that
+on the consortium chain of Section~\ref{subsec:consensus} gas limits throughput but costs nothing.
+The measurements therefore show that
 the cost grows linearly and that a settlement fits in a block at every
 scale evaluated.
 
@@ -1934,9 +1937,8 @@ scale evaluated.
 This paper presented FairPoC, a proof-of-contribution mechanism for
 blockchain-based FL that scores updates by validation accuracy and a
 median-clipped update norm, uses its outlier filter for aggregation
-only, slashes a zero update in any round, and settles every payment in
-one contract transaction, which for 200 clients fitted in one Ethereum
-block.
+only, slashes a zero update in any round, and settles every payment in one contract transaction.
+For 200 clients, that transaction fitted in one Ethereum block.
 Its central design choice is that a client filtered out of the model is
 still paid in proportion to its score, which roughly doubled the share
 of the attainable fairness range captured on clean partitions.
@@ -1955,8 +1957,9 @@ at or above the accuracy of Multi-Krum against inflating colluders.
 FairPoC secures the payment supply and deters the deviations its rules
 name, but three aspects warrant further consideration.
 Its fairness was measured mainly with ten clients in full
-participation, its scores are computed off chain, so their integrity
-rests on the aggregator, and none of the rules tested against it deters
+participation.
+Its scores are computed off chain, so their correctness depends on the
+aggregator, and none of the rules tested against it deters
 a client that submits an untrained update at the median norm.
 To address these issues, future work will implement client-signed
 update hashes and the validator challenge on a Besu network, where QBFT
