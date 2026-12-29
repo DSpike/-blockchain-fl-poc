@@ -860,11 +860,11 @@ client above the median, trading the ordering among them, which
 FairPoC-max retains on clean data (Section~\ref{subsec:clean}), for
 robustness to inflation.
 
-Median clipping bounds the signal rather than the payout.
-FLARE~\cite{chai2026flare} addresses the same weakness by applying a
-logarithmic transform to the reward, so inflating by $s$ adds only
-$\log s$ to what the attacker is paid.
-A payout transform and median clipping are complementary: the first limits how much an inflated update is paid, the second how
+FLARE~\cite{chai2026flare} damps inflation in the payout instead: under
+its logarithmic reward, inflating by $s$ adds only $\log s$ to what the
+attacker is paid.
+The two approaches are complementary, since a payout transform limits
+how much an inflated update is paid, whereas median clipping limits how
 much of the inflation reaches the score at all.
 Only clipping therefore also protects later tests that use the
 aggregated update norms.
@@ -1559,9 +1559,8 @@ sharply, so their low fairness reflects exclusion rather than
 mis-weighting.
 
 On clean data the clip trades some fairness for robustness: FairPoC-max
-is significantly fairer than FairPoC ($p = 0.02$), because median clipping gives every
-client above the median the same gradient term and so loses the
-ordering among them.
+is significantly fairer than FairPoC ($p = 0.02$), because median clipping loses the ordering among clients above the
+median (Section~\ref{subsec:amplification}).
 Section~\ref{subsec:attacks} shows what this buys once an attacker
 inflates its update.
 
@@ -1811,9 +1810,8 @@ with the same clip finished within a point of FairPoC in three of the
 four runs.
 FedAvg pays every client equally, however, so each attacker still
 collects a full share.
-Multi-Krum paid the attackers nothing, but it discards a fixed number of
-updates in every round whether or not anyone attacks, which is why it
-fell below equal payment on clean data.
+Multi-Krum paid the attackers nothing, but it also excludes honest
+clients on clean data (Section~\ref{subsec:clean}).
 The clip therefore buys protection against coordinated inflation for
 the clean-accuracy cost that Table~\ref{tab:confirm} records.
 
