@@ -75,29 +75,28 @@ Corresponding author: Peter Shaojui Wang.}%
 %----------------------------------------------------------------------
 \begin{abstract}
 Federated learning across organisations must pay each client for its
-contribution.
-Blockchain-based mechanisms usually let one score decide
-both which updates are aggregated and who is paid.
-Under heterogeneous (non-IID) data, this coupling
-withholds payment from honest clients with unusual data, while
-norm-based scores reward inflated updates.
-This paper presents FairPoC, which scores updates by validation accuracy
-and a median-clipped update norm, pays clients that its outlier filter
-excludes from aggregation, and slashes clients that return the model
-unchanged.
-We also show that the data partition fixes, before training, how much
-any rule can improve on equal payment.
-Against nine baselines, FairPoC's fairness does not differ
-significantly from that of class-wise gradient alignment (ShapFed) and
-a log-norm score (FLARE).
-FairPoC is also the only rule that stays fairer than equal payment
-wherever the partition leaves room and pays a gradient-scaling attacker
-less than an equal share; ShapFed and FLARE pay that attacker up to
-$1.50$ equal shares.
-A client that skips training but scales its update to the median norm
-still earns more than an equal share.
-Settling a 200-client round fits in one Ethereum block, and clipping costs
-at most $2.7$ points of clean accuracy on average.
+contribution, yet blockchain-based mechanisms usually let one score
+decide both which updates are aggregated and who is paid.
+Under heterogeneous (non-IID) data, this coupling withholds payment
+from honest clients with unusual data, while norm-based scores reward
+inflated updates.
+This paper presents FairPoC, which scores updates by validation
+accuracy and a median-clipped update norm, pays clients its outlier
+filter excludes from aggregation, and slashes clients that return the
+model unchanged, all settled in one smart-contract transaction.
+We prove that median clipping removes the score amplification of
+inflated updates and that a zero-update free-rider is slashed at once.
+We further show that the data partition fixes, before training, how
+much any rule can improve on equal payment.
+Against nine baselines, FairPoC alone stays fairer than equal payment
+wherever the partition leaves room while paying a gradient-scaling
+attacker under an equal share.
+Its fairness is statistically indistinguishable from the strongest
+baselines, ShapFed and FLARE, which pay that attacker up to $1.50$
+equal shares.
+Separating payment from aggregation roughly doubles the fairness gain,
+clipping keeps clean accuracy within $2.7$ points of unclipped training
+on average, and a 200-client round settles in one Ethereum block.
 \end{abstract}
 
 \begin{IEEEkeywords}
