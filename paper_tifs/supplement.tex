@@ -207,8 +207,8 @@ and minibatch noise of standard deviation $\sigma$ adds a
 client-independent term of order $\eta\sqrt{K_i}\,\sigma$, which is all
 that remains under IID data, where every $g_i$ vanishes.
 The condition $\eta\beta K_i \le 1/2$ is far from met at the step
-counts used here, where $K_i$ reaches several hundred, so the bound is
-intentionally conservative; its value lies in identifying $K_i$ and
+counts used here, where $K_i$ reaches several hundred, so the bound is intentionally conservative.
+Its value lies in identifying $K_i$ and
 $g_i$ as the quantities that set each client's floor, which
 Appendix~\ref{subsec:stability} checks empirically.
 
@@ -219,11 +219,11 @@ $\eta = 1/\beta$ the overshoot in parameter space is immediate, since
 $w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
 gradient direction once $k$ exceeds one.
 We state the accuracy consequence as an assumption rather than prove
-it because neither step survives the non-convex losses used here: in
-directions whose curvature is below $\beta$ a factor $k > 1$ can
+it because neither step holds for the non-convex losses used here.
+In directions whose curvature is below $\beta$, a factor $k > 1$ can
 decrease rather than increase the distance to a local minimiser, and
-validation accuracy is in any case not a monotone function of that
-distance.
+validation accuracy does not change steadily with that distance
+either.
 
 \subsection{Settlement}
 \label{sec:settle_proofs}
@@ -549,7 +549,7 @@ execution path, and \texttt{submitAndSettle()} is guarded by
 The reentrancy argument is therefore structural rather than an
 ordering argument about checks and effects.
 
-The property survives the standard interface.
+The standard ERC-20 functions keep this property.
 \texttt{transfer}, \texttt{approve} and \texttt{transferFrom} are
 each a storage write and an event with no callback to either party,
 so a holder moving tokens out of the federation cannot re-enter
@@ -622,9 +622,9 @@ Each iteration of \texttt{\_classifyAndSlash()} begins with
 \texttt{require(staked[c] > 0)}, and \texttt{\_distribute()} pays only
 indices that passed it.
 \texttt{staked[c]} becomes positive only in \texttt{stake()}, which
-rejects a blacklisted sender and the aggregator, and the same iteration
-sets it to zero, whether the stake is confiscated or returned, so a
-second occurrence of $c$ in the list reverts the transaction.
+rejects a blacklisted sender and the aggregator.
+The same iteration sets it to zero, whether the stake is confiscated or
+returned, so a second occurrence of $c$ in the list reverts the transaction.
 A slashed client is blacklisted with a zero stake and cannot stake
 again by P1.
 \hfill$\square$
@@ -648,13 +648,14 @@ earlier ones, all passed.
 since a client whose stake is outstanding cannot stake again.
 Each client in the settlement list must hold the stake for round $t$,
 which its first visit clears, so a repeated client reverts the
-transaction, and \texttt{submitAndSettle()} requires the list to be as
+transaction.
+In addition, \texttt{submitAndSettle()} requires the list to be as
 long as \texttt{stakerCount[t]}, so no staker can be left out.
 \hfill$\square$
 
 \textbf{P8 (No permanent lock).}
-At settlement at least one client is paid: a list of zero scores
-reverts, and the highest score holds a share of at least $1/n$ of the
+At settlement at least one client is paid.
+A list of zero scores reverts, and the highest score holds a share of at least $1/n$ of the
 total, above the slash threshold $\tau_s/n$, so $\mathcal{H}$ is never
 empty and, by P2, the pool and the confiscated stakes leave the contract.
 After a round's deadline, \texttt{submitAndSettle()} and
@@ -738,11 +739,12 @@ the consortium validators of Section~\ref{subsec:consensus} recompute
 the scores, up to floating-point tolerance, within a challenge window
 before payment is released.
 Recomputation costs one forward pass of each client's model over the
-validation set and one norm per client: on four CPU threads it took
-$0.7$~s per client for the FashionMNIST model and $2.7$~s for
-ResNet-8, so a validator re-scores a ten-client round in under half a
-minute, against $28$ to $74$~s of wall-clock training per round in our
-runs, and the time grows linearly with the client count
+validation set and one norm per client.
+On four CPU threads it took
+$0.7$~s per client for the FashionMNIST model and $2.7$~s for ResNet-8, so a validator re-scores a ten-client round in
+under half a minute, against $28$ to $74$~s of wall-clock training per round in our
+runs.
+The time grows linearly with the client count
 (Fig.~\ref{fig:overhead} of the main text).
 The price is disclosure, since a validator must receive the updates it
 re-scores.
@@ -751,8 +753,8 @@ client: by Corollary~\ref{cor:no_inflation} it can raise that client's
 share towards the whole pool, and every inflated score sits on chain
 beside the update hash it claims to score.
 Recomputation catches a score that does not match its logged update,
-but the aggregator submits the hashes and could log a substitute
-update; binding a hash to its client needs the client's signature,
+but the aggregator submits the hashes and could log a substitute update.
+Binding a hash to its client needs the client's signature,
 which the contract does not yet require.
 We implemented and measured the commitments but neither client
 signatures nor the challenge.
@@ -771,8 +773,8 @@ that the main paper summarises.
 Table~\ref{tab:env} lists the hardware and software behind every
 result.
 Federated training ran on the GPU, and the replays and the score
-recomputation timed in the main text on the CPU; the gas
-figures of Table~\ref{tab:gas} were measured on a fresh local node for
+recomputation timed in the main text on the CPU.
+The gas figures of Table~\ref{tab:gas} were measured on a fresh local node for
 each run, and the semantic and ERC-20 checks of
 Appendix~\ref{sec:contract_verification} passed in the same runs.
 
@@ -848,12 +850,12 @@ as the reference:
         utility.
 \end{itemize}
 FLARE gives no rule for $\tau_{\mathrm{F}}$, which it describes as automatically
-adjusted, and simulates no value for its resource score; we set the
-resource score to one, every client in the committee, and
+adjusted, and simulates no value for its resource score.
+We set the resource score to one, every client in the committee, and
 $\tau_{\mathrm{F},t} = c_{\mathrm{F}} \cdot \mathrm{med}_j \|\Delta w_j^{(t-1)}\|_2^2$, and
 report FLARE at $c_{\mathrm{F}} = 0.001$, its best worst case and lowest attacker
-payment among $c_{\mathrm{F}} \in \{0.001, 0.01, 0.1, 1\}$;
-$c_{\mathrm{F}} = 0.1$ raised its mean
+payment among $c_{\mathrm{F}} \in \{0.001, 0.01, 0.1, 1\}$.
+The setting $c_{\mathrm{F}} = 0.1$ raised its mean
 captured share to $40.7\%$ but cut its worst partition to $-296.6\%$ and
 paid a gradient-scaling attacker $1.77$ to $2.27$ equal shares.
 Its reputation, which selects committees rather than setting pay, is
@@ -1052,8 +1054,8 @@ average, against $-232.3\%$ for PoCL, and GTG-Shapley stayed below equal
 payment in every run.
 Under label flipping FairPoC paid the attacker $0.89$ to $1.08$, GTG-Shapley
 paid it nothing in two of four runs, and PoCL paid it more than an
-equal share in three of four, up to $1.59$; among the honest clients
-FairPoC captured $35.7\%$, ShapFed $30.0\%$ and FLARE $26.9\%$, and
+equal share in three of four, up to $1.59$.
+Among the honest clients, FairPoC captured $35.7\%$, ShapFed $30.0\%$ and FLARE $26.9\%$, and
 FairPoC was fairer than both in three of the four runs.
 Under free-riding CGSV paid at most $0.02$, GTG-Shapley $1.25$ to $5.29$
 and ShapFed $0.81$ to $0.92$; replayed from round 5 or round 10, FairPoC
@@ -1118,7 +1120,8 @@ FLTrust or Multi-Krum assigns it for aggregation.
 FLTrust and Multi-Krum, which exclude clients by construction
 (Section~\ref{subsec:setup}), fell below equal payment on all 25
 partitions with appreciable headroom, and BLADE-FL kept nearly every client and paid close to
-equal shares; Multi-Krum also selected the free-rider and the
+equal shares.
+Multi-Krum also selected the free-rider and the
 label-flipper in every round, paying each about $1.25$ of an equal
 share, because neither update lies far from the honest cluster.
 
@@ -1238,17 +1241,19 @@ from one training honestly in the late rounds, which is the separation
 \subsubsection{Proportionality Error and Rank Agreement}
 \label{subsec:l1}
 Jain's index of $r_i/\mathrm{gt}_i$ falls sharply when any client is
-paid nothing, so Table~\ref{tab:l1} adds two measures that do not: the
-proportionality error $\lVert \bar{r} - \mathrm{gt} \rVert_1$ between
+paid nothing, so Table~\ref{tab:l1} adds two measures that do not.
+The first is the proportionality error $\lVert \bar{r} - \mathrm{gt} \rVert_1$ between
 the mean payment shares over the 50 rounds and the normalised ground
-truth, which is $0$ for exact proportionality and $2$ for disjoint
-supports, and the Spearman correlation between cumulative payment and
+truth, which is $0$ for exact proportionality and $2$ for disjoint supports;
+the second is the Spearman correlation between cumulative payment and
 $\mathrm{gt}$.
 Equal payment has a mean error of $0.370$.
 FairPoC's error of $0.303$ was not significantly different from
 ShapFed's $0.313$ and FLARE's $0.290$ and was larger than
-FairPoC-max's $0.259$, all four below equal payment, with a median
-rank agreement of $0.70$ against $0.73$ to $0.88$ for the other three; PoCL and GTG-Shapley reached $0.688$ and $0.962$ and were
+FairPoC-max's $0.259$, all four below equal payment.
+Its median rank agreement was $0.70$, against $0.73$ to $0.88$ for the
+other three.
+PoCL and GTG-Shapley reached $0.688$ and $0.962$ and were
 significantly worse (Holm-corrected $p < 10^{-6}$), so their low
 fairness is not an artefact of the index.
 
@@ -1258,8 +1263,9 @@ summed, they ranked clients in agreement with FairPoC's cumulative
 payment at a median Spearman $\rho$ of $0.62$, significantly above
 ShapFed's $0.37$ and FLARE's $0.24$ (Holm-corrected $p \le 0.003$), but
 below PoCL's $0.73$ and GTG-Shapley's $0.70$.
-With validation accuracy as the utility, Shapley values measure what a
-client's model does on the shared validation set: their totals agreed
+With validation accuracy as the utility, Shapley values measure what a client's model does on the shared
+validation set.
+Their totals agreed
 with the clients' cumulative validation accuracy at $\rho = 0.82$ and
 with $\mathrm{gt}$ at only $0.30$, so they favour the rules that rank by
 accuracy, PoCL directly and GTG-Shapley through the same utility.
@@ -1499,7 +1505,8 @@ Both coupled scores slashed the free-rider in round~1, leaving it with
 a net loss.
 Label flipping remained the hardest attack and earned the attacker
 slightly more than its share, through the accuracy term rather than
-the norm: the attacker flips the labels of the few classes it holds, so
+the norm.
+The attacker flips the labels of the few classes it holds, so
 its validation accuracy stayed at or above the honest mean in three of
 the four logged runs, whereas its norm exceeded the round median, where
 the clip caps it, in only two.
@@ -1725,16 +1732,17 @@ which all $m$ members are slashed; Over-rwd: coalition share over $m/n$.
 To test whether the result survives a larger federation, FairPoC under
 the coupled rule, an accuracy-proportional rule (AccProp) and FedAvg
 were trained live with fifty clients on eight partitions
-(Table~\ref{tab:scale50}); being coupled, these runs bound the final
-rule from below rather than measure it.
+(Table~\ref{tab:scale50}).
+Because these runs use the coupled rule, they give a lower bound for
+the final rule rather than a measurement of it.
 FairPoC was fairer than AccProp on six of the eight partitions and more
 accurate on all eight.
 Its two losses, both on CIFAR-10, were large: AccProp captured far more
 of the attainable range on each.
 The coupled rule withheld payment from every client its filter removed,
 which the ablation of Section~\ref{subsec:ablation_sep} identifies as a
-main source of unfairness with ten clients; per-client signals were not
-logged with fifty, so the same cause is plausible but not confirmed.
+main source of unfairness with ten clients.
+Per-client signals were not logged with fifty, so the same cause is plausible but not confirmed.
 Elsewhere the margins were small, because with fifty clients every rule
 stays close to the fairness of equal payment.
 
