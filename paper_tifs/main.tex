@@ -89,10 +89,11 @@ We also show that the data partition fixes, before training, how much
 any rule can improve on equal payment.
 Against nine baselines, FairPoC's fairness does not differ
 significantly from that of class-wise gradient alignment (ShapFed) and
-a log-norm score (FLARE), and FairPoC is the only rule that stays fairer than equal payment wherever the
-partition leaves room while paying a gradient-scaling attacker less
-than an equal share, whom ShapFed and FLARE pay up to $1.50$ equal
-shares.
+a log-norm score (FLARE).
+FairPoC is also the only rule that stays fairer than equal payment
+wherever the partition leaves room and pays a gradient-scaling attacker
+less than an equal share; ShapFed and FLARE pay that attacker up to
+$1.50$ equal shares.
 A client that skips training but scales its update to the median norm
 still earns more than an equal share.
 Settling a 200-client round fits in one Ethereum block, and clipping costs
@@ -191,7 +192,8 @@ The main contributions of this paper are as follows.
   \item We prove that max-normalised scoring amplifies gradient
         inflation and that median clipping removes the amplification,
         and an ablation shows that separating payment from aggregation
-        roughly doubles the fairness captured on clean partitions
+        roughly doubles the captured share, the part of the possible fairness
+        gain over equal payment that a rule realises, on clean partitions
         (Section~\ref{sec:poc}, Lemma~\ref{lem:amplification},
         Corollary~\ref{cor:mc_fix}, Table~\ref{tab:ablation_sep}).
 
@@ -209,8 +211,9 @@ The main contributions of this paper are as follows.
         training. Over re-drawn Dirichlet partitions of four datasets,
         we find that a scoring rule has room to improve on equal payment
         reliably only when the clients' class distributions are strongly
-        skewed, so partitions should be screened before rules are
-        compared on them (Section~\ref{sec:attainable},
+        skewed, so partitions should be screened for this headroom, the most any rule
+        could improve on equal payment, before rules are compared on them
+        (Section~\ref{sec:attainable},
         Table~\ref{tab:headroom}).
 
   \item Finally, we evaluate FairPoC against six contribution-scoring and
@@ -743,8 +746,9 @@ Across the 26 clean partitions of Section~\ref{sec:experiments}, the
 update norm relative to the round median, averaged over rounds, had a
 median Spearman correlation with $n_i$ of $0.85$ on FashionMNIST and
 $0.92$ on CIFAR-10, against $0.57$ and $0.55$ with the class entropy
-$H_i$ (Fig.~S1 of the supplementary material), and it was positively correlated with $\mathrm{gt}_i$
-(Section~\ref{subsec:gt_fairness}) on every partition, with a median of
+$H_i$ (Fig.~S1 of the supplementary material), and it was positively correlated with $\mathrm{gt}_i$, the share of
+payment that a client's data volume and class diversity warrant
+(Section~\ref{subsec:gt_fairness}), on every partition, with a median of
 $0.88$.
 The gradient term is therefore mainly a volume signal with a weaker
 diversity component; Section~\ref{subsec:clean} reports how the
@@ -856,10 +860,11 @@ Median clipping bounds the signal rather than the payout.
 FLARE~\cite{chai2026flare} addresses the same weakness by applying a
 logarithmic transform to the reward, so inflating by $s$ adds only
 $\log s$ to what the attacker is paid.
-The two are complementary: a payout transform limits what inflation
-earns, whereas median clipping limits what inflation registers, and only the
-latter also protects a downstream test computed from the aggregated
-norms: in Appendix~\ref{S-sec:clp} of the supplementary material an
+A payout transform and median clipping are complementary: the first
+limits what inflation earns, the second what inflation registers.
+Only clipping therefore also protects a test computed downstream from
+the aggregated norms.
+In Appendix~\ref{S-sec:clp} of the supplementary material, an
 attacker that holds open the critical-period detector of
 R3T~\cite{nguyen2026carpediem} raises its bonus budget by more than a
 quarter, and median clipping brings it back to within $3\%$ of the
