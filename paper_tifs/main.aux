@@ -82,15 +82,15 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Architecture Overview and Trust Assumptions}{3}{subsection.3.1}\protected@file@percent }
 \newlabel{subsec:trust}{{\mbox  {III-A}}{3}{Architecture Overview and Trust Assumptions}{subsection.3.1}{}}
 \citation{nguyen2026carpediem}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces FairPoC system architecture: clients, the aggregator run by the task owner, and the FairPoC contract on a QBFT consortium chain. Step numbers follow Fig.~\ref {fig:round}.}}{4}{figure.1}\protected@file@percent }
-\newlabel{fig:system}{{1}{4}{FairPoC system architecture: clients, the aggregator run by the task owner, and the FairPoC contract on a QBFT consortium chain. Step numbers follow Fig.~\ref {fig:round}}{figure.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces One FairPoC round: (1) stake, (2) download the global model, (3) train and upload, (4) score, (5) filter for aggregation, (6) settle on chain, and (7) aggregate the clipped updates.}}{4}{figure.2}\protected@file@percent }
-\newlabel{fig:round}{{2}{4}{One FairPoC round: (1) stake, (2) download the global model, (3) train and upload, (4) score, (5) filter for aggregation, (6) settle on chain, and (7) aggregate the clipped updates}{figure.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Threat Model}{4}{subsection.3.2}\protected@file@percent }
-\newlabel{subsec:threat}{{\mbox  {III-B}}{4}{Threat Model}{subsection.3.2}{}}
 \citation{bagdasaryan2020backdoor}
 \citation{blanchard2017krum,yin2018byzantine}
 \citation{zhu2019deep}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces System architecture of FairPoC.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:system}{{1}{4}{System architecture of FairPoC}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces One round of FairPoC.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:round}{{2}{4}{One round of FairPoC}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Threat Model}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{subsec:threat}{{\mbox  {III-B}}{4}{Threat Model}{subsection.3.2}{}}
 \citation{saltini2023qbft,moniz2020ibft}
 \citation{saltini2023qbft}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Smart Contract and Deployment Target}{5}{subsection.3.3}\protected@file@percent }
@@ -184,24 +184,24 @@
 \newlabel{tab:params}{{III}{10}{Training and Mechanism Parameters}{table.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-B}}Fairness on Clean Partitions}{10}{subsection.8.2}\protected@file@percent }
 \newlabel{subsec:clean}{{\mbox  {VIII-B}}{10}{Fairness on Clean Partitions}{subsection.8.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Captured share of the attainable fairness range on 26 clean partitions: (a) mean, (b) worst partition, and (c) worst partition under five weightings $\gamma $. Zero is equal payment.}}{11}{figure.3}\protected@file@percent }
-\newlabel{fig:clean}{{3}{11}{Captured share of the attainable fairness range on 26 clean partitions: (a) mean, (b) worst partition, and (c) worst partition under five weightings $\gamma $. Zero is equal payment}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Captured share of the attainable fairness range on the 26 clean partitions.}}{11}{figure.3}\protected@file@percent }
+\newlabel{fig:clean}{{3}{11}{Captured share of the attainable fairness range on the 26 clean partitions}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-C}}Live Comparison on Held-Out Partitions}{11}{subsection.8.3}\protected@file@percent }
 \newlabel{subsec:confirm}{{\mbox  {VIII-C}}{11}{Live Comparison on Held-Out Partitions}{subsection.8.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Live Comparison on Eight Held-Out Partitions}}{12}{table.4}\protected@file@percent }
 \newlabel{tab:confirm}{{IV}{12}{Live Comparison on Eight Held-Out Partitions}{table.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-D}}Robustness to Attacks}{12}{subsection.8.4}\protected@file@percent }
 \newlabel{subsec:attacks}{{\mbox  {VIII-D}}{12}{Robustness to Attacks}{subsection.8.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Clean fairness and attacker earnings of every rule: (a) mean captured share on 26 clean partitions, (b) highest earnings of a gradient-scaling attacker over four runs, in equal shares. Shading marks the target side of each line.}}{12}{figure.4}\protected@file@percent }
-\newlabel{fig:tradeoff}{{4}{12}{Clean fairness and attacker earnings of every rule: (a) mean captured share on 26 clean partitions, (b) highest earnings of a gradient-scaling attacker over four runs, in equal shares. Shading marks the target side of each line}{figure.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative earnings of a gradient-scaling attacker over 50 live rounds, in equal shares, mean of two partitions: (a) CIFAR-10, (b) FashionMNIST.}}{12}{figure.5}\protected@file@percent }
-\newlabel{fig:earn_rounds}{{5}{12}{Cumulative earnings of a gradient-scaling attacker over 50 live rounds, in equal shares, mean of two partitions: (a) CIFAR-10, (b) FashionMNIST}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Clean fairness and attacker earnings of every payment rule.}}{12}{figure.4}\protected@file@percent }
+\newlabel{fig:tradeoff}{{4}{12}{Clean fairness and attacker earnings of every payment rule}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative earnings of a gradient-scaling attacker over 50 live rounds.}}{12}{figure.5}\protected@file@percent }
+\newlabel{fig:earn_rounds}{{5}{12}{Cumulative earnings of a gradient-scaling attacker over 50 live rounds}{figure.5}{}}
 \newlabel{subsec:coalition}{{\mbox  {VIII-D}}{13}{Robustness to Attacks}{figure.5}{}}
 \newlabel{eq:coalition_slash}{{23}{13}{Robustness to Attacks}{equation.23}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-E}}Ablation and Sensitivity}{13}{subsection.8.5}\protected@file@percent }
 \newlabel{subsec:ablation_sep}{{\mbox  {VIII-E}}{13}{Ablation and Sensitivity}{subsection.8.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Test accuracy under gradient scaling by a three-client coalition, mean of two partitions: (a) CIFAR-10, (b) FashionMNIST. The inset gives the final accuracy per seed.}}{13}{figure.6}\protected@file@percent }
-\newlabel{fig:coalition_live}{{6}{13}{Test accuracy under gradient scaling by a three-client coalition, mean of two partitions: (a) CIFAR-10, (b) FashionMNIST. The inset gives the final accuracy per seed}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Test accuracy under gradient scaling by a three-client coalition.}}{13}{figure.6}\protected@file@percent }
+\newlabel{fig:coalition_live}{{6}{13}{Test accuracy under gradient scaling by a three-client coalition}{figure.6}{}}
 \citation{auricchio2024pot,su2026opfl}
 \bibstyle{IEEEtran}
 \bibdata{refs}
@@ -215,8 +215,8 @@
 \bibcite{bladefl2022}{8}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Ablation of Separation and of the Norm Term}}{14}{table.5}\protected@file@percent }
 \newlabel{tab:ablation_sep}{{V}{14}{Ablation of Separation and of the Norm Term}{table.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cost of FairPoC against the number of clients per round: (a) gas of one \textit  {submitAndSettle()} call, (b) off-chain scoring time on four CPU threads.}}{14}{figure.7}\protected@file@percent }
-\newlabel{fig:overhead}{{7}{14}{Cost of FairPoC against the number of clients per round: (a) gas of one \textit {submitAndSettle()} call, (b) off-chain scoring time on four CPU threads}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Gas and scoring time of FairPoC against the number of clients per round.}}{14}{figure.7}\protected@file@percent }
+\newlabel{fig:overhead}{{7}{14}{Gas and scoring time of FairPoC against the number of clients per round}{figure.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-F}}Blockchain Overhead}{14}{subsection.8.6}\protected@file@percent }
 \newlabel{subsec:gas}{{\mbox  {VIII-F}}{14}{Blockchain Overhead}{subsection.8.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IX}Conclusion}{14}{section.9}\protected@file@percent }

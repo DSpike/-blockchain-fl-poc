@@ -437,10 +437,13 @@ Jain et al.~\cite{jain2026maddpg} & \fc & \fc & \ec & -- & \fc & \hc \\
 \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item \fc\ holds, \hc\ holds partially, \ec\ does not hold, -- not specified in the cited work and not evaluated here.
-Score stays distinct: after accuracy saturates. Scaling gains nothing: beyond the honest range. Zero update unpaid: in any round. Filtered client paid: although left out of aggregation. Honest play proved: preferable to named deviations (Theorem~\ref{thm:nash}).
+\item \fc\ holds, \hc\ holds partially, \ec\ does not hold, --~not
+specified in the cited work. Score stays distinct after accuracy saturates; scaling gains
+nothing beyond the honest range; a zero update is unpaid in any round;
+a filtered client is paid; honest play is proved preferable to the
+named deviations (Theorem~\ref{thm:nash}).
 \item $^{m}$ Measured in Section~\ref{subsec:attacks}; other cells follow
-the mechanism as published.
+the published mechanism.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -474,7 +477,8 @@ threat model, and the smart contract with its deployment target.
 \subsection{Architecture Overview and Trust Assumptions}
 \label{subsec:trust}
 
-FairPoC involves three roles (Fig.~\ref{fig:system}): clients holding
+FairPoC involves three roles (Fig.~\ref{fig:system}, whose step
+numbers follow Fig.~\ref{fig:round}): clients holding
 private training data, an aggregator that collects their updates and
 computes the proof-of-contribution (PoC) scores that decide each
 client's payment, and an immutable smart
@@ -490,9 +494,7 @@ training budget, and its market price is out of scope.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.94\columnwidth]{figs/fig_system_arch.pdf}
-\caption{FairPoC system architecture: clients, the aggregator run by the task
-owner, and the FairPoC contract on a QBFT consortium chain. Step numbers
-follow Fig.~\ref{fig:round}.}
+\caption{System architecture of FairPoC.}
 \label{fig:system}
 \end{figure}
 
@@ -512,9 +514,7 @@ filtered updates, each clipped to the median update norm.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.94\columnwidth]{figs/fig_system_v3.pdf}
-\caption{One FairPoC round: (1) stake, (2) download the global model, (3) train
-and upload, (4) score, (5) filter for aggregation, (6) settle on chain,
-and (7) aggregate the clipped updates.}
+\caption{One round of FairPoC.}
 \label{fig:round}
 \end{figure}
 
@@ -1064,7 +1064,9 @@ before the live comparison of Section~\ref{subsec:confirm}.
 \end{tabular}
 
 \begin{tablenotes}\footnotesize
-\item $n{=}10$, $\gamma{=}0.5$; $\alpha_D \geq 1$ is in Table~\ref{S-tab:headroom_full} of the supplementary material. The last column is the share of draws leaving less than $0.05$ of room.
+\item $n{=}10$, $\gamma{=}0.5$; last column: share of draws with less
+than $0.05$ of room; $\alpha_D \geq 1$ in Table~\ref{S-tab:headroom_full}
+of the supplementary material.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1519,9 +1521,8 @@ its worst partition under any weighting, respectively.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_clean_v3.pdf}
-\caption{Captured share of the attainable fairness range on 26 clean partitions:
-(a) mean, (b) worst partition, and (c) worst partition under five
-weightings $\gamma$. Zero is equal payment.}
+\caption{Captured share of the attainable fairness range on the 26 clean
+partitions.}
 \label{fig:clean}
 \end{figure*}
 
@@ -1588,8 +1589,9 @@ we ran it live on eight held-out partitions beside four rules, each trained live
 aggregation: AccProp, an accuracy-proportional rule whose outlier filter
 withholds payment, FairPoC-max, ShapFed and FLARE.
 
-Before the runs we fixed four criteria against AccProp, listed in the
-note to Table~\ref{tab:confirm}.
+Before the runs we fixed four criteria against AccProp: no result below
+equal payment, at least six wins, a mean margin of at least five points
+and a better worst case.
 Under \eqref{eq:gt}, used throughout this paper, FairPoC meets all four
 and wins six of eight partitions.
 The criteria were fixed under an earlier ground truth, in which data
@@ -1652,12 +1654,8 @@ C10 & 9494 & 0.230 & $+48.2$ & $+39.3$ & $+61.5$ & $+17.5$ & $+23.1$ \\ \hline
 \multicolumn{3}{|l|}{Accuracy (\%)} & 75.8 & 77.2 & 76.1 & 77.0 & 76.8 \\ \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Captured share of the attainable fairness range (\%) at
-$\gamma = 0.5$ and mean final accuracy; live runs with each rule's own
-aggregation, $n{=}10$, $\alpha_D{=}0.1$, 50 rounds. Criteria fixed
-before the runs, against AccProp: no result below equal payment, at
-least six wins, a mean margin of at least five points, and a better
-worst case.
+\item Captured share (\%) at $\gamma = 0.5$ and mean final accuracy
+(\%); live runs, $n{=}10$, $\alpha_D{=}0.1$, 50 rounds.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1681,7 +1679,7 @@ FLARE, whose logarithm damps inflation without bounding it, and
 ShapFed, whose reference aggregate is built from unnormalised updates,
 overpaid the attacker in every run.
 Figs.~\ref{fig:earn_rounds}(a) and (b) follow the attacker's cumulative
-earnings through the live runs of Section~\ref{subsec:confirm} on
+earnings, averaged over two partitions, through the live runs of Section~\ref{subsec:confirm} on
 CIFAR-10 and FashionMNIST, respectively.
 Under FairPoC they stayed below an equal share in every round, and each
 member of a three-client coalition also ended below it.
@@ -1702,26 +1700,25 @@ fairly than equal payment on average.
 The inflated update lowered the attacker's accuracy, so the attacker
 never won a PoCL vote, and the update also lowered the accuracy of every
 GTG-Shapley subset that contained it.
-Fig.~\ref{fig:tradeoff} shows both quantities for every rule: FairPoC
-is the only rule whose bars end in the shaded region of both panels,
+Fig.~\ref{fig:tradeoff} shows both quantities for every rule, the mean
+captured share on the clean partitions in (a) and the highest earnings
+of a gradient-scaling attacker over four runs in (b): FairPoC is the
+only rule whose bars end on the shaded target side of both panels,
 fairer than equal payment while keeping the attacker below an equal
 share in every run.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_tradeoff.pdf}
-\caption{Clean fairness and attacker earnings of every rule: (a) mean captured
-share on 26 clean partitions, (b) highest earnings of a gradient-scaling
-attacker over four runs, in equal shares. Shading marks the target side
-of each line.}
+\caption{Clean fairness and attacker earnings of every payment rule.}
 \label{fig:tradeoff}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_earnings_rounds.pdf}
-\caption{Cumulative earnings of a gradient-scaling attacker over 50 live rounds,
-in equal shares, mean of two partitions: (a) CIFAR-10, (b) FashionMNIST.}
+\caption{Cumulative earnings of a gradient-scaling attacker over 50 live
+rounds.}
 \label{fig:earn_rounds}
 \end{figure}
 
@@ -1789,13 +1786,13 @@ $m$ updates per round.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_coalition_live.pdf}
-\caption{Test accuracy under gradient scaling by a three-client coalition, mean
-of two partitions: (a) CIFAR-10, (b) FashionMNIST. The inset gives the
-final accuracy per seed.}
+\caption{Test accuracy under gradient scaling by a three-client coalition.}
 \label{fig:coalition_live}
 \end{figure}
 
-Fig.~\ref{fig:coalition_live} shows the runs.
+Fig.~\ref{fig:coalition_live} shows the mean of two partitions per
+dataset, (a) CIFAR-10 and (b) FashionMNIST, with the final accuracy of
+each seed in the inset.
 Without clipping, the inflated updates entered the model at full
 magnitude and FairPoC fell close to FedAvg on CIFAR-10, although its
 score still paid each attacker less than an equal share.
@@ -1860,11 +1857,10 @@ Multiplicative & $\mathcal{H}_t$ & $-27.0$ & $-417.3$ & $-40.2$ & \textbf{0.00--
 \hline
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Captured share of the attainable fairness range (\%) on 26 clean
-partitions, mean at $\gamma = 0.5$ and worst over the partitions and
-five $\gamma$; Flip: honest clients' mean over four label-flipping runs;
-Scaling: attacker earnings in equal shares over four gradient-scaling
-runs. Replayed, $n{=}10$, $\alpha_D{=}0.1$.
+\item Captured share (\%) on 26 clean partitions: mean at
+$\gamma = 0.5$ and worst over partitions and five $\gamma$. Flip: honest
+clients' mean, four label-flipping runs; Scaling: attacker earnings in equal
+shares, four runs. Replayed, $n{=}10$, $\alpha_D{=}0.1$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1900,14 +1896,13 @@ of every function.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_overhead.pdf}
-\caption{Cost of FairPoC against the number of clients per round: (a) gas of one
-\textit{submitAndSettle()} call, (b) off-chain scoring time on four CPU
-threads.}
+\caption{Gas and scoring time of FairPoC against the number of clients per
+round.}
 \label{fig:overhead}
 \end{figure}
 
-Figs.~\ref{fig:overhead}(a) and (b) show that settlement gas and
-scoring time both grow linearly with the client count.
+Figs.~\ref{fig:overhead}(a) and (b) show that the gas of one
+\textit{submitAndSettle()} call and the off-chain scoring time both grow linearly with the client count.
 Settlement makes one pass over the client list for each of its steps:
 summing the scores, testing the slash condition, returning the stake,
 logging the commitment and crediting the reward.
