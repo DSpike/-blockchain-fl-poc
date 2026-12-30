@@ -705,10 +705,11 @@ computable in $O(n)$ per round.
 \subsection{PoC Score Definition}
 \label{subsec:poc_def}
 
-We score each client's contribution by two signals: the quality of
-its model, measured directly by validation accuracy on a shared
-server-side validation set, and the scale of its parameter update
-(Section~\ref{subsec:gradnorm}), combined as
+We score each client's contribution by two signals.
+The first is the quality of its model, measured by validation accuracy
+on a shared server-side validation set, and the second is the scale of
+its parameter update (Section~\ref{subsec:gradnorm}).
+The two are combined as
 \begin{equation}
   s_i = \alpha_{\mathrm{p}} \mathrm{ValAcc}_i
         + \beta_{\mathrm{p}} \mathrm{GradNorm}_i ,
@@ -716,14 +717,13 @@ server-side validation set, and the scale of its parameter update
 \end{equation}
 where $\mathrm{ValAcc}_i \in [0,1]$ is the top-1 accuracy of client $i$'s
 local model on the shared validation set, evaluated after local
-training but before aggregation, $\mathrm{GradNorm}_i \in [0,1]$ is the
+training but before aggregation, and $\mathrm{GradNorm}_i \in [0,1]$ is the
 median-clipped gradient norm of \eqref{eq:gradnorm_mc}.
 The weights $\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$
 were selected by ablation (Section~\ref{subsec:ablation_sep}).
-The choice $\alpha_{\mathrm{p}} > \beta_{\mathrm{p}}$ reflects the
-empirical observation that validation accuracy is a lower-variance
-signal than gradient norm across all tested datasets and heterogeneity
-levels; the gradient-norm term adds the volume and coverage information
+The choice $\alpha_{\mathrm{p}} > \beta_{\mathrm{p}}$ reflects the observation that validation accuracy varied less than the
+gradient norm across all tested datasets and heterogeneity levels.
+The gradient-norm term, in turn, adds the volume and coverage information
 that validation accuracy on a shared set does not see.
 A client whose update carries no information receives no score,
 \begin{equation}
@@ -732,14 +732,16 @@ A client whose update carries no information receives no score,
   \label{eq:zero_rule}
 \end{equation}
 with $\epsilon_0 = 0.01$.
-The rule is needed because validation accuracy alone does not expose
+This rule is needed because validation accuracy alone does not expose
 a client that returns the global model unchanged
-(Section~\ref{sec:intro}), and such a client's score stays above the
-slash threshold after the first rounds.
+(Section~\ref{sec:intro}).
+After the first rounds, such a client's score stays above the slash
+threshold.
 Since a zero score always falls below $\tau_s/n$, the rule requires no
 change to the contract.
 Across 30{,}500 honest client-rounds in 64 logged runs, no honest update
-fell below $0.035$ of the round median, so $\epsilon_0$ sits a factor of
+fell below $0.035$ of the round median.
+Hence, $\epsilon_0$ sits a factor of
 $3.5$ below the smallest honest update and changes no honest score.
 The slash threshold $\tau_s/n$ itself applies from the second round
 on, while \eqref{eq:zero_rule} applies from the first.
@@ -766,24 +768,26 @@ the current model and the client's local optimum, which under non-IID
 data depends on its class mix.
 In the training logs, the norm followed data volume much more closely
 than class mix.
-Across the 26 clean partitions of Section~\ref{sec:experiments}, the
-update norm relative to the round median, averaged over rounds, had a
-median Spearman correlation with $n_i$ of $0.85$ on FashionMNIST and
-$0.92$ on CIFAR-10, against $0.57$ and $0.55$ with the class entropy
+Across the 26 clean partitions of Section~\ref{sec:experiments}, we
+averaged the update norm relative to the round median over rounds.
+Its median Spearman correlation with $n_i$ was $0.85$ on FashionMNIST
+and $0.92$ on CIFAR-10, against $0.57$ and $0.55$ with the class entropy
 $H_i$ (Fig.~S1 of the supplementary material).
-It was also positively correlated with $\mathrm{gt}_i$, the share of
-payment that a client's data volume and class diversity warrant
-(Section~\ref{subsec:gt_fairness}), on every partition, with a median of
-$0.88$.
+It was also positively correlated with $\mathrm{gt}_i$ on every
+partition, with a median of $0.88$.
+Here, $\mathrm{gt}_i$ is the share of payment that a client's data
+volume and class diversity warrant (Section~\ref{subsec:gt_fairness}).
 The gradient term is therefore mainly a volume signal with a weaker
-diversity component; Section~\ref{subsec:clean} reports how the
+diversity component.
+Section~\ref{subsec:clean} reports how the
 comparison changes as the ground truth shifts weight between the two.
 The norm also keeps a client-specific floor where other signals
 degenerate.
-At a stationary point of the global objective only the weighted sum of
-the local gradients vanishes, so under non-IID data each client's update
-norm converges to a positive constant that grows with its number of
-local steps, hence with its data volume.
+At a stationary point of the global objective, only the weighted sum of
+the local gradients vanishes.
+Under non-IID data, each client's update norm therefore converges to a
+positive constant that grows with its number of local steps, and hence
+with its data volume.
 Appendix~\ref{S-sec:score_proofs} of the supplementary material states
 and proves this under a conservative step-size condition, so the result
 identifies the governing quantities rather than predicting their values.
@@ -801,14 +805,14 @@ Two normalisation variants handle the adversarial case:
 where $\bar{g} = \mathrm{med}_j\|\Delta w_j\|_2$ is the median update
 norm of the round.
 The max-normalised form of \eqref{eq:gradnorm_max} is retained as a
-variant, FairPoC-max, because it attains higher fairness on clean
-partitions and because its failure under inflation
-(Lemma~\ref{lem:amplification}) is what the clip removes.
+variant, FairPoC-max, because it attains higher fairness on clean partitions.
+Moreover, its failure under inflation (Lemma~\ref{lem:amplification})
+is exactly what the clip removes.
 The median is computed over the full client set each round, requiring
 $O(n)$ comparisons with no server-side model forward pass.
 The median is used because it has the optimal breakdown
-point~\cite{rousseeuw1987robust}: fewer
-than half the clients cannot move it outside the honest range, whereas
+point~\cite{rousseeuw1987robust}.
+Fewer than half the clients cannot move it outside the honest range, whereas
 one client scaling its update by $k \gg 1$ dominates the mean.
 
 \subsection{GradScale Self-Amplification and the Median-Clip Fix}
@@ -854,9 +858,11 @@ $\mathrm{ValAcc}_a{=}0.5$ the attacker's weight converges to $0.171$
 against an equal share of $0.1$.
 \end{lemma}
 
-Scaling lowers $\mathrm{ValAcc}_a$ (Assumption~\ref{asm:gradscale_valacc}),
-and once it violates \eqref{eq:amp_threshold} the amplified weight drops
-under an equal share, consistent with FairPoC-max paying the attacker $1.33$ and
+Scaling, however, lowers $\mathrm{ValAcc}_a$
+(Assumption~\ref{asm:gradscale_valacc}).
+Once $\mathrm{ValAcc}_a$ violates \eqref{eq:amp_threshold}, the
+amplified weight drops under an equal share.
+This is consistent with FairPoC-max paying the attacker $1.33$ and
 $1.15$ of an equal share on CIFAR-10 but $0.80$ and $0.74$ on
 FashionMNIST (Section~\ref{subsec:attacks}).
 
@@ -877,9 +883,10 @@ does not arise.
 Both proofs are given in Appendix~\ref{S-sec:score_proofs} of the
 supplementary material.
 Clipping assigns $\mathrm{GradNorm}^{\mathrm{mc}} = 1$ to every honest
-client above the median, trading the ordering among them, which
-FairPoC-max retains on clean data (Section~\ref{subsec:clean}), for
-robustness to inflation.
+client above the median.
+It thus trades the ordering among these clients, which FairPoC-max
+retains on clean data (Section~\ref{subsec:clean}), for robustness to
+inflation.
 
 FLARE~\cite{chai2026flare} damps inflation in the payout instead: under
 its logarithmic reward, inflating by $s$ adds only $\log s$ to what the
@@ -892,7 +899,8 @@ aggregated update norms.
 In Appendix~\ref{S-sec:clp} of the supplementary material, an
 attacker that holds open the critical-period detector of
 R3T~\cite{nguyen2026carpediem} raises its bonus budget by more than a
-quarter, and median clipping brings it back to within $3\%$ of the
+quarter.
+Median clipping brings this budget back to within $3\%$ of the
 attack-free level.
 
 \subsection{Separating Aggregation from Payment}
@@ -938,21 +946,22 @@ for that round but keeps the payment its score earns.
 The separation is needed because, under non-IID data, the filter of
 \eqref{eq:filter} rejects honest clients as well as adversarial ones.
 A client with little data or a narrow class mix produces a model with
-low accuracy on the shared validation set and an unusual update, so its
-score can fall more than two standard deviations below the round mean.
+low accuracy on the shared validation set and an unusual update.
+Its score can therefore fall more than two standard deviations below the round mean.
 On the 26 clean partitions of Section~\ref{sec:experiments}
 the filter removed 19 honest clients, for $32\%$ of rounds on average,
 and 18 of them lay in the lower half of $\mathrm{gt}$.
 Such a client warrants a small share rather than none.
 Coupling payment to $\mathcal{K}_t$, as an accuracy-proportional rule with the
-same filter does, pays it nothing in every round it is filtered and
-pushes the allocation below the fairness of equal payment
+same filter does, pays such a client nothing in every round it is
+filtered.
+As a result, the allocation falls below the fairness of equal payment
 (Table~\ref{tab:ablation_sep}).
 
 \begin{remark}
 Because payment no longer depends on the filter, an adversary that the
-filter catches is paid in proportion to its score, and two mechanisms
-bound that payment.
+filter catches is still paid in proportion to its score.
+Two mechanisms, however, bound that payment.
 Median clipping caps the gradient term of an inflated update at the
 honest median (Corollary~\ref{cor:mc_fix}), so the adversary is paid
 for its validation accuracy rather than for the size of its update.
@@ -967,8 +976,9 @@ earns under both rules.
 \label{sec:attainable}
 
 To establish where a contribution-scoring rule can improve on equal
-payment, we define the fairness reference used throughout, derive the
-fairness that equal payment itself attains, and measure how much room
+payment, we first define the fairness reference used throughout.
+We then derive the fairness that equal payment itself attains and
+measure how much room
 remains above it across data partitions.
 
 \label{subsec:gt_fairness}
@@ -985,10 +995,10 @@ $H_i = -\sum_k p_{i,k}\log p_{i,k} / \log C$ is the normalised Shannon
 entropy of its class distribution over $C$ classes.
 The vector $\mathrm{gt}$ is normalised to sum to one over the clients, with $\epsilon = 10^{-12}$
 added to every $\mathrm{gt}_i$ to prevent division by zero.
-The two terms capture data volume (a client with more data
-contributes more) and data diversity (a client with broader class
-coverage contributes more informative gradients under non-IID data),
-and both lie in $[0, 1]$, so that $\gamma = 0.5$ weights them equally.
+The two terms capture data volume, since a client with more data
+contributes more, and data diversity, since a client with broader class
+coverage contributes more informative gradients under non-IID data.
+Both terms lie in $[0, 1]$, so $\gamma = 0.5$ weights them equally.
 \emph{GT-Fairness} is then Jain's fairness index~\cite{jain1984fair}
 over the reward-to-gt ratio,
 \begin{equation}
@@ -998,22 +1008,25 @@ over the reward-to-gt ratio,
   \label{eq:gtfairness}
 \end{equation}
 where $r_i$ is client $i$'s reward in a round, to whose scale the index
-is invariant; it is computed every round and averaged over the $T$
+is invariant.
+The index is computed every round and averaged over the $T$
 rounds.
 A value of $1$ means every client is rewarded exactly in proportion to
 $\mathrm{gt}$, and lower values indicate over-reward of some clients at
 the expense of others.
-The ground truth is not neutral, however: the update norm tracks data
-volume (Section~\ref{subsec:gradnorm}), so part of any norm-based rule's
-agreement with $\mathrm{gt}$ is built in, and ``fair'' in this paper
+The ground truth is not neutral, however.
+Because the update norm tracks data volume
+(Section~\ref{subsec:gradnorm}), part of any norm-based rule's agreement
+with $\mathrm{gt}$ is built in.
+Accordingly, ``fair'' in this paper
 means fair with respect to this volume and coverage ground truth.
 Section~\ref{subsec:clean} therefore also varies $\gamma$, and
 Appendix~\ref{S-subsec:l1} of the supplementary material compares the
 rules against exact Shapley values.
 
-Under a uniform allocation $r_i = R/n$ the ratio $r_i/\mathrm{gt}_i$ is
-proportional to $1/\mathrm{gt}_i$, and Jain's index is invariant to
-positive scaling, so the fairness of equal payment is
+Under a uniform allocation $r_i = R/n$, the ratio $r_i/\mathrm{gt}_i$ is
+proportional to $1/\mathrm{gt}_i$.
+Since Jain's index is invariant to positive scaling, the fairness of equal payment is
 \begin{equation}
   \mathcal{J}^{\star}
     = \mathcal{J}\!\left(1/\mathrm{gt}\right)
@@ -1031,8 +1044,8 @@ Where the headroom is small, no rule can improve on equal payment by a
 margin an experiment can detect, although a rule
 can still fall below it by any amount.
 Seo et al.~\cite{seo2026federated} observed empirically that uniform
-allocation is often sufficient when partitions are close to IID;
-\eqref{eq:ceiling} gives the reason and locates each partition before
+allocation is often sufficient when partitions are close to IID.
+Equation~\eqref{eq:ceiling} explains why and locates each partition before
 training.
 A rule with GT-Fairness $F$ is therefore reported by the share of the
 headroom it captures,
@@ -1051,11 +1064,12 @@ re-drawn partitions per configuration, 1600 draws in total, at a cost
 of 16 seconds and no training. At $\alpha_D{=}0.5$ between $76\%$ and
 $100\%$ of draws leave less than $0.05$ of room, and from
 $\alpha_D{=}1$ the figure is $100\%$ for every dataset. Only
-$\alpha_D{=}0.1$ is reliably informative at $n{=}10$, and the spread
-there is wide: on CIFAR-10 the mean headroom is $0.217$ while
+$\alpha_D{=}0.1$ is reliably informative at $n{=}10$, and even there the spread is wide.
+On CIFAR-10, for example, the mean headroom is $0.217$, while
 individual draws range from $0.087$ to $0.838$. Raising the client
 count widens it further, to a mean of $0.518$ on CIFAR-10 at
-$n{=}50$, where between 3 and 7 draws in 50 also place a client with
+$n{=}50$.
+At this count, however, between 3 and 7 draws in 50 also place a client with
 no data and leave $\mathcal{J}^{\star}$ undefined.
 Section~\ref{sec:experiments} counts a result below equal payment as a
 failure only where the headroom is at least $0.07$, a threshold fixed
@@ -1103,13 +1117,15 @@ of the supplementary material.
 The headroom also settles which datasets can test a scoring rule, a
 choice usually made by convention. On
 CIFAR-100 the headroom never exceeds $0.045$ across all 400 draws, at
-either client count and every $\alpha_D$, because 100 classes give
-each client a sample of nearly every class and drive $H_i$ towards one
+either client count and every $\alpha_D$.
+With 100 classes, each client holds a sample of nearly every class,
+which drives $H_i$ towards one
 for all $i$, so the ground truth approaches uniform.
 
-An operator applies this before committing to a scoring pipeline:
-estimate $\mathrm{gt}$ from the data sizes and class counts that clients
-declare, evaluate \eqref{eq:ceiling}, and run contribution scoring only
+An operator applies this check before committing to a scoring pipeline.
+It estimates $\mathrm{gt}$ from the data sizes and class counts that
+clients declare, evaluates \eqref{eq:ceiling}, and runs contribution
+scoring only
 where the headroom justifies the settlement cost of
 Fig.~\ref{fig:overhead}.
 The declarations decide only whether to score; paying by them would
@@ -1163,17 +1179,18 @@ Scaling one client's score by $\lambda$ raises its share of the pool to
 which tends to the whole pool as $\lambda$ grows.
 \end{corollary}
 
-The guarantee thus covers the supply and the recipients but not the
-split, which is why Section~\ref{subsec:trust} assumes an aggregator
+The guarantee thus covers the supply and the recipients but not the split.
+For this reason, Section~\ref{subsec:trust} assumes an aggregator
 that computes the scores as specified.
 
 %----------------------------------------------------------------------
 \section{Deviation Analysis}
 \label{sec:gametheory}
 
-This section asks, for each deviation of the threat model, whether a
+For each deviation of the threat model, this section asks whether a
 self-interested client earns more by deviating than by training
-honestly; it compares payoffs deviation by deviation and establishes no
+honestly.
+The analysis compares payoffs deviation by deviation and establishes no
 equilibrium.
 
 \subsection{Utility}
@@ -1186,7 +1203,8 @@ that $a$ is slashed in round $t$.
 Two quantities outside the token ledger also enter the decision, and
 omitting them understates what an attacker gains.
 Write $c_{\mathrm{tr}}$ for the cost of one round of local training, which an
-honest client pays and a free-rider avoids, and $v$ for the per-round
+honest client pays and a free-rider avoids.
+Similarly, write $v$ for the per-round
 value to a client of holding the current global model, which it
 receives whatever it submitted.
 With $\mathbb{I}_{\mathrm{act}}^{(t)}$ indicating participation in round
@@ -1225,21 +1243,22 @@ From round $T_s$ on, the free-rider and an honest client then obtain
   \label{eq:fr_payoff}
 \end{align}
 A client that participates at all has a non-negative surplus in every
-round, so $U_a^{\mathrm{H}}(T_s) \ge v - c_{\mathrm{tr}}$, and free-riding is
-unprofitable whenever
+round, so $U_a^{\mathrm{H}}(T_s) \ge v - c_{\mathrm{tr}}$.
+Consequently, free-riding is unprofitable whenever
 \begin{equation}
   \delta > w(T_s) + c_{\mathrm{tr}} ,
   \label{eq:deterrence}
 \end{equation}
 a sufficient condition that depends on $T_s$.
-A client detected early leaves with a weak model and forfeits the
-remaining surplus, whereas one that defects near convergence takes a
+A client detected early leaves with a weak model and forfeits the remaining surplus.
+In contrast, one that defects near convergence takes a
 much larger $w(T_s)$, and the same stake may not deter it.
 Since $w$ grows with $t$, a stake chosen against the final round,
 $\delta > w(T) + c_{\mathrm{tr}}$, deters every $T_s$.
 An operator therefore prices $w(T)$ at what one client would pay to
 obtain a model of the final accuracy elsewhere, for instance the cost
-of training it alone on purchased data, and adds one round of local
+of training it alone on purchased data.
+To this price, the operator adds the cost of one round of local
 training.
 Because the stake is returned in every round in which the client is not
 slashed, a large $\delta$ costs an honest client liquidity rather
@@ -1263,9 +1282,10 @@ $\mathrm{ValAcc}_a^{\mathrm{GS}} \leq \mathrm{ValAcc}_a^{\mathrm{H}}$.
 We state it as an assumption because it does not follow for the
 non-convex losses used here (Appendix~\ref{S-sec:score_proofs} of the
 supplementary material).
-The logs support it: in all four gradient-scaling runs the attacker's
-validation accuracy stayed below that of the same client in the clean
-run of the same partition in all 50 rounds.
+In all four gradient-scaling runs, the attacker's validation accuracy
+stayed below that of the same client in the clean run of the same
+partition.
+This held in every one of the 50 rounds, which supports the assumption.
 
 \begin{assumption}[Honest clients are not slashed]
 \label{asm:honest_noslash}
@@ -1310,8 +1330,9 @@ training is not covered (Remark~\ref{rem:uncovered}).
 \begin{proof}
 (i) A free-rider returns $\|\Delta w_a\|_2 = 0$.
 With fewer than $n/2$ deviators the median of update norms is set by
-honest updates and is positive, so in the first round $T_s$ in which
-$a$ free-rides \eqref{eq:zero_rule} gives
+honest updates and is positive.
+Hence, in the first round $T_s$ in which $a$ free-rides,
+\eqref{eq:zero_rule} gives
 \begin{equation}
   s_a = 0 , \qquad \hat{s}_a = 0 < \tau_s/n ,
   \label{eq:fr_slash}
@@ -1320,9 +1341,9 @@ and the same holds for each member of a free-riding coalition.
 Profitability then reduces to \eqref{eq:deterrence}.
 
 (ii) If $\|\Delta w_a\|_2$ exceeds the norms that set the median,
-scaling by $k > 1$ only moves it further up the ordering, so the norms
-that set $\bar{g}$, and hence $\bar{g}$ and every other client's score,
-are unchanged, and \eqref{eq:gradnorm_mc} gives
+scaling by $k > 1$ only moves it further up the ordering.
+The norms that set $\bar{g}$, and hence $\bar{g}$ and every other
+client's score, are therefore unchanged, and \eqref{eq:gradnorm_mc} gives
 $\mathrm{GradNorm}_a = 1$ before and after.
 Substituting into \eqref{eq:poc} and applying
 Assumption~\ref{asm:gradscale_valacc}, we obtain
@@ -1336,17 +1357,18 @@ Assumption~\ref{asm:gradscale_valacc}, we obtain
 The payment of \eqref{eq:payment} is increasing in $s_a$ with the other
 scores fixed, so \eqref{eq:gs_score} gives
 $r_a^{\mathrm{GS},(t)} \le r_a^{\mathrm{H},(t)}$.
-Under \eqref{eq:aggregate} the scaled and the honest update are
-clipped to the same vector whenever both exceed
-$\bar{g}_{\mathcal{K}}$, so inflation from above the median does not
-change the model either.
+Moreover, under \eqref{eq:aggregate} the scaled and the honest update
+are clipped to the same vector whenever both exceed
+$\bar{g}_{\mathcal{K}}$.
+Inflation from above the median therefore does not change the model either.
 \end{proof}
 
 \begin{remark}[Deviations the Theorem Does Not Cover]
 \label{rem:uncovered}
 A client below the median gains up to $\beta_{\mathrm{p}}(1 -
 \mathrm{GradNorm}_a)$ on the gradient term by scaling its update by
-$\bar{g}/\|\Delta w_a\|_2$, and loses whatever the overshoot costs in
+$\bar{g}/\|\Delta w_a\|_2$.
+In exchange, it loses whatever the overshoot costs in
 validation accuracy.
 On four logged runs, scaling to the median raised the payment in 57 of
 the 80 client-rounds below it, by a median of $1.7\%$.
@@ -1356,9 +1378,10 @@ validation accuracy fell.
 The clip therefore bounds the gain from partial scaling at a few per
 cent of a client's payment.
 A client whose norm is one of those that set the median is also
-outside (ii): scaling its update moves it up the ordering, raises
-$\bar{g}$, and lowers the gradient term of every client below the new
-median, which can raise its share even though its own term stays at
+outside (ii).
+Scaling its update moves it up the ordering, raises $\bar{g}$ and lowers
+the gradient term of every client below the new median.
+This can raise its share even though its own term stays at
 one.
 A disguised free-rider~\cite{fraboni2021freerider}, which skips
 training and submits a non-zero update above
@@ -1366,37 +1389,41 @@ $\epsilon_0 \bar{g}$, escapes
 \eqref{eq:zero_rule}.
 At about a tenth of the median norm it earned less than an equal share
 in all eight logged runs, one of which slashed it.
-Rescaled to the median norm it is never slashed: submitting the global
+Rescaled to the median norm, however, it is never slashed.
+Submitting the global
 model plus isotropic noise, or plus the last global update, it earned
-up to $1.31$ equal shares in eight live runs, because a model this
+up to $1.31$ equal shares in eight live runs.
+The reason is that a model this
 close to the global one scores the highest validation accuracy of any
 client on non-IID data.
-None of the rules tested against it deters it: on the same submissions the
-max-normalised and accuracy-proportional rules paid it up to $1.49$
-equal shares, and FLARE, which scores the norm alone, about one equal
-share while overpaying gradient scaling.
+None of the rules tested against it deters it.
+On the same submissions, the max-normalised and accuracy-proportional
+rules paid it up to $1.49$ equal shares.
+FLARE, which scores the norm alone, paid it about one equal share while overpaying gradient scaling.
 Earning $r_a^{\mathrm{D}}$, it gains over honest play whenever
-$c_{\mathrm{tr}} > r_a^{\mathrm{H}} - r_a^{\mathrm{D}}$, so
-deterring it requires a verifiable proof of training, such as
+$c_{\mathrm{tr}} > r_a^{\mathrm{H}} - r_a^{\mathrm{D}}$.
+Deterring it therefore requires a verifiable proof of training, such as
 probabilistic audits~\cite{auricchio2024pot} or optimistic
 re-execution~\cite{su2026opfl}, with which FairPoC can be combined.
-Label flipping is covered only if it lowers the flipper's validation
-accuracy: at $\mathrm{ValAcc}_a = 1/C$ its score is at most
-$\alpha_{\mathrm{p}}/C + \beta_{\mathrm{p}}$, $0.37$ for $C = 10$, below any honest score
-above that value, but under non-IID data a client flips only the few
-classes it holds and its accuracy on the shared set barely moves.
+Label flipping is covered only if it lowers the flipper's validation accuracy.
+At $\mathrm{ValAcc}_a = 1/C$, its score is at most
+$\alpha_{\mathrm{p}}/C + \beta_{\mathrm{p}}$, $0.37$ for $C = 10$, which is below any honest score
+above that value.
+Under non-IID data, however, a client flips only the few classes it
+holds, and its accuracy on the shared set barely moves.
 \end{remark}
 
 \begin{remark}[Empirical Validation]
 \label{rem:empirical_val}
-Against the same client's payment on the clean run of the same
-partition, the logged attack runs of Section~\ref{subsec:attacks} agree
-with (i) and (ii): the free-rider was slashed in round~1 in all four
+The logged attack runs of Section~\ref{subsec:attacks} agree with (i)
+and (ii) when each attacker is compared with the same client's payment
+on the clean run of the same partition.
+The free-rider was slashed in round~1 in all four
 runs, and the gradient-scaling attacker earned $0.55$ to $0.89$ of its
 honest payment.
 The label-flipping attacker, whose validation accuracy stayed close to
-the honest clients', earned $1.00$ to $1.01$ of its honest payment, so
-label flipping is neither rewarded nor deterred by the score.
+the honest clients', earned $1.00$ to $1.01$ of its honest payment.
+Label flipping is therefore neither rewarded nor deterred by the score.
 \end{remark}
 
 %----------------------------------------------------------------------
