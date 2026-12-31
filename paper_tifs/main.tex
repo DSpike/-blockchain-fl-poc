@@ -1728,8 +1728,9 @@ C10 & 9494 & 0.230 & $+48.2$ & $+39.3$ & $+61.5$ & $+17.5$ & $+23.1$ \\ \hline
 \label{subsec:attacks}
 
 To measure what an attacker earns and what the attack costs honest
-clients, we ran three attacks: gradient scaling ($k{=}10$), label
-flipping and free-riding.
+clients, we ran gradient scaling ($k{=}10$), the primary threat of
+Section~\ref{subsec:threat}, and the secondary free-riding and
+label-flipping attacks.
 Each run placed one attacker among ten clients on two partitions of
 each dataset, and every rule was replayed on the logged signals.
 Figs.~\ref{S-fig:attacks} and~\ref{S-fig:attack_fair} of the
@@ -1750,6 +1751,7 @@ Under FairPoC they stayed below an equal share in every round, and each
 member of a three-client coalition also ended below it.
 FLARE kept the attacker above an equal share in every round of every
 run, and ShapFed in three of the four runs.
+
 Giving both rules the median-norm clip that FairPoC uses does not close
 the gap.
 Clipped FLARE still paid the attacker slightly more than an equal share.
@@ -1758,6 +1760,7 @@ the norm differences through which it measures data volume.
 Clipped ShapFed paid the attacker less than an equal share.
 However, it fell close to equal payment on clean data and still paid the free-rider
 (Table~\ref{S-tab:clipbase} of the supplementary material).
+
 PoCL and GTG-Shapley deterred the gradient-scaling attacker more
 strongly than FairPoC and paid it nothing.
 However, both paid the honest clients
@@ -1788,13 +1791,6 @@ rounds.}
 \label{fig:earn_rounds}
 \end{figure}
 
-As Remark~\ref{rem:uncovered} anticipates, FairPoC paid the
-label-flipping attacker about an equal share.
-Only GTG-Shapley detected the attack, in half of the runs, and PoCL
-overpaid the attacker in most of them.
-FairPoC again paid the honest clients most fairly on average, ahead of
-ShapFed and FLARE, the next fairest.
-
 Free-riding separates the rules most clearly.
 FairPoC slashed the free-rider in the round it began in every run,
 through \eqref{eq:zero_rule}.
@@ -1811,6 +1807,13 @@ round and aggregated it, although its zero weight change earned it
 nothing.
 Across all twelve attack runs, FairPoC paid the honest clients more
 fairly than PoCL, GTG-Shapley and CGSV.
+
+As Remark~\ref{rem:uncovered} anticipates, FairPoC paid the
+label-flipping attacker about an equal share.
+Only GTG-Shapley detected the attack, in half of the runs, and PoCL
+overpaid the attacker in most of them.
+FairPoC again paid the honest clients most fairly on average, ahead of
+ShapFed and FLARE, the next fairest.
 
 Robust aggregation rules make poor payment rules.
 When they paid each client its aggregation weight, FLTrust and
