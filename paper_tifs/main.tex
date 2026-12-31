@@ -595,9 +595,14 @@ other clients' updates of the same round.
 
 We analyse three deviations,
 $\mathcal{A} = \{\mathrm{GradScale}, \mathrm{FreeRider},
-\mathrm{LabelFlip}\}$: gradient scaling, in which the client multiplies
-its update by a factor $k > 1$; zero-update free-riding, in which it
-returns the global model unchanged; and label flipping.
+\mathrm{LabelFlip}\}$.
+Gradient scaling, in which the client multiplies its update by a factor
+$k > 1$, is the primary threat, because it exploits payment that grows
+with the update norm.
+Zero-update free-riding, in which the client returns the global model
+unchanged, and label flipping are secondary.
+They test the two risks of paying clients that the outlier filter
+excludes: payment without training and payment for harmful training.
 The experiments also test inflating coalitions, adaptive and stale-copy
 attackers, disguised free-riders and an attacker that manipulates the
 critical-period detector of R3T~\cite{nguyen2026carpediem}.
