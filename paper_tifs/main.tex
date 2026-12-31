@@ -494,6 +494,36 @@ cannot be reversed.
 
 This section describes the roles in FairPoC and one training round, the
 threat model, and the smart contract with its deployment target.
+Table~\ref{tab:notation} lists the notation used throughout the paper,
+with the default value of each parameter.
+
+\begin{table}[t]
+\caption{Notation and Default Values}
+\label{tab:notation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{0.345\columnwidth}|c|>{\raggedright\arraybackslash}p{0.32\columnwidth}|}
+\hline
+\textbf{Sym.} & \textbf{Meaning (default)} & \textbf{Sym.} & \textbf{Meaning (default)} \\
+\hline
+$n$ & Clients (10) & $T$ & Rounds (50) \\
+$n_i$ & Samples of client $i$ & $E$ & Local epochs (3) \\
+$B$ & Batch size (32) & $\eta$ & Learning rate ($10^{-3}$) \\
+$\alpha_D$ & Dirichlet parameter (0.1) & $\mathcal{V}$ & Validation set (2{,}000) \\
+$\Delta w_i$ & Update of client $i$ & $\bar{g}$ & Median update norm \\
+$s_i$ & PoC score of client $i$ & $\alpha_{\mathrm{p}}, \beta_{\mathrm{p}}$ & Score weights (0.7, 0.3) \\
+$\epsilon_0$ & Zero-update factor (0.01) & $\tau_s$ & Slash factor (0.3) \\
+$R$ & Token pool per round & $\delta$ & Stake per round \\
+$r_i$ & Reward of client $i$ & $e_a$ & Attacker earnings \\
+$\mathrm{gt}_i$ & Ground-truth share & $H_i$ & Label entropy \\
+$\gamma$ & Volume weight (0.5) & $F$ & GT-Fairness \\
+$\mathcal{J}^{\star}$ & Equal-payment fairness & $\kappa$ & Captured share \\
+\hline
+\end{tabular}
+\end{table}
+
 
 \subsection{Architecture Overview and Trust Assumptions}
 \label{subsec:trust}
@@ -1480,8 +1510,8 @@ Each honest client trains with SGD at a learning rate of 0.001,
 momentum 0.9, weight decay $10^{-4}$, batch size 32 and 3 local epochs
 per round, over 50 rounds.
 
-The headroom analysis of Section~\ref{sec:attainable} adds milder
-concentrations and two further datasets,
+The headroom analysis of Section~\ref{sec:attainable} adds milder concentrations, $\alpha_D \in \{0.5, 1, 10\}$, and two
+further datasets,
 CIFAR-100~\cite{krizhevsky2009learning} and SVHN~\cite{netzer2011svhn},
 which establish a scope condition rather than an advantage.
 The first $2{,}000$ test images form the shared validation set
@@ -1489,40 +1519,14 @@ $\mathcal{V}$ used for scoring and for FLTrust's reference update, and
 accuracy is reported on the full test split.
 Because the two overlap, the rules that use $\mathcal{V}$, FairPoC
 among them, could be slightly favoured.
-Table~\ref{tab:params} collects these and the mechanism parameters,
-which every method shares.
+Every method shares these settings and the mechanism parameters of
+Table~\ref{tab:notation}.
 Each run's seed draws the partition, the model initialisation and the
 mini-batch order, and every method sees the same partition within a
 run.
 Results are therefore reported per partition, so the spread across
 partitions, which Section~\ref{sec:attainable} shows to be large, is
 not averaged away.
-
-\begin{table}[t]
-\caption{Training and Mechanism Parameters}
-\label{tab:params}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{threeparttable}
-\begin{tabular}{|lc|lc|lc|}
-\hline
-\textbf{Param.} & \textbf{Value} & \textbf{Param.} & \textbf{Value} & \textbf{Param.} & \textbf{Value} \\
-\hline
-$n$ & 10 & $T$ & 50 & $E$ & 3 \\
-$B$ & 32 & $\eta$ & $10^{-3}$ & Momentum & 0.9 \\
-$\alpha_D$ & 0.1 & $\alpha_{\mathrm{p}}$ & 0.7 & $\beta_{\mathrm{p}}$ & 0.3 \\
-$\tau_s$ & 0.3 & $\epsilon_0$ & 0.01 & $\gamma$ & 0.5 \\
-Filter & $2\sigma$ & Clip $c$ & 1 & $|\mathcal{V}|$ & 2{,}000 \\
-\hline
-\end{tabular}
-\begin{tablenotes}\footnotesize
-\item $\eta$: SGD learning rate; $\alpha_D$: Dirichlet concentration of
-every fairness and attack run, with $\alpha_D \in \{0.1, 0.5, 1, 10\}$ in
-the headroom analysis; $|\mathcal{V}|$: shared validation set.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
 
 Under attack, $\kappa$ of \eqref{eq:captured} is computed over the
 honest clients against their own equal-payment fairness.
