@@ -763,15 +763,17 @@ alignment signals penalise clients with unusual data, and leave-one-out
 (LOO) and Shapley margins shrink towards measurement noise as the model
 converges.
 FairPoC therefore needs a signal that responds to the scale of an update
-rather than to its direction, does not degenerate at convergence, and is
-computable in $O(n)$ per round.
+rather than to its direction, does not degenerate at convergence, and is computable in $O(n)$ per round.
+It pairs this signal with validation accuracy, which measures the
+quality of the model a client returns.
 
 \subsection{PoC Score Definition}
 \label{subsec:poc_def}
 
 We score each client's contribution by two signals.
 The first is the quality of its model, measured by validation accuracy
-on a shared server-side validation set, and the second is the scale of
+on a shared validation set held by the task owner.
+The second is the scale of
 its parameter update (Section~\ref{subsec:gradnorm}).
 The two are combined as
 \begin{equation}
@@ -781,15 +783,20 @@ The two are combined as
 \end{equation}
 where $\mathrm{ValAcc}_i \in [0,1]$ is the top-1 accuracy of client $i$'s
 local model on the shared validation set, evaluated after local
-training but before aggregation, and $\mathrm{GradNorm}_i \in [0,1]$ is the
-median-clipped gradient norm of \eqref{eq:gradnorm_mc}.
+training but before aggregation, and $\mathrm{GradNorm}_i \in [0,1]$ is the norm of client $i$'s
+parameter update, clipped at the round median and normalised as in
+\eqref{eq:gradnorm_mc} of Section~\ref{subsec:gradnorm}.
 The weights $\alpha_{\mathrm{p}} = 0.7$ and $\beta_{\mathrm{p}} = 0.3$
 were selected by ablation (Section~\ref{subsec:ablation_sep}).
-The choice $\alpha_{\mathrm{p}} > \beta_{\mathrm{p}}$ reflects the observation that validation accuracy varied less than the
-gradient norm across all tested datasets and heterogeneity levels.
+Validation accuracy receives the larger weight because it varied less
+across clients than the gradient norm on every tested dataset and
+heterogeneity level.
+A smaller weight would leave it little
+influence on the ranking.
 The gradient-norm term, in turn, adds the volume and coverage information
 that validation accuracy on a shared set does not see.
-A client whose update carries no information receives no score,
+A client whose update is almost zero, such as a free-rider that returns
+the global model unchanged, receives no score,
 \begin{equation}
   s_i \leftarrow 0 \quad \text{if} \quad
   \|\Delta w_i\|_2 < \epsilon_0 \, \mathrm{med}_j \|\Delta w_j\|_2 ,
@@ -800,15 +807,16 @@ This rule is needed because validation accuracy alone does not expose
 a client that returns the global model unchanged
 (Section~\ref{sec:intro}).
 After the first rounds, such a client's score stays above the slash
-threshold, so it would never be slashed.
+threshold, because the unchanged global model scores well on the
+validation set, so it would never be slashed.
 Since a zero score always falls below $\tau_s/n$, the rule requires no
 change to the contract.
 Across 30{,}500 honest client-rounds in 64 logged runs, no honest update
 fell below $0.035$ of the round median.
 Hence, $\epsilon_0$ sits a factor of
 $3.5$ below the smallest honest update and changes no honest score.
-The slash threshold $\tau_s/n$ itself applies from the second round
-on, while \eqref{eq:zero_rule} applies from the first.
+The slash threshold $\tau_s/n$ of Section~\ref{subsec:trust} applies
+from the second round on, while \eqref{eq:zero_rule} applies from the first.
 This one-round warm-up is needed because the global model is near
 chance in round~1.
 A client holding very little data can then fall below $\tau_s/n$ without having done anything
@@ -833,23 +841,23 @@ the current model and the client's local optimum, which under non-IID
 data depends on its class mix.
 In the training logs, the norm followed data volume much more closely
 than class mix.
-Across the 26 clean partitions of Section~\ref{sec:experiments}, we
-averaged the update norm relative to the round median over rounds.
+To quantify this, we averaged, across the 26 clean partitions of
+Section~\ref{sec:experiments}, the update norm relative to the round
+median over rounds.
 Its median Spearman correlation with $n_i$ was $0.85$ on FashionMNIST
 and $0.92$ on CIFAR-10, against $0.57$ and $0.55$ with the class entropy
 $H_i$ (Fig.~S1 of the supplementary material).
-It was also positively correlated with $\mathrm{gt}_i$ on every
-partition, with a median of $0.88$.
-Here, $\mathrm{gt}_i$ is the share of payment that a client's data
+It was also positively correlated on every partition, with a median of
+$0.88$, with $\mathrm{gt}_i$, the share of payment that a client's data
 volume and class diversity warrant (Section~\ref{subsec:gt_fairness}).
 The gradient term is therefore mainly a volume signal with a weaker
 diversity component.
-Section~\ref{subsec:clean} therefore tests how the
+For this reason, Section~\ref{subsec:clean} also tests how the
 comparison changes as the ground truth shifts weight between the two.
-Moreover, the norm keeps a client-specific floor where other signals
-degenerate.
-At a stationary point of the global objective, only the weighted sum of
-the local gradients vanishes.
+Moreover, unlike LOO and Shapley margins, the norm does not shrink to
+zero as training converges.
+At a stationary point of the global objective, only the weighted sum of the local gradients vanishes, not each
+client's own gradient.
 Under non-IID data, each client's update norm therefore converges to a
 positive constant that grows with its number of local steps, and hence
 with its data volume.
@@ -857,7 +865,8 @@ Appendix~\ref{S-sec:score_proofs} of the supplementary material states
 and proves this under a conservative step-size condition, so the result
 identifies the governing quantities rather than predicting their values.
 
-The norm can be normalised in two ways:
+To combine it with an accuracy in $[0,1]$, the norm must be normalised,
+which can be done in two ways:
 \begin{align}
   \mathrm{GradNorm}_i^{\mathrm{max}}
     &= \frac{\|\Delta w_i\|_2}{\max_j \|\Delta w_j\|_2} ,
@@ -924,7 +933,7 @@ against an equal share of $0.1$.
 \end{lemma}
 
 Scaling, however, lowers $\mathrm{ValAcc}_a$
-(Assumption~\ref{asm:gradscale_valacc}).
+(Assumption~\ref{asm:gradscale_valacc}, Section~\ref{sec:gametheory}).
 Once $\mathrm{ValAcc}_a$ violates \eqref{eq:amp_threshold}, the
 amplified weight drops under an equal share.
 This is consistent with FairPoC-max paying the attacker $1.33$ and
@@ -958,8 +967,8 @@ $\log k$ to what the attacker is paid.
 The two approaches are complementary, since a payout transform limits
 how much an inflated update is paid, whereas median clipping limits how
 much of the inflation reaches the score at all.
-Because clipping acts before the score, only clipping also protects
-later tests that use the aggregated update norms.
+Because clipping acts before the score, only clipping also protects other mechanisms that reuse the aggregated
+update norms.
 For example, R3T~\cite{nguyen2026carpediem} pays a bonus during
 critical learning periods, which it detects from the aggregated
 gradient norm.
@@ -974,7 +983,8 @@ attack-free level.
 
 The score of \eqref{eq:poc} serves two decisions in every round: which
 updates enter the global model, and what each client is owed.
-For the first, FairPoC applies a statistical outlier filter, keeping
+For the first, FairPoC applies a conventional two-standard-deviation
+outlier filter, keeping
 the aggregation set
 \begin{equation}
   \mathcal{K}_t = \{\, i \in \mathcal{C} \setminus \mathcal{B} :
@@ -982,7 +992,8 @@ the aggregation set
   \label{eq:filter}
 \end{equation}
 where $\mu_s$ and $\sigma_s$ are the mean and standard deviation of the
-round's scores and $\mathcal{B}$ is the blacklist.
+round's scores, $\mathcal{C}$ is the set of enrolled clients and
+$\mathcal{B}$ is the blacklist.
 The admitted updates are combined by score after each is clipped to the
 median update norm of the admitted set,
 \begin{equation}
@@ -1006,7 +1017,8 @@ $\mathcal{H}_t = \mathcal{C} \setminus \mathcal{B}$,
   \qquad i \in \mathcal{H}_t,
   \label{eq:payment}
 \end{equation}
-so a client outside $\mathcal{K}_t$ loses its influence on the model
+where $P_{\mathrm{slash}}$ is the total stake slashed in the round, so a
+client outside $\mathcal{K}_t$ loses its influence on the model
 for that round but keeps the payment its score earns.
 
 The separation is needed because, under non-IID data, the filter of
