@@ -954,16 +954,15 @@ only its logarithm to what the attacker is paid.
 The two approaches are complementary, since a payout transform limits
 how much an inflated update is paid, whereas median clipping limits how
 much of the inflation reaches the score at all.
-Because clipping acts before the score, only clipping also protects other mechanisms that reuse the aggregated
-update norms.
+Unlike a payout transform, clipping also protects mechanisms
+that reuse the aggregated update norms.
 For example, R3T~\cite{nguyen2026carpediem} pays a bonus during
-critical learning periods, which it detects from the aggregated
-gradient norm.
+critical learning periods detected from the aggregated gradient norm.
 In Appendix~\ref{S-sec:clp} of the supplementary material, an attacker
-that inflates its updates to keep this detector firing raises the bonus
-budget by more than a quarter.
-Median clipping brings this budget back to within $3\%$ of the
-attack-free level.
+inflating its updates to keep this detector firing raises the bonus
+budget by more than a quarter, in a test that does not model R3T's
+per-round budget cap.
+Median clipping restores it to within $3\%$ of the attack-free level.
 
 \subsection{Separating Aggregation from Payment}
 \label{subsec:decouple}
