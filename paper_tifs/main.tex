@@ -110,24 +110,36 @@ non-IID data, proof of contribution, smart contracts
 \section{Introduction}
 \label{sec:intro}
 
-Federated learning (FL) offered as a service lets a task owner train a
-model on other organisations' data without collecting the data.
-Instead, each client trains locally and sends only its model update to
-an aggregator~\cite{mcmahan2017communication}.
-The clients bear the cost of local training and communication, and
-their data differ widely in volume and class
+In federated learning (FL), each client trains a model on its own data
+and sends only its model update to an
+aggregator~\cite{mcmahan2017communication}.
+In its cross-silo form, FL can be offered as a service, letting a task
+owner train a model on the data of other organisations without
+collecting the data~\cite{kairouz2021advances}.
+Each participating organisation spends computing power and network
+bandwidth on local training in every round, and it contributes data
+that it collected at its own expense.
+Without compensation for these costs, a rational organisation has
+little reason to join.
+Therefore, the task owner offers each client a payment, in money or
+tokens, as an incentive to take part in
+training~\cite{zhan2021incentive}.
+The clients' data, however, differ widely in volume and class
 coverage~\cite{hsu2019measuring}.
-Paying every client the same thus rewards a client that adds little as
-much as one whose data the model depends on~\cite{zhan2021incentive}.
-Because the clients do not control the payment, they also need
-assurance that the task owner pays what it promised.
+Consequently, equal payment rewards a client that adds little as much
+as one whose data the model depends on, so a fair payment must follow
+each client's contribution.
+Moreover, the task owner alone computes and releases the payment, so
+the clients also need assurance that it pays what it promised.
 
-Incentive mechanisms for FL therefore pay each client in proportion to a contribution score computed from its model update.
+Incentive mechanisms for FL address the first need by paying each
+client in proportion to a contribution score computed from its model
+update.
 These mechanisms assume that the score tracks what the client's data
 are worth to the federation~\cite{wang2020measure,gradient_driven_fairness2021,
 pocl2024}.
-Blockchain-based designs settle those payments in a smart contract,
-so that neither the task owner nor its aggregator can reassign them
+Blockchain-based FL addresses the second need: a smart contract
+settles the payments, so that neither the task owner nor its aggregator can reassign them
 after the fact~\cite{kim2019blockchained,bladefl2022,poshapley2023,
 behera2021federated}.
 However, the same score also decides which updates enter the global

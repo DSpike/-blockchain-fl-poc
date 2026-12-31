@@ -28,15 +28,20 @@ B.~McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag{\"u}era~y Arcas,
   Artificial Intelligence and Statistics (AISTATS)}.\hskip 1em plus 0.5em minus
   0.4em\relax PMLR, 2017, pp. 1273--1282.
 
-\bibitem{hsu2019measuring}
-T.-M.~H. Hsu, H.~Qi, and M.~Brown, ``Measuring the effects of non-identical
-  data distribution for federated visual classification,'' \emph{arXiv preprint
-  arXiv:1909.06335}, 2019.
+\bibitem{kairouz2021advances}
+P.~Kairouz, H.~B. McMahan \emph{et~al.}, ``Advances and open problems in
+  federated learning,'' \emph{Foundations and Trends in Machine Learning},
+  vol.~14, no. 1--2, pp. 1--210, 2021.
 
 \bibitem{zhan2021incentive}
 Y.~Zhan, J.~Zhang, Z.~Hong, L.~Wu, P.~Li, and S.~Guo, ``A survey of incentive
   mechanism design for federated learning,'' \emph{IEEE Transactions on
   Emerging Topics in Computing}, vol.~10, no.~2, pp. 1035--1044, 2022.
+
+\bibitem{hsu2019measuring}
+T.-M.~H. Hsu, H.~Qi, and M.~Brown, ``Measuring the effects of non-identical
+  data distribution for federated visual classification,'' \emph{arXiv preprint
+  arXiv:1909.06335}, 2019.
 
 \bibitem{wang2020measure}
 G.~Wang, C.~Z. Dang, and Z.~Zhou, ``Measure contribution of participants in
