@@ -264,10 +264,10 @@ However, exact computation requires $O(2^n)$ model evaluations and is
 impractical beyond toy settings, which Ghorbani and
 Zou~\cite{ghorbani2019data} reduce to $O(T n)$ with truncated Monte
 Carlo sampling over $T$ permutations.
-Faster approximation does not fix a second problem.
-As the global model saturates, removing any one client can cost little
-accuracy, so marginal contributions shrink towards the noise of their
-measurement~\cite{poshapley2023}.
+Moreover, as the global model saturates, removing any one client can
+cost little accuracy, so marginal contributions shrink towards the
+noise of their measurement, however fast they are
+approximated~\cite{poshapley2023}.
 Whether this happens within a
 training run depends on the task (Section~\ref{subsec:attacks}).
 GTG-Shapley~\cite{liu2022gtg} lowers the cost further by rebuilding
@@ -519,8 +519,7 @@ training budget, and its market price is out of scope.
 \label{fig:system}
 \end{figure}
 
-Fig.~\ref{fig:round} traces one round in seven steps.
-Each client (1)~stakes a deposit of $\delta$ tokens for the round, (2)~downloads the
+In each round (Fig.~\ref{fig:round}), each client (1)~stakes a deposit of $\delta$ tokens for the round, (2)~downloads the
 global model, and (3)~trains on its local data and uploads its update.
 The aggregator then (4)~scores every update by \eqref{eq:poc} and
 (5)~lets its outlier filter select the updates that enter the next
@@ -961,11 +960,10 @@ As a result, the allocation falls below the fairness of equal payment
 \begin{remark}
 Because payment no longer depends on the filter, an adversary that the
 filter catches is still paid in proportion to its score.
-Two mechanisms, however, bound that payment.
-Median clipping caps the gradient term of an inflated update at the
+However, median clipping caps the gradient term of an inflated update at the
 honest median (Corollary~\ref{cor:mc_fix}), so the adversary is paid
 for its validation accuracy rather than for the size of its update.
-The slash threshold permanently removes any client whose score falls
+Moreover, the slash threshold permanently removes any client whose score falls
 below $\tau_s/n$, and that client loses its stake.
 Table~\ref{tab:ablation_sep} reports what a gradient-scaling attacker
 earns under both rules.
@@ -1043,10 +1041,10 @@ No rule can therefore be credited with a gain larger than the headroom.
 Where the headroom is small, no rule can improve on equal payment by a
 margin an experiment can detect, although a rule
 can still fall below it by any amount.
-Seo et al.~\cite{seo2026federated} observed empirically that uniform
-allocation is often sufficient when partitions are close to IID.
-Equation~\eqref{eq:ceiling} explains why and locates each partition before
-training.
+Equation~\eqref{eq:ceiling} explains why uniform allocation is often
+sufficient when partitions are close to IID, as Seo et
+al.~\cite{seo2026federated} observed empirically, and it places each
+partition before training.
 A rule with GT-Fairness $F$ is therefore reported by the share of the
 headroom it captures,
 \begin{equation}
@@ -1527,10 +1525,9 @@ The attacker $a$, in turn, is described by its earnings relative to an equal sha
 $e_a = (n/T)\sum_{t=1}^{T} r_a^{(t)} / \sum_{j} r_j^{(t)}$, so that
 $e_a > 1$ means the attack paid.
 
-The fairness and attack results come from two sources.
-Runs that logged every client's validation accuracy and update norm in
-every round allow each payment rule to be replayed offline on identical
-signals.
+Most fairness and attack results come from offline replays of runs
+that logged every client's validation accuracy and update norm in every
+round, so that each payment rule sees identical signals.
 A replay holds the training trajectory fixed, so it isolates the
 payment rule but not its effect on aggregation.
 Live runs, in which the rule also drives training, provide the
@@ -1615,15 +1612,12 @@ An excluded client receives no reward and depresses Jain's index
 sharply, so their low fairness reflects exclusion rather than
 mis-weighting.
 
-On clean data, the clip trades some fairness for robustness.
+On clean data, the clip trades some fairness for the robustness
+shown in Section~\ref{subsec:attacks}.
 FairPoC-max is significantly fairer than FairPoC ($p = 0.02$), because median clipping loses the ordering among clients above the
 median (Section~\ref{subsec:amplification}).
-Section~\ref{subsec:attacks} shows what this buys once an attacker
-inflates its update.
 
-Simpler payment rules show what the score adds.
-Paying by the clipped
-norm alone or by data size was not significantly
+Among simpler payment rules, paying by the clipped norm alone or by data size was not significantly
 less fair than FairPoC on average, but both fell far below equal payment
 on their worst partitions.
 Paying in proportion to the raw norm, close to TFFL's reward, was
@@ -1946,11 +1940,10 @@ material).
 \subsection{Blockchain Overhead}
 \label{subsec:gas}
 
-The settlement cost determines how large a federation the mechanism
-can serve, and the scoring cost determines how quickly a round can
-close.
-We therefore measured both rather than estimating them.
-Gas was measured for every function of the contract, including the
+To assess how large a federation FairPoC can serve and how quickly a
+round can close, we measured the gas cost of settlement and the
+wall-clock time of scoring.
+Gas was recorded for every function of the contract, including the
 zero-update rule and the one-round warm-up of
 Section~\ref{subsec:poc_def}.
 The settlement call \textit{submitAndSettle()} was repeated at five
