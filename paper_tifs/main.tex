@@ -74,15 +74,16 @@ Corresponding author: Peter Shaojui Wang.}%
 
 %----------------------------------------------------------------------
 \begin{abstract}
-Cross-organisation federated learning must pay each client for its
-contribution, yet blockchain-based mechanisms usually let one score
+Cross-organisation federated learning must pay clients for their
+contributions, yet blockchain-based mechanisms usually let one score
 decide both which updates are aggregated and who is paid.
-Under non-IID data, this coupling withholds payment from honest clients
-with unusual data, while norm-based scores reward inflated updates.
+Under heterogeneous (non-IID) data, this coupling withholds payment
+from honest clients with unusual data.
+Moreover, norm-based scores reward inflated updates.
 This paper presents FairPoC, which scores updates by validation
-accuracy and a median-clipped update norm, pays clients its outlier
-filter excludes from aggregation, and slashes clients that return the
-model unchanged.
+accuracy and median-clipped update norm, pays clients even when its
+filter excludes them from aggregation, and slashes clients returning
+the model unchanged.
 We prove that median clipping removes the score amplification of
 inflated updates and that a zero-update free-rider is slashed
 immediately.
@@ -90,15 +91,14 @@ We further show that the data partition fixes, before training, how
 much any rule can improve on equal payment.
 Against nine baselines under gradient-scaling, label-flipping,
 free-riding and colluding attacks, FairPoC alone stays fairer than equal
-payment wherever the partition leaves room while paying the
+payment wherever appreciable improvement is possible, while paying the
 gradient-scaling attacker under an equal share.
-It loses no fairness to ShapFed and FLARE, which pay that
-attacker up to $1.50$ equal shares.
+The two strongest baselines, ShapFed and FLARE, match its fairness but
+pay that attacker up to $1.50$ equal shares.
 Separating payment from aggregation roughly doubles the fairness gain,
 and clipping keeps clean accuracy within $2.7$ points of unclipped
 training on average.
-Settling 200 clients takes one transaction, under a fifth of an
-Ethereum block.
+One transaction settles 200 clients within a fifth of an Ethereum block.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -142,11 +142,14 @@ Blockchain-based FL addresses the second need: a smart contract
 settles the payments, so that neither the task owner nor its aggregator can reassign them
 after the fact~\cite{kim2019blockchained,bladefl2022,poshapley2023,
 behera2021federated}.
-However, the same score also decides which updates enter the global
-model.
-Consequently, the way a mechanism couples that decision with payment
-determines whether honest clients are paid fairly once adversarial
-clients are present.
+However, many of these mechanisms also use the score to filter out
+suspicious updates, so the same score decides which updates enter the
+global model.
+Such filtering is needed because some clients are adversarial and
+manipulate their updates to earn more or to degrade the model.
+Consequently, the way a mechanism couples aggregation with payment
+determines whether honest clients are still paid fairly.
+Existing mechanisms leave three gaps.
 
 First, an incentive scheme that filters updates must also decide what
 a filtered client is paid.
@@ -159,53 +162,57 @@ clients whose local distributions are unusual, typically those with
 little or narrow data.
 Paying them nothing leaves them with far less than the small share
 their data still warrant.
-When payment followed the filter in this way, an accuracy-proportional
-rule allocated rewards less
-fairly than equal payment on three of the eight held-out partitions of
-our live test (Section~\ref{subsec:confirm}).
+In our live test, for example, an accuracy-proportional rule whose
+payment followed the filter allocated rewards less fairly than equal
+payment on three of the eight held-out partitions
+(Section~\ref{subsec:confirm}).
 
 Second, the signals that make contribution scores informative under
 non-IID data are also the ones an adversary can inflate.
-Gradient-norm scores remain client-specific after the global model
-converges, when leave-one-out and Shapley margins have shrunk towards
-measurement noise~\cite{poshapley2023}.
-However, normalising them by the largest norm in the round hands the
-largest share to whoever scales its update.
-Under max-normalised scoring, for example, a gradient-scaling attacker
-earned up to $1.33$ times an equal share.
+Gradient-norm scores, which pay a client by the size of its update,
+remain client-specific after the global model converges.
+By then, leave-one-out and Shapley scores, which measure what the model
+loses without a client, have shrunk towards measurement
+noise~\cite{poshapley2023}.
+However, normalising gradient norms by the largest norm in the round
+hands the largest share to whoever scales up its update.
+Under max-normalised scoring, for example, an attacker that scaled up
+its update earned up to $1.33$ times an equal share.
 Damping the reward with a logarithm, as
 FLARE~\cite{chai2026flare} does, still left it above an equal share in
 every run.
-Accuracy-based scores fail in the opposite direction.
-An unchanged
-global model scores higher on a shared validation set than honest local
-models trained on non-IID data, so an accuracy-proportional rule pays a
-free-rider more than an equal share.
+Accuracy-based scores, in turn, overpay clients that do no work.
+A free-rider that returns the global model unchanged scores higher on a
+shared validation set than honest local models trained on non-IID data.
+An accuracy-proportional rule therefore pays it more than an equal
+share.
 
 Third, whether any scoring rule can improve on equal payment depends
 on the data partition rather than on the rule.
-Fairness is judged against what each client deserves, and where those
-entitlements are nearly equal, as under mildly non-IID partitions, equal payment is already close to optimal.
-Published comparisons against FedAvg~\cite{mcmahan2017communication}
-nevertheless report gains without stating
-how much room the partition left.
+Fairness is judged against what each client's data deserve.
+Where these entitlements are nearly equal, as under mildly non-IID
+partitions, equal payment is already close to optimal.
+Published comparisons against equal payment, such as the FedAvg
+baseline~\cite{mcmahan2017communication}, nevertheless report gains
+without stating how much room the partition left.
 These gaps raise the following question: how can a blockchain-settled
 FL incentive mechanism pay honest clients by their measured
 contribution, keep adversarial updates out of the model and make attacks
 unprofitable, when its
 outlier filter also rejects honest clients with unusual data?
 
-Motivated by these gaps, we propose FairPoC, a contribution-scoring
+To answer this question, we propose FairPoC, a contribution-scoring
 and payment rule for blockchain-settled FL.
-FairPoC confines the outlier filter to aggregation and pays every
-client that is not slashed in proportion to its score.
+FairPoC confines the outlier filter to aggregation and pays clients in
+proportion to their scores whether or not the filter admits them.
 As a result, an honest client that the filter rejects loses its
 influence on the model in that round, but not its payment.
 FairPoC scores each update by validation accuracy and by an update norm
 clipped at the round median, so a client gains nothing by inflating its
 update above the median.
-In addition, it slashes zero updates, which an accuracy score alone
-would overpay.
+In addition, each client deposits a stake every round.
+FairPoC slashes, that is, confiscates, the stake of a client that returns a
+zero update, which an accuracy score alone would overpay.
 The main contributions of this paper are as follows.
 \begin{enumerate}
   \item We prove that max-normalised scoring amplifies gradient
@@ -273,22 +280,24 @@ marginal contribution over all client orderings.
 It has been advocated as the principled fairness criterion for FL incentive
 design~\cite{song2019profit, wang2020measure}.
 However, exact computation requires $O(2^n)$ model evaluations and is
-impractical beyond toy settings, which Ghorbani and
-Zou~\cite{ghorbani2019data} reduce to $O(T n)$ with truncated Monte
-Carlo sampling over $T$ permutations.
+impractical beyond toy settings.
+Ghorbani and Zou~\cite{ghorbani2019data} reduce this cost to $O(T n)$
+with truncated Monte Carlo sampling over $T$ permutations, and
+GTG-Shapley~\cite{liu2022gtg} lowers it further by rebuilding subset
+models from the round's updates without retraining.
 Moreover, as the global model saturates, removing any one client can
 cost little accuracy, so marginal contributions shrink towards the
 noise of their measurement, however fast they are
 approximated~\cite{poshapley2023}.
-Whether this happens within a
-training run depends on the task (Section~\ref{subsec:attacks}).
-GTG-Shapley~\cite{liu2022gtg} lowers the cost further by rebuilding
-subset models from the round's updates without retraining.
+In our runs, this happened on FashionMNIST but not on CIFAR-10
+(Section~\ref{subsec:attacks}).
 ShapleyFL~\cite{sun2023shapleyfl} and FairFed~\cite{liu2024fairfed}, in
 turn, use Shapley estimates to weight aggregation, and Chen et
 al.~\cite{chen2024flce} compare these estimators experimentally.
 
-Gradient-based signals avoid that loss of resolution.
+Gradient-based signals avoid this problem, because they are computed
+from each client's own update rather than from a change in model
+accuracy.
 Xu et al.~\cite{gradient_driven_fairness2021} score each client by the
 cosine similarity between its normalised gradient and the
 reputation-weighted aggregate, accumulated into a reputation.
@@ -309,22 +318,24 @@ logged by a smart contract.
 
 Incentive mechanisms for FL derive payment from auctions, contracts,
 games or contribution scores~\cite{zhan2021incentive}.
-Auction-based mechanisms let clients bid for payment and the server
-select a cost-minimising subset, while contract-based ones offer a menu
-that induces truthful reporting, which Ding et
-al.~\cite{ding2020optimal} design for multi-dimensional private
-information and Xu et al.~\cite{xu2026longterm} extend with a
-better-paid long-term contract for clients of high reputation. Both
+Auction-based mechanisms let clients bid for payment, and the server
+selects a cost-minimising subset.
+Contract-based mechanisms instead offer a menu of contracts that
+induces truthful reporting.
+Ding et al.~\cite{ding2020optimal} design such a menu for
+multi-dimensional private information, and Xu et
+al.~\cite{xu2026longterm} extend it with a better-paid long-term
+contract for clients of high reputation. Both
 families assume a trustworthy server to enforce payment, an assumption
-we relax by settling on chain. Kang et al.~\cite{kang2019incentive}
+we relax by settling on chain. Beyond auctions and contracts, Kang et al.~\cite{kang2019incentive}
 recruit selectively on reputation, withholding future work from poor
-contributors rather than penalising them now, and Jain et
-al.~\cite{jain2026maddpg} settle the outcome of a Stackelberg game on a
-blockchain. The signals differ from ours: reputation
+contributors rather than penalising them now.
+Jain et al.~\cite{jain2026maddpg}, in turn, settle the outcome of a
+Stackelberg game on a blockchain. The signals differ from ours: reputation
 in~\cite{xu2026longterm} rises as an update shrinks, and the reward
 in~\cite{jain2026maddpg} falls as a client's label distribution departs
-from the global one. Under non-IID data the update norm grows with a
-client's data volume (Section~\ref{subsec:gradnorm}), so we reward it,
+from the global one. In contrast, under non-IID data the update norm grows with a client's
+data volume (Section~\ref{subsec:gradnorm}), so we reward it,
 up to the median of the round.
 
 Two recent schemes sit closest to this work in design.
@@ -334,10 +345,10 @@ It sets the coefficient at coalition level, so that one client's inflation does 
 damp its own multiplier.
 TAFL~\cite{rashid2026tafl} extends the same line to detecting,
 isolating and recovering from anomalous clients.
-Both place the check on reputation, which is reached only once
-reputation has already fallen, whereas inflation raises payment
-without lowering it.
-FDFL~\cite{chen2024fdfl} pairs a discrepancy-aware contribution measure
+Both rely on reputation to catch misbehaviour, but reputation reacts
+only after it has fallen.
+Inflation, in contrast, raises payment without lowering reputation.
+Beyond these two, FDFL~\cite{chen2024fdfl} pairs a discrepancy-aware contribution measure
 with reward allocation inside a trusted execution environment.
 FLARE~\cite{chai2026flare} identifies the inflation weakness in a
 squared-norm contribution metric and blunts it with a logarithmic
@@ -353,8 +364,7 @@ client whose reputation falls below a third of an equal share is
 excluded from the reputable set and from every later reward.
 Under strongly non-IID data, the reward therefore concentrates on a few
 clients
-(Section~\ref{subsec:clean}). Kasyap et al.~\cite{kasyap2023pois} set a
-client's score to zero in any round in which its feature attributions
+(Section~\ref{subsec:clean}). Similarly, Kasyap et al.~\cite{kasyap2023pois} set a client's score to zero in any round in which its feature attributions
 are outlying.
 The resulting reputation both selects the updates to
 aggregate and serves as the basis for incentives. In our work the
@@ -364,8 +374,9 @@ from clients that the slash rule removes.
 Fairness itself admits several criteria, among them proportionality,
 Pareto-optimality and equitability~\cite{song2019profit}.
 We take the reference allocation from the data partition rather than
-from any score, which removes the circularity affecting metrics
-grounded in the quantity they evaluate
+from any score.
+This avoids a circular evaluation, in which a rule is judged against a
+reference computed from its own scores
 (Section~\ref{subsec:gt_fairness}).
 
 \subsection{Blockchain-Assisted FL}
@@ -394,7 +405,8 @@ DeepChain~\cite{weng2021deepchain} enforces training integrity through
 on-chain gradient commitments, but addresses neither contribution
 fairness nor deterrence against free-riders.
 RFFL~\cite{xu2020rffl} adds reputation-weighted aggregation to the
-collaborative fairness of CFFL; in both, enforcement stays centralised
+collaborative fairness of CFFL.
+In both, however, enforcement stays centralised
 and therefore open to aggregator manipulation.
 PoCQ~\cite{pocq2023} proposes a proof of quality, but depends on a
 centralised quality oracle and provides no staking.
@@ -1153,7 +1165,7 @@ before the live comparison of Section~\ref{subsec:confirm}.
 
 \begin{tablenotes}\footnotesize
 \item $n{=}10$, $\gamma{=}0.5$; last column: share of draws with less
-than $0.05$ of room; $\alpha_D \geq 1$ in Table~\ref{S-tab:headroom_full}
+than $0.05$ headroom; $\alpha_D \geq 1$ in Table~\ref{S-tab:headroom_full}
 of the supplementary material.
 \end{tablenotes}
 \end{threeparttable}
