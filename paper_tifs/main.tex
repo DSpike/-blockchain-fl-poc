@@ -552,8 +552,10 @@ $\mathcal{J}^{\star}$ & Equal-payment fairness & $\kappa$ & Captured share \\
 \subsection{Architecture Overview and Trust Assumptions}
 \label{subsec:trust}
 
-FairPoC involves three roles (Fig.~\ref{fig:system}, whose step
-numbers follow Fig.~\ref{fig:round}).
+FairPoC involves three roles: clients, an aggregator run by the task
+owner, and a smart contract (Fig.~\ref{fig:system}).
+The step numbers in Fig.~\ref{fig:system} follow those of
+Fig.~\ref{fig:round}.
 Clients hold private training data, and an aggregator collects their
 updates and computes the proof-of-contribution (PoC) scores that decide
 each client's payment.
@@ -562,9 +564,9 @@ on a chain compatible with the Ethereum Virtual Machine (EVM).
 A fixed token supply is minted to the task owner, which runs the aggregator.
 The task owner escrows each round's pool $R$ in the contract before any
 client can stake for that round.
-The token is worth whatever
-the consortium redeems it for, such as a share of a jointly funded
-training budget, and its market price is out of scope.
+The token is worth whatever the consortium of participating organisations redeems it for, such as a share of a jointly funded
+training budget.
+Its market price is out of scope.
 
 \begin{figure}[t]
 \centering
@@ -603,8 +605,8 @@ computes them as specified, so the adversary is a client
 An aggregator that departed from this assumption could move a round's
 pool among the enrolled clients, even all of it to one client.
 It could also slash an honest client by giving it a zero score.
-Under that assumption the chain adds three things a server-side ledger
-does not.
+Even with an aggregator that follows the protocol, the chain adds three
+things a server-side ledger does not.
 First, stakes are escrowed by the contract, so a slash moves a stake to
 the other clients and never to the party that decides it.
 Second, every score is logged with hashes of the update, the shared
@@ -613,9 +615,9 @@ misreport leaves a permanent, checkable record.
 Third, the allocation is denominated in a
 standard token that moves outside the federation.
 
-Because the score is a deterministic function of these three inputs,
-any party holding the data can recompute a score and compare it with
-the one paid.
+The score is a deterministic function of the update, the validation set
+and the starting model.
+Any party holding them can therefore recompute a score and compare it with the one paid.
 Recomputation took $0.7$ to $2.7$~s per client on four CPU threads
 (Appendix~\ref{S-sec:recompute} of the supplementary material).
 The consortium validators of Section~\ref{subsec:consensus} could
@@ -644,8 +646,9 @@ Like every client, it receives the global model each round and controls
 only its own submission.
 It cannot alter the deployed contract, submit on behalf of another
 client or read the server-side validation set.
-The adaptive attacks of Section~\ref{subsec:attacks} also give it the
-other clients' updates of the same round.
+For a stronger test, the adaptive attacks of
+Section~\ref{subsec:attacks} also give it the other clients' updates of
+the same round.
 
 We analyse three deviations,
 $\mathcal{A} = \{\mathrm{GradScale}, \mathrm{FreeRider},
@@ -669,12 +672,13 @@ Remark~\ref{rem:uncovered} discusses the deviations it leaves open.
 The logged runs confirm the second (Assumption~\ref{asm:honest_noslash}),
 and Proposition~\ref{prop:conservation} proves the third.
 
-Enrolment binds each client to a single identity, so Sybil clients
-are excluded, and we assume that clients reach the aggregator over
-authenticated channels.
-The trust placed in the aggregator and the validators is stated in
-Sections~\ref{subsec:trust} and~\ref{subsec:consensus}, so a dishonest
-aggregator lies outside the model.
+Enrolment binds each client to a single identity, which excludes Sybil
+clients.
+We also assume that clients reach the aggregator over authenticated
+channels.
+Sections~\ref{subsec:trust} and~\ref{subsec:consensus} state the trust
+placed in the aggregator and the validators.
+In particular, a dishonest aggregator lies outside the model.
 The contract is a settlement and audit layer rather than a defence
 against poisoning: backdoor attacks~\cite{bagdasaryan2020backdoor} and other poisoning
 that targets accuracy are left to robust
@@ -688,10 +692,11 @@ better than standard FL does.
 \label{subsec:consensus}
 
 The FairPoC contract, written in Solidity, is a fixed-supply ERC-20
-token contract augmented with six FL-specific functions.
+token contract augmented with six FL-specific functions, which
+Algorithm~\ref{S-alg:contract} of the supplementary material states as
+deployed.
 Because stakes are held by the contract itself rather than in a side
 ledger, the balances sum to the total supply after every call.
-Algorithm~\ref{S-alg:contract} of the supplementary material states them as deployed.
 In the order a round calls them, \textit{fundRound()}, callable only by
 the aggregator, escrows a round's
 pool $R$ once and opens a settlement window of 7{,}200 blocks, about a
@@ -707,8 +712,9 @@ three hashes and logs them.
 It also requires the list to contain every client
 that staked for the round, each exactly once.
 It then settles the round from the escrowed pool as in
-Fig.~\ref{fig:round} in one transaction; the slash test is written as
-$s_i n < \tau_s S$ so that a common rescaling of the scores changes no
+Fig.~\ref{fig:round} in one transaction.
+The slash test is written as $s_i n < \tau_s S$, where $S$ is the sum of
+the scores, so that a common rescaling of the scores changes no
 outcome.
 The highest-scoring client is never slashed, since its share of the
 total is at least $1/n$.
@@ -718,7 +724,7 @@ settlement pays out the whole pool and the confiscated stakes
 If a round's window closes unsettled, \textit{reclaimStake()} returns
 each client's stake and \textit{reclaimPool()} returns the pool to the
 task owner, so no tokens stay locked when the aggregator stops.
-Finally, \textit{isBlacklisted()} is a free view function.
+Finally, \textit{isBlacklisted()} is a view function that costs no gas.
 
 The contract inherits the consensus of its host chain, and its
 stake-and-slash design determines which chain suits it.
@@ -734,19 +740,19 @@ proof-of-authority protocol such as Quorum Byzantine fault tolerance
 (QBFT)~\cite{saltini2023qbft, moniz2020ibft} under Hyperledger Besu.
 Authority rotates among known organisations, which is the same trust
 assumption the enrolment step already makes.
-It also gives deterministic finality, so settlement is final in the round that
+QBFT also gives deterministic finality, so settlement is final in the round that
 produced it rather than probabilistically final some blocks later.
 Finality holds while fewer than a third of the validators are
 faulty~\cite{saltini2023qbft}, a bound the consortium controls when it
 admits its validators.
 
-The contract itself is plain EVM bytecode and runs unchanged on a public chain or an L2 rollup.
+The contract itself is plain EVM bytecode and runs unchanged on a
+public chain or a layer-2 rollup, where a full round fits within one
+block (Section~\ref{subsec:gas}).
 On such a chain, however, a reorganisation under proof of work could
 reverse a slashing decision.
 Proof of stake, in turn, would add a
 second staking economy to the one the mechanism defines.
-Section~\ref{subsec:gas} reports what a round consumes against the
-block gas limit.
 
 %----------------------------------------------------------------------
 \section{Non-IID-Aware Proof of Contribution}
@@ -794,7 +800,7 @@ This rule is needed because validation accuracy alone does not expose
 a client that returns the global model unchanged
 (Section~\ref{sec:intro}).
 After the first rounds, such a client's score stays above the slash
-threshold.
+threshold, so it would never be slashed.
 Since a zero score always falls below $\tau_s/n$, the rule requires no
 change to the contract.
 Across 30{,}500 honest client-rounds in 64 logged runs, no honest update
@@ -803,8 +809,9 @@ Hence, $\epsilon_0$ sits a factor of
 $3.5$ below the smallest honest update and changes no honest score.
 The slash threshold $\tau_s/n$ itself applies from the second round
 on, while \eqref{eq:zero_rule} applies from the first.
-In round~1 the global model is near chance, and a client holding very
-little data can fall below $\tau_s/n$ without having done anything
+This one-round warm-up is needed because the global model is near
+chance in round~1.
+A client holding very little data can then fall below $\tau_s/n$ without having done anything
 wrong.
 Under the score of \eqref{eq:poc} this happened to one honest client in
 4 of the 64 logged runs, always in round~1, and each of these clients was
@@ -815,8 +822,8 @@ run.
 \subsection{Gradient Norm as a Contribution Signal}
 \label{subsec:gradnorm}
 
-The gradient-norm term of \eqref{eq:poc} carries the non-IID
-correction.
+The gradient-norm term of \eqref{eq:poc} is what makes the score
+sensitive to non-IID data.
 The raw parameter update
 $\Delta w_i = \theta_i^{(t)} - \theta^{(t-1)}$ is the displacement
 produced by $E$ local epochs, that is, by
@@ -837,9 +844,9 @@ Here, $\mathrm{gt}_i$ is the share of payment that a client's data
 volume and class diversity warrant (Section~\ref{subsec:gt_fairness}).
 The gradient term is therefore mainly a volume signal with a weaker
 diversity component.
-Section~\ref{subsec:clean} reports how the
+Section~\ref{subsec:clean} therefore tests how the
 comparison changes as the ground truth shifts weight between the two.
-The norm also keeps a client-specific floor where other signals
+Moreover, the norm keeps a client-specific floor where other signals
 degenerate.
 At a stationary point of the global objective, only the weighted sum of
 the local gradients vanishes.
@@ -850,7 +857,7 @@ Appendix~\ref{S-sec:score_proofs} of the supplementary material states
 and proves this under a conservative step-size condition, so the result
 identifies the governing quantities rather than predicting their values.
 
-Two normalisation variants handle the adversarial case:
+The norm can be normalised in two ways:
 \begin{align}
   \mathrm{GradNorm}_i^{\mathrm{max}}
     &= \frac{\|\Delta w_i\|_2}{\max_j \|\Delta w_j\|_2} ,
@@ -864,8 +871,8 @@ where $\bar{g} = \mathrm{med}_j\|\Delta w_j\|_2$ is the median update
 norm of the round.
 The max-normalised form of \eqref{eq:gradnorm_max} is retained as a
 variant, FairPoC-max, because it attains higher fairness on clean partitions.
-Moreover, its failure under inflation (Lemma~\ref{lem:amplification})
-is exactly what the clip removes.
+Its failure under inflation (Lemma~\ref{lem:amplification}) also
+shows exactly what the clip removes.
 The median is computed over the full client set each round, requiring
 $O(n)$ comparisons with no server-side model forward pass.
 The median is used because it has the optimal breakdown
@@ -946,18 +953,19 @@ It thus trades the ordering among these clients, which FairPoC-max
 retains on clean data (Section~\ref{subsec:clean}), for robustness to
 inflation.
 
-FLARE~\cite{chai2026flare} damps inflation in the payout instead: under
-its logarithmic reward, inflating by $s$ adds only $\log s$ to what the
-attacker is paid.
+FLARE~\cite{chai2026flare} damps inflation in the payout instead: under its logarithmic reward, inflating by a factor $k$ adds only
+$\log k$ to what the attacker is paid.
 The two approaches are complementary, since a payout transform limits
 how much an inflated update is paid, whereas median clipping limits how
 much of the inflation reaches the score at all.
-Only clipping therefore also protects later tests that use the
-aggregated update norms.
-In Appendix~\ref{S-sec:clp} of the supplementary material, an
-attacker that holds open the critical-period detector of
-R3T~\cite{nguyen2026carpediem} raises its bonus budget by more than a
-quarter.
+Because clipping acts before the score, only clipping also protects
+later tests that use the aggregated update norms.
+For example, R3T~\cite{nguyen2026carpediem} pays a bonus during
+critical learning periods, which it detects from the aggregated
+gradient norm.
+In Appendix~\ref{S-sec:clp} of the supplementary material, an attacker
+that inflates its updates to keep this detector firing raises the bonus
+budget by more than a quarter.
 Median clipping brings this budget back to within $3\%$ of the
 attack-free level.
 
@@ -1035,8 +1043,8 @@ earns under both rules.
 To establish where a contribution-scoring rule can improve on equal
 payment, we first define the fairness reference used throughout.
 We then derive the fairness that equal payment itself attains and
-measure how much room
-remains above it across data partitions.
+measure how much improvement over it remains possible across data
+partitions.
 
 \label{subsec:gt_fairness}
 We measure fairness against a data-quality ground truth
@@ -1104,8 +1112,8 @@ Equation~\eqref{eq:ceiling} explains why uniform allocation is often
 sufficient when partitions are close to IID, as Seo et
 al.~\cite{seo2026federated} observed empirically, and it places each
 partition before training.
-A rule with GT-Fairness $F$ is therefore reported by the share of the
-headroom it captures,
+To compare rules across partitions, a rule with GT-Fairness $F$ is
+reported by the share of the headroom it captures,
 \begin{equation}
   \kappa = \frac{F - \mathcal{J}^{\star}}
                  {1 - \mathcal{J}^{\star}},
@@ -1119,12 +1127,11 @@ Because the headroom depends on the partition, one Dirichlet draw says
 little about a setting. Table~\ref{tab:headroom} reports it over 50
 re-drawn partitions per configuration, 1600 draws in total, at a cost
 of 16 seconds and no training. At $\alpha_D{=}0.5$ between $76\%$ and
-$100\%$ of draws leave less than $0.05$ of room, and from
+$100\%$ of draws have less than $0.05$ headroom, and from
 $\alpha_D{=}1$ the figure is $100\%$ for every dataset. Only
 $\alpha_D{=}0.1$ is reliably informative at $n{=}10$, and even there the spread is wide.
 On CIFAR-10, for example, the mean headroom is $0.217$, while
-individual draws range from $0.087$ to $0.838$. Raising the client
-count widens it further, to a mean of $0.518$ on CIFAR-10 at
+individual draws range from $0.087$ to $0.838$. Raising the client count raises the headroom further, to a mean of $0.518$ on CIFAR-10 at
 $n{=}50$.
 At this count, however, between 3 and 7 draws in 50 also place a client with
 no data and leave $\mathcal{J}^{\star}$ undefined.
@@ -1179,7 +1186,8 @@ With 100 classes, each client holds a sample of nearly every class,
 which drives $H_i$ towards one
 for all $i$, so the ground truth approaches uniform.
 
-An operator applies this check before committing to a scoring pipeline.
+In practice, an operator can apply this check before committing to a
+scoring pipeline.
 It estimates $\mathrm{gt}$ from the data sizes and class counts that
 clients declare, evaluates \eqref{eq:ceiling}, and runs contribution
 scoring only
@@ -1247,7 +1255,7 @@ that computes the scores as specified.
 For each deviation of the threat model, this section asks whether a
 self-interested client earns more by deviating than by training
 honestly.
-The analysis compares payoffs deviation by deviation and establishes no
+It compares payoffs one deviation at a time rather than establishing an
 equilibrium.
 
 \subsection{Utility}
@@ -1422,7 +1430,7 @@ Inflation from above the median therefore does not change the model either.
 
 \begin{remark}[Deviations the Theorem Does Not Cover]
 \label{rem:uncovered}
-A client below the median gains up to $\beta_{\mathrm{p}}(1 -
+First, a client below the median gains up to $\beta_{\mathrm{p}}(1 -
 \mathrm{GradNorm}_a)$ on the gradient term by scaling its update by
 $\bar{g}/\|\Delta w_a\|_2$.
 In exchange, it loses whatever the overshoot costs in
@@ -1434,13 +1442,13 @@ clients below half the median lost because the scaled model's
 validation accuracy fell.
 The clip therefore bounds the gain from partial scaling at a few per
 cent of a client's payment.
-A client whose norm is one of those that set the median is also
-outside (ii).
+Second, a client whose norm is one of those that set the median is
+also outside (ii).
 Scaling its update moves it up the ordering, raises $\bar{g}$ and lowers
 the gradient term of every client below the new median.
 This can raise its share even though its own term stays at
 one.
-A disguised free-rider~\cite{fraboni2021freerider}, which skips
+Third, a disguised free-rider~\cite{fraboni2021freerider}, which skips
 training and submits a non-zero update above
 $\epsilon_0 \bar{g}$, escapes
 \eqref{eq:zero_rule}.
@@ -1462,7 +1470,8 @@ $c_{\mathrm{tr}} > r_a^{\mathrm{H}} - r_a^{\mathrm{D}}$.
 Deterring it therefore requires a verifiable proof of training, such as
 probabilistic audits~\cite{auricchio2024pot} or optimistic
 re-execution~\cite{su2026opfl}, with which FairPoC can be combined.
-Label flipping is covered only if it lowers the flipper's validation accuracy.
+Finally, label flipping is covered only if it lowers the flipper's
+validation accuracy.
 At $\mathrm{ValAcc}_a = 1/C$, its score is at most
 $\alpha_{\mathrm{p}}/C + \beta_{\mathrm{p}}$, $0.37$ for $C = 10$, which is below any honest score
 above that value.
@@ -1536,8 +1545,9 @@ per round, over 50 rounds.
 
 The headroom analysis of Section~\ref{sec:attainable} adds milder concentrations, $\alpha_D \in \{0.5, 1, 10\}$, and two
 further datasets,
-CIFAR-100~\cite{krizhevsky2009learning} and SVHN~\cite{netzer2011svhn},
-which establish a scope condition rather than an advantage.
+CIFAR-100~\cite{krizhevsky2009learning} and SVHN~\cite{netzer2011svhn}.
+These test where any scoring rule can improve on equal payment rather
+than which rule is best.
 The first $2{,}000$ test images form the shared validation set
 $\mathcal{V}$ used for scoring and for FLTrust's reference update, and
 accuracy is reported on the full test split.
@@ -1636,7 +1646,8 @@ robust-aggregation rules ($p < 10^{-5}$, Holm-corrected).
 Its differences from ShapFed and FLARE, however, are not significant.
 Each of the two was nonetheless fairer than FairPoC on more than half of the partitions
 (Appendix~\ref{S-subsec:clean_detail} of the supplementary material).
-Multi-Krum and FLTrust exclude clients by construction.
+The low fairness of Multi-Krum and FLTrust has a different cause: both
+exclude clients by construction.
 The former discards $f = \max(1, \lceil \phi n \rceil)$ updates per round even
 when the Byzantine fraction $\phi$ is zero, and the latter zeroes any
 update with
@@ -1659,7 +1670,8 @@ gradient-scaling attacker several times an equal share.
 
 The ranking depends on how the ground truth weighs volume against
 diversity.
-Weighting diversity alone, FairPoC was second only to FairPoC-max.
+With diversity alone as the ground truth, FairPoC was second only to
+FairPoC-max.
 As volume gains weight, paying by data size takes the lead, and at pure
 volume it reproduces the ground truth exactly.
 Across all five weightings FairPoC's worst partition stayed within a few
@@ -1676,9 +1688,10 @@ checks that do not depend on Jain's index.
 \label{subsec:confirm}
 
 To test the final rule on partitions not used to set its parameters,
-we ran it live on eight held-out partitions beside four rules.
-Each rule was trained live with its own aggregation: AccProp, an accuracy-proportional rule whose outlier filter
-withholds payment, FairPoC-max, ShapFed and FLARE.
+we ran it live on eight held-out partitions beside four rules, each
+trained with its own aggregation.
+These are FairPoC-max, ShapFed, FLARE and AccProp, an
+accuracy-proportional rule whose outlier filter also withholds payment.
 
 Before the runs we fixed four criteria against AccProp: no result below
 equal payment, at least six wins, a mean margin of at least five points
@@ -1922,11 +1935,11 @@ of Section~\ref{subsec:poc_def}.
 Table~\ref{tab:ablation_sep} summarises the results.
 Separation roughly doubled the mean captured share and lifted the worst
 case to within a few points of equal payment.
-The coupled rule, by contrast, withholds payment from every honest client the filter rejects.
-The norm term added more still, under either payment set.
-The coupled rule did pay the gradient-scaling attacker less, in one run
+The reason is that the coupled rule withholds payment from every honest client the filter rejects.
+Adding the norm term raised fairness further under either payment set.
+However, the coupled rule did pay the gradient-scaling attacker less, in one run
 as little as a tenth of an equal share.
-A multiplicative score, the clipped norm times
+An alternative multiplicative score, the clipped norm times
 $\max(\mathrm{ValAcc}_i - 1/C, 0)$, nearly removed the attacker's payment.
 However, it slashed honest clients on clean partitions and paid the
 disguised free-riders of Remark~\ref{rem:uncovered} more than FairPoC
@@ -2052,7 +2065,8 @@ class distributions are strongly skewed.
 Across replayed and live runs, the fairness of FairPoC did not differ
 significantly from that of ShapFed and FLARE.
 However, only FairPoC both
-stayed fairer than equal payment wherever the partition left room and
+stayed fairer than equal payment wherever appreciable improvement was
+possible and
 kept a gradient-scaling attacker below an equal share.
 In addition, a zero-update free-rider was slashed in the round it began.
 At a cost of a few points of clean accuracy, median clipping kept the
@@ -2061,11 +2075,11 @@ at or above the accuracy of Multi-Krum against inflating colluders.
 
 FairPoC secures the payment supply and deters the deviations its rules
 name, but three aspects warrant further consideration.
-Its fairness was measured mainly with ten clients in full
+First, its fairness was measured mainly with ten clients in full
 participation.
-Its scores are computed off chain, so their correctness depends on the
-aggregator.
-Moreover, none of the rules tested against it deters
+Second, its scores are computed off chain, so their correctness depends
+on the aggregator.
+Third, none of the rules tested against it deters
 a client that submits an untrained update at the median norm.
 To address these issues, future work will implement client-signed
 update hashes and the validator challenge on a Besu network, where QBFT finality and transaction latency can be measured across
