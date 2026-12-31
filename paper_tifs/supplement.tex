@@ -352,6 +352,20 @@ are unchanged, and the argument of Theorem~\ref{thm:nash}(ii) applies to
 each member.
 \end{proof}
 
+Without \eqref{eq:zero_rule}, a coalition member's share and the condition for the slash threshold
+to catch the coalition are
+\begin{equation}
+  \hat{s}_a = \frac{\rho}{m\rho + (n - m)}, \qquad
+  m < \frac{n(\tau_s - \rho)}{\tau_s(1 - \rho)},
+  \label{eq:coalition_slash}
+\end{equation}
+where $\rho = s_a / s_h$ is the ratio of a free-rider's score to an
+honest client's.
+In round~1, when $\rho$ is small, the condition holds for a large
+coalition.
+Once $\rho$ exceeds $0.3$, which it does after the first rounds, it
+holds for none.
+
 Part (ii) concerns payment, not detection.
 A scaling coalition keeps a
 score close to the honest clients' and is never slashed, as
@@ -379,6 +393,15 @@ slashed honest clients in ten client-rounds.
 The contract's settlement logic is given as deployed, its security
 properties are verified by static analysis and by proof, and its
 costs are measured per function.
+The contract is plain EVM bytecode and runs unchanged on a public chain
+or a layer-2 rollup, where a full round fits within one block
+(Section~\ref{subsec:gas}).
+On such a chain, however, a reorganisation under proof of work could
+reverse a slashing decision.
+Proof of stake, in turn, would add a second staking economy to the one
+the mechanism defines.
+The main paper therefore targets a permissioned consortium chain
+(Section~\ref{subsec:consensus}).
 
 \subsection{Pseudocode}
 \label{sec:pseudocode}

@@ -11,12 +11,12 @@
 \citation{pocl2024}
 \citation{poshapley2023}
 \citation{chai2026flare}
-\citation{mcmahan2017communication}
 \providecommand \oddpage@label [2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
 \citation{shapley1953value}
 \citation{song2019profit,wang2020measure}
+\citation{song2019profit,ghorbani2019data}
 \citation{ghorbani2019data}
 \citation{liu2022gtg}
 \citation{poshapley2023}
@@ -99,9 +99,9 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Smart Contract and Deployment Target}{5}{subsection.3.3}\protected@file@percent }
 \newlabel{subsec:contract_arch}{{\mbox  {III-C}}{5}{Smart Contract and Deployment Target}{subsection.3.3}{}}
 \newlabel{subsec:consensus}{{\mbox  {III-C}}{5}{Smart Contract and Deployment Target}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Non-IID-Aware Proof of Contribution}{5}{section.4}\protected@file@percent }
+\newlabel{sec:poc}{{IV}{5}{Non-IID-Aware Proof of Contribution}{section.4}{}}
 \citation{rousseeuw1987robust}
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Non-IID-Aware Proof of Contribution}{6}{section.4}\protected@file@percent }
-\newlabel{sec:poc}{{IV}{6}{Non-IID-Aware Proof of Contribution}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}PoC Score Definition}{6}{subsection.4.1}\protected@file@percent }
 \newlabel{subsec:poc_def}{{\mbox  {IV-A}}{6}{PoC Score Definition}{subsection.4.1}{}}
 \newlabel{eq:poc}{{1}{6}{PoC Score Definition}{equation.1}{}}
@@ -113,10 +113,11 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}GradScale Self-Amplification and the Median-Clip Fix}{6}{subsection.4.3}\protected@file@percent }
 \newlabel{subsec:amplification}{{\mbox  {IV-C}}{6}{GradScale Self-Amplification and the Median-Clip Fix}{subsection.4.3}{}}
 \newlabel{lem:amplification}{{1}{6}{GradScale Self-Amplification}{theorem.1}{}}
+\newlabel{eq:amplification}{{5}{6}{GradScale Self-Amplification}{equation.5}{}}
 \citation{chai2026flare}
 \citation{nguyen2026carpediem}
 \citation{nguyen2022flame}
-\newlabel{eq:amplification}{{5}{7}{GradScale Self-Amplification}{equation.5}{}}
+\citation{jain1984fair}
 \newlabel{eq:weight_amplification}{{6}{7}{GradScale Self-Amplification}{equation.6}{}}
 \newlabel{eq:amp_threshold}{{7}{7}{GradScale Self-Amplification}{equation.7}{}}
 \newlabel{cor:mc_fix}{{2}{7}{Median-Clip Eliminates Amplification}{theorem.2}{}}
@@ -128,9 +129,8 @@
 \@writefile{toc}{\contentsline {section}{\numberline {V}Fairness Reference and Attainable Range}{7}{section.5}\protected@file@percent }
 \newlabel{sec:attainable}{{V}{7}{Fairness Reference and Attainable Range}{section.5}{}}
 \newlabel{subsec:gt_fairness}{{V}{7}{Fairness Reference and Attainable Range}{section.5}{}}
-\citation{jain1984fair}
+\newlabel{eq:gt}{{11}{7}{Fairness Reference and Attainable Range}{equation.11}{}}
 \citation{seo2026federated}
-\newlabel{eq:gt}{{11}{8}{Fairness Reference and Attainable Range}{equation.11}{}}
 \newlabel{eq:gtfairness}{{12}{8}{Fairness Reference and Attainable Range}{equation.12}{}}
 \newlabel{eq:ceiling}{{13}{8}{Fairness Reference and Attainable Range}{equation.13}{}}
 \newlabel{eq:captured}{{14}{8}{Fairness Reference and Attainable Range}{equation.14}{}}
@@ -140,7 +140,7 @@
 \newlabel{sec:theory}{{VI}{8}{Settlement Guarantees}{section.6}{}}
 \newlabel{prop:proportionality}{{3}{8}{Reward Proportionality}{theorem.3}{}}
 \newlabel{eq:reward_floor}{{15}{8}{Reward Proportionality}{equation.15}{}}
-\newlabel{prop:conservation}{{4}{9}{Token Conservation}{theorem.4}{}}
+\newlabel{prop:conservation}{{4}{8}{Token Conservation}{theorem.4}{}}
 \newlabel{cor:no_inflation}{{5}{9}{Bounded Payout}{theorem.5}{}}
 \newlabel{eq:score_inflation}{{16}{9}{Bounded Payout}{equation.16}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Deviation Analysis}{9}{section.7}\protected@file@percent }
@@ -198,15 +198,14 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative earnings of a gradient-scaling attacker over 50 live rounds.}}{13}{figure.5}\protected@file@percent }
 \newlabel{fig:earn_rounds}{{5}{13}{Cumulative earnings of a gradient-scaling attacker over 50 live rounds}{figure.5}{}}
 \newlabel{subsec:coalition}{{\mbox  {VIII-D}}{13}{Robustness to Attacks}{figure.5}{}}
-\newlabel{eq:coalition_slash}{{23}{13}{Robustness to Attacks}{equation.23}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Test accuracy under gradient scaling by a three-client coalition.}}{14}{figure.6}\protected@file@percent }
 \newlabel{fig:coalition_live}{{6}{14}{Test accuracy under gradient scaling by a three-client coalition}{figure.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-E}}Ablation and Sensitivity}{14}{subsection.8.5}\protected@file@percent }
-\newlabel{subsec:ablation_sep}{{\mbox  {VIII-E}}{14}{Ablation and Sensitivity}{subsection.8.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Ablation of Separation and of the Norm Term}}{14}{table.5}\protected@file@percent }
-\newlabel{tab:ablation_sep}{{V}{14}{Ablation of Separation and of the Norm Term}{table.5}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Gas and scoring time of FairPoC against the number of clients per round.}}{14}{figure.7}\protected@file@percent }
 \newlabel{fig:overhead}{{7}{14}{Gas and scoring time of FairPoC against the number of clients per round}{figure.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Ablation of Separation and of the Norm Term}}{14}{table.5}\protected@file@percent }
+\newlabel{tab:ablation_sep}{{V}{14}{Ablation of Separation and of the Norm Term}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-E}}Ablation and Sensitivity}{14}{subsection.8.5}\protected@file@percent }
+\newlabel{subsec:ablation_sep}{{\mbox  {VIII-E}}{14}{Ablation and Sensitivity}{subsection.8.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VIII-F}}Blockchain Overhead}{14}{subsection.8.6}\protected@file@percent }
 \newlabel{subsec:gas}{{\mbox  {VIII-F}}{14}{Blockchain Overhead}{subsection.8.6}{}}
 \citation{auricchio2024pot,su2026opfl}
@@ -233,10 +232,10 @@
 \bibcite{chen2024flce}{19}
 \bibcite{tastan2024shapfed}{20}
 \bibcite{ding2020optimal}{21}
-\bibcite{xu2026longterm}{22}
 \@writefile{toc}{\contentsline {section}{\numberline {IX}Conclusion}{15}{section.9}\protected@file@percent }
 \newlabel{sec:conclusion}{{IX}{15}{Conclusion}{section.9}{}}
 \@writefile{toc}{\contentsline {section}{References}{15}{section*.1}\protected@file@percent }
+\bibcite{xu2026longterm}{22}
 \bibcite{kang2019incentive}{23}
 \bibcite{jain2026maddpg}{24}
 \bibcite{rashid2025tffl}{25}

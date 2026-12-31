@@ -153,7 +153,7 @@ Existing mechanisms leave three gaps.
 
 First, an incentive scheme that filters updates must also decide what
 a filtered client is paid.
-The natural choice is to pay it nothing
+The simplest choice is to pay it nothing
 for that round, as PoCL~\cite{pocl2024} does for every client it does
 not select as a winner.
 This coupling protects the model, but under non-independent and
@@ -172,7 +172,7 @@ non-IID data are also the ones an adversary can inflate.
 Gradient-norm scores, which pay a client by the size of its update,
 remain client-specific after the global model converges.
 By then, leave-one-out and Shapley scores, which measure what the model
-loses without a client, have shrunk towards measurement
+loses without a client, can have shrunk towards measurement
 noise~\cite{poshapley2023}.
 However, normalising gradient norms by the largest norm in the round
 hands the largest share to whoever scales up its update.
@@ -192,9 +192,8 @@ on the data partition rather than on the rule.
 Fairness is judged against what each client's data deserve.
 Where these entitlements are nearly equal, as under mildly non-IID
 partitions, equal payment is already close to optimal.
-Published comparisons against equal payment, such as the FedAvg
-baseline~\cite{mcmahan2017communication}, nevertheless report gains
-without stating how much room the partition left.
+Yet none of the schemes compared in Section~\ref{sec:experiments}
+reports how much room its evaluation partitions left.
 These gaps raise the following question: how can a blockchain-settled
 FL incentive mechanism pay honest clients by their measured
 contribution, keep adversarial updates out of the model and make attacks
@@ -269,18 +268,16 @@ the paper.
 \section{Related Work}
 \label{sec:related}
 
-This section reviews four areas of prior work, and
-Table~\ref{tab:positioning} compares FairPoC with the closest systems.
-
 \subsection{Contribution Measurement in FL}
 
 Contribution measurement in FL rests on the Shapley
 value~\cite{shapley1953value}, which assigns each client its average
 marginal contribution over all client orderings.
-It has been advocated as the principled fairness criterion for FL incentive
+It has been advocated as a principled fairness criterion for FL incentive
 design~\cite{song2019profit, wang2020measure}.
-However, exact computation requires $O(2^n)$ model evaluations and is
-impractical beyond toy settings.
+However, exact computation requires a model evaluation for each of the
+$2^n$ client subsets~\cite{song2019profit,ghorbani2019data}, which
+becomes impractical as the federation grows.
 Ghorbani and Zou~\cite{ghorbani2019data} reduce this cost to $O(T n)$
 with truncated Monte Carlo sampling over $T$ permutations, and
 GTG-Shapley~\cite{liu2022gtg} lowers it further by rebuilding subset
@@ -306,8 +303,8 @@ gains nothing.
 ShapFed~\cite{tastan2024shapfed} applies a class-wise version
 of the same alignment to the last layer.
 Alignment rewards agreement with the majority direction, however, and
-under non-IID data the clients holding unusual data are exactly those
-whose directions diverge from it.
+under non-IID data the clients holding unusual data tend to be those whose directions
+diverge from it.
 We use the gradient \emph{norm} instead, a scalar that measures the
 scale of a local update independently of its direction and remains
 non-degenerate throughout training.
@@ -383,9 +380,9 @@ reference computed from its own scores
 
 Blockchain-assisted FL systems either build scoring into consensus or
 settle and audit it on an existing chain.
-Kim et al.~\cite{kim2019blockchained} introduced the combination of
-blockchain and FL, recording model updates on a permissioned chain to
-create an immutable training log.
+Kim et al.~\cite{kim2019blockchained} proposed one of the first
+blockchain-based FL architectures, in which miners verify and exchange
+the clients' local updates through proof-of-work consensus.
 BLADE-FL~\cite{bladefl2022} replaces the central aggregator with a
 consensus protocol in which clients compete to produce blocks of
 verified updates.
@@ -421,10 +418,10 @@ and the one this work builds on.
 It enforces stake-and-slash through Ethereum smart contracts and
 demonstrates that on-chain economic
 deterrence for FL is practical.
-However, its contribution signal is peer voting, which collapses to
-uniform scores once accuracy saturates and every model looks equally
-good to its evaluators.
-FLock supplies no signal that survives that failure and no proof that
+However, its contribution signal is peer voting, which can stop
+separating clients once accuracy saturates and every model looks
+equally good to its evaluators.
+FLock provides no signal designed for that regime and no proof that
 honest participation is dominant under its mechanism.
 As Table~\ref{tab:positioning} shows, none of these systems combines a
 contribution signal that inflation cannot raise with detection of a zero
@@ -500,11 +497,12 @@ detection~\cite{bagdasaryan2020backdoor}.
 In contrast, we address the complementary
 class of attack, which targets the reward mechanism and need not harm
 accuracy at all.
-Lin et al.~\cite{lin2019free} define the free-rider as a client that
-submits the current global model as its own update.
-They show that Krum~\cite{blanchard2017krum}
-and Trimmed Mean~\cite{yin2018byzantine} do not detect it, since a zero update looks like the small honest updates of a
-converging model.
+Lin et al.~\cite{lin2019free} detect free-riders that submit random
+weights or the difference between consecutive global models.
+Robust aggregators such as Krum~\cite{blanchard2017krum} and Trimmed
+Mean~\cite{yin2018byzantine} are not designed to flag the simplest
+free-rider, which returns the global model unchanged, since its zero
+update resembles the small honest updates of a converging model.
 Validation accuracy does not detect it either (Section~\ref{subsec:poc_def}).
 Robust aggregation tolerates up to $f < n/2$ Byzantine
 clients~\cite{blanchard2017krum, yin2018byzantine} and composes with
@@ -516,8 +514,6 @@ cannot be reversed.
 \section{System Design}
 \label{sec:design}
 
-This section describes the roles in FairPoC and one training round, the
-threat model, and the smart contract with its deployment target.
 Table~\ref{tab:notation} lists the notation used throughout the paper,
 with the default value of each parameter.
 
@@ -548,14 +544,12 @@ $\mathcal{J}^{\star}$ & Equal-payment fairness & $\kappa$ & Captured share \\
 \end{tabular}
 \end{table}
 
-
 \subsection{Architecture Overview and Trust Assumptions}
 \label{subsec:trust}
 
 FairPoC involves three roles: clients, an aggregator run by the task
-owner, and a smart contract (Fig.~\ref{fig:system}).
-The step numbers in Fig.~\ref{fig:system} follow those of
-Fig.~\ref{fig:round}.
+owner, and a smart contract (Fig.~\ref{fig:system}, numbered as in
+Fig.~\ref{fig:round}).
 Clients hold private training data, and an aggregator collects their
 updates and computes the proof-of-contribution (PoC) scores that decide
 each client's payment.
@@ -625,8 +619,6 @@ therefore re-score a round within a challenge window before payment is
 released, at the price of receiving the updates.
 A colluding aggregator could still log a substitute update, which only a
 client's signature on the hash would expose.
-Both the signatures and
-the challenge are left to future work (Section~\ref{sec:conclusion}).
 
 \subsection{Threat Model}
 \label{subsec:threat}
@@ -746,13 +738,8 @@ Finality holds while fewer than a third of the validators are
 faulty~\cite{saltini2023qbft}, a bound the consortium controls when it
 admits its validators.
 
-The contract itself is plain EVM bytecode and runs unchanged on a
-public chain or a layer-2 rollup, where a full round fits within one
-block (Section~\ref{subsec:gas}).
-On such a chain, however, a reorganisation under proof of work could
-reverse a slashing decision.
-Proof of stake, in turn, would add a
-second staking economy to the one the mechanism defines.
+The contract also runs unchanged on a public chain or a layer-2 rollup
+(Appendix~\ref{S-app:contract} of the supplementary material).
 
 %----------------------------------------------------------------------
 \section{Non-IID-Aware Proof of Contribution}
@@ -760,8 +747,8 @@ second staking economy to the one the mechanism defines.
 
 Section~\ref{sec:related} identified two failures under non-IID data:
 alignment signals penalise clients with unusual data, and leave-one-out
-(LOO) and Shapley margins shrink towards measurement noise as the model
-converges.
+(LOO) and Shapley margins can shrink towards measurement noise as the
+model converges.
 FairPoC therefore needs a signal that responds to the scale of an update
 rather than to its direction, does not degenerate at convergence, and is computable in $O(n)$ per round.
 It pairs this signal with validation accuracy, which measures the
@@ -962,8 +949,8 @@ It thus trades the ordering among these clients, which FairPoC-max
 retains on clean data (Section~\ref{subsec:clean}), for robustness to
 inflation.
 
-FLARE~\cite{chai2026flare} damps inflation in the payout instead: under its logarithmic reward, inflating by a factor $k$ adds only
-$\log k$ to what the attacker is paid.
+FLARE~\cite{chai2026flare} damps inflation in the payout instead: under its logarithmic reward, inflating the contribution metric adds
+only its logarithm to what the attacker is paid.
 The two approaches are complementary, since a payout transform limits
 how much an inflated update is paid, whereas median clipping limits how
 much of the inflation reaches the score at all.
@@ -1059,9 +1046,11 @@ measure how much improvement over it remains possible across data
 partitions.
 
 \label{subsec:gt_fairness}
-We measure fairness against a data-quality ground truth
-$\mathrm{gt}_i$ derived solely from the client's local partition,
-not from any model or scoring method:
+Judging fairness requires a reference for what each client deserves.
+Taking that reference from any rule's own scores would favour that
+rule, so we derive it from the data instead.
+We measure fairness against a ground truth $\mathrm{gt}_i$ that depends
+only on the client's local data, not on any model or scoring method:
 \begin{equation}
   \mathrm{gt}_i = \gamma\,\frac{n_i}{\max_j n_j} + (1{-}\gamma)\,H_i,
   \qquad \gamma = 0.5,
@@ -1076,16 +1065,17 @@ The two terms capture data volume, since a client with more data
 contributes more, and data diversity, since a client with broader class
 coverage contributes more informative gradients under non-IID data.
 Both terms lie in $[0, 1]$, so $\gamma = 0.5$ weights them equally.
-\emph{GT-Fairness} is then Jain's fairness index~\cite{jain1984fair}
-over the reward-to-gt ratio,
+\emph{GT-Fairness} is then Jain's fairness index~\cite{jain1984fair},
+a standard measure of how evenly a quantity is shared, over the
+reward-to-gt ratio,
 \begin{equation}
   \mathrm{GT\text{-}Fairness} = \mathcal{J}\!\left(\frac{r_i}{\mathrm{gt}_i}\right)
   = \frac{\left(\sum_i r_i/\mathrm{gt}_i\right)^2}
          {n\,\sum_i (r_i/\mathrm{gt}_i)^2},
   \label{eq:gtfairness}
 \end{equation}
-where $r_i$ is client $i$'s reward in a round, to whose scale the index
-is invariant.
+where $r_i$ is client $i$'s reward in a round.
+
 The index is computed every round and averaged over the $T$
 rounds.
 A value of $1$ means every client is rewarded exactly in proportion to
@@ -1113,7 +1103,7 @@ Since Jain's index is invariant to positive scaling, the fairness of equal payme
 \end{equation}
 Since $\mathrm{gt}$ is a function of the partition alone,
 $\mathcal{J}^{\star}$ is known before training begins.
-On every configuration we train, it matched the GT-Fairness measured for FedAvg
+As a check, on every configuration we train, it matched the GT-Fairness measured for FedAvg
 to within $8 \times 10^{-9}$. We call
 $1 - \mathcal{J}^{\star}$ the \textbf{headroom} of a setting: the most that any scoring rule can gain over equal payment.
 No rule can therefore be credited with a gain larger than the headroom.
@@ -1122,8 +1112,7 @@ margin an experiment can detect, although a rule
 can still fall below it by any amount.
 Equation~\eqref{eq:ceiling} explains why uniform allocation is often
 sufficient when partitions are close to IID, as Seo et
-al.~\cite{seo2026federated} observed empirically, and it places each
-partition before training.
+al.~\cite{seo2026federated} observed empirically, and it lets each partition be assessed before training.
 To compare rules across partitions, a rule with GT-Fairness $F$ is
 reported by the share of the headroom it captures,
 \begin{equation}
@@ -1135,13 +1124,12 @@ so that $\kappa = 0$ is equal payment, $\kappa = 1$ is perfect
 proportionality, and $\kappa < 0$ is an allocation less fair than equal
 payment.
 
-Because the headroom depends on the partition, one Dirichlet draw says
-little about a setting. Table~\ref{tab:headroom} reports it over 50
+Because the headroom depends on the partition, one Dirichlet draw says little about a configuration of dataset,
+concentration and client count. Table~\ref{tab:headroom} reports it over 50
 re-drawn partitions per configuration, 1600 draws in total, at a cost
 of 16 seconds and no training. At $\alpha_D{=}0.5$ between $76\%$ and
 $100\%$ of draws have less than $0.05$ headroom, and from
-$\alpha_D{=}1$ the figure is $100\%$ for every dataset. Only
-$\alpha_D{=}0.1$ is reliably informative at $n{=}10$, and even there the spread is wide.
+$\alpha_D{=}1$ the figure is $100\%$ for every dataset. Only $\alpha_D{=}0.1$ reliably leaves headroom at $n{=}10$, and even there the spread is wide.
 On CIFAR-10, for example, the mean headroom is $0.217$, while
 individual draws range from $0.087$ to $0.838$. Raising the client count raises the headroom further, to a mean of $0.518$ on CIFAR-10 at
 $n{=}50$.
@@ -1205,7 +1193,8 @@ clients declare, evaluates \eqref{eq:ceiling}, and runs contribution
 scoring only
 where the headroom justifies the settlement cost of
 Fig.~\ref{fig:overhead}.
-The declarations decide only whether to score; paying by them would
+The declarations decide only whether to score.
+Paying by them would
 reward any client that overstates its data.
 
 %----------------------------------------------------------------------
@@ -1310,8 +1299,8 @@ rather than with the equal share $R/n$.
 A free-rider that first submits an unchanged model in round $T_s$ is
 slashed in that round (Theorem~\ref{thm:nash}), keeps the model it
 received and leaves.
-Let $w(t)$ be the value of the round-$t$ global model outside the
-protocol.
+Let $w(t)$ be the value of the round-$t$ global model to a client that
+leaves the protocol with it.
 From round $T_s$ on, the free-rider and an honest client then obtain
 \begin{align}
   U_a^{\mathrm{FR}} &= v + w(T_s) - \delta , \nonumber \\
@@ -1320,7 +1309,7 @@ From round $T_s$ on, the free-rider and an honest client then obtain
   \label{eq:fr_payoff}
 \end{align}
 A client that participates at all has a non-negative surplus in every
-round, so $U_a^{\mathrm{H}}(T_s) \ge v - c_{\mathrm{tr}}$.
+round, since it would otherwise not take part, so $U_a^{\mathrm{H}}(T_s) \ge v - c_{\mathrm{tr}}$.
 Consequently, free-riding is unprofitable whenever
 \begin{equation}
   \delta > w(T_s) + c_{\mathrm{tr}} ,
@@ -1335,8 +1324,7 @@ $\delta > w(T) + c_{\mathrm{tr}}$, deters every $T_s$.
 An operator therefore prices $w(T)$ at what one client would pay to
 obtain a model of the final accuracy elsewhere, for instance the cost
 of training it alone on purchased data.
-To this price, the operator adds the cost of one round of local
-training.
+
 Because the stake is returned in every round in which the client is not
 slashed, a large $\delta$ costs an honest client liquidity rather
 than tokens.
@@ -1518,8 +1506,8 @@ They also ask whether it keeps an attacker below an equal share, and what it cos
 We implement FairPoC, all baselines and the FL simulation itself in
 Python 3.10.11 with PyTorch 2.6.0, without an external FL framework.
 The smart contract is written in Solidity 0.8.20, compiled with
-py-solc-x 2.0.5 and deployed on a Ganache v7.9.2 node under the
-Shanghai gas schedule.
+py-solc-x 2.0.5 and deployed on a local Ganache v7.9.2 Ethereum node under the Shanghai gas
+schedule.
 The Python code interacts with the contract through web3.py 7.12.0.
 Experiments are conducted on a workstation with an Intel Core
 i7-12700KF CPU (12 cores, 20 threads), an NVIDIA GeForce RTX 4070 Ti
@@ -1588,7 +1576,8 @@ payment rule but not its effect on aggregation.
 Live runs, in which the rule also drives training, provide the
 held-out test of Section~\ref{subsec:confirm} and the accuracy under
 attack.
-They also provide the 50-client study, which ran the earlier coupled rule.
+They also provide a 50-client study of the earlier coupled rule
+(Appendix~\ref{S-sec:live} of the supplementary material).
 The replays cover 26 clean partitions, 12 of them from CIFAR-10, and
 twelve attack runs on two partitions of each dataset.
 The same logs set $\epsilon_0$, the warm-up and $\beta_{\mathrm{p}}$,
@@ -1654,16 +1643,15 @@ PoCL pays only its five winners each round, while the reputations of
 CGSV and CFFL and the marginal values of GTG-Shapley drive many honest
 clients to zero payment.
 FairPoC is significantly fairer than these four rules and the three
-robust-aggregation rules ($p < 10^{-5}$, Holm-corrected).
+robust-aggregation rules ($p < 10^{-5}$, paired Wilcoxon signed-rank
+test, Holm-corrected).
 Its differences from ShapFed and FLARE, however, are not significant.
 Each of the two was nonetheless fairer than FairPoC on more than half of the partitions
 (Appendix~\ref{S-subsec:clean_detail} of the supplementary material).
 The low fairness of Multi-Krum and FLTrust has a different cause: both
 exclude clients by construction.
-The former discards $f = \max(1, \lceil \phi n \rceil)$ updates per round even
-when the Byzantine fraction $\phi$ is zero, and the latter zeroes any
-update with
-negative cosine similarity to the server's.
+Multi-Krum discards updates every round even without attackers, and
+FLTrust zeroes any update that points away from the server's.
 An excluded client receives no reward and depresses Jain's index
 sharply, so their low fairness reflects exclusion rather than
 mis-weighting.
@@ -1692,9 +1680,7 @@ at least one (Fig.~\ref{fig:clean}(c)).
 Overall, on clean data FairPoC pays more fairly than equal payment and
 is on par with ShapFed and FLARE on average.
 Moreover, it has the best worst case of all rules.
-Appendix~\ref{S-subsec:clean_detail} of the supplementary material gives
-the per-rule values, the mixing of each rule with equal payment, and two
-checks that do not depend on Jain's index.
+Appendix~\ref{S-subsec:clean_detail} of the supplementary material gives the per-rule values and further checks.
 
 \subsection{Live Comparison on Held-Out Partitions}
 \label{subsec:confirm}
@@ -1706,8 +1692,8 @@ These are FairPoC-max, ShapFed, FLARE and AccProp, an
 accuracy-proportional rule whose outlier filter also withholds payment.
 
 Before the runs we fixed four criteria against AccProp: no result below
-equal payment, at least six wins, a mean margin of at least five points
-and a better worst case.
+equal payment, at least six wins, a mean margin of at least five points of captured share and a better
+worst case.
 Under \eqref{eq:gt}, used throughout this paper, FairPoC meets all four
 and wins six of eight partitions.
 The criteria were fixed under an earlier ground truth, in which data
@@ -1785,13 +1771,15 @@ clients, we ran gradient scaling ($k{=}10$), the primary threat of
 Section~\ref{subsec:threat}, and the secondary free-riding and
 label-flipping attacks.
 Each run placed one attacker among ten clients on two partitions of
-each dataset, and every rule was replayed on the logged signals.
-Figs.~\ref{S-fig:attacks} and~\ref{S-fig:attack_fair} of the
-supplementary material plot both quantities for every rule.
+each dataset, and every rule was replayed on the logged signals
+(Figs.~\ref{S-fig:attacks} and~\ref{S-fig:attack_fair} of the
+supplementary material).
 
 Gradient scaling never paid under FairPoC: the attacker earned less than an
 equal share in every run without being slashed.
-This is because median clipping removes the inflation from the score without making the score low.
+This is because median clipping removes the inflation from the score,
+while the attacker's validation accuracy keeps the score above the
+slash threshold.
 FairPoC-max paid it more than an equal share on both CIFAR-10
 partitions, as Lemma~\ref{lem:amplification} predicts.
 FLARE, whose logarithm damps inflation without bounding it, and
@@ -1800,7 +1788,7 @@ overpaid the attacker in every run.
 Figs.~\ref{fig:earn_rounds}(a) and (b) follow the attacker's cumulative
 earnings, averaged over two partitions, through the live runs of Section~\ref{subsec:confirm} on
 CIFAR-10 and FashionMNIST, respectively.
-Under FairPoC they stayed below an equal share in every round, and each
+Under FairPoC, the earnings stayed below an equal share in every round, and each
 member of a three-client coalition also ended below it.
 FLARE kept the attacker above an equal share in every round of every
 run, and ShapFed in three of the four runs.
@@ -1816,12 +1804,12 @@ However, it fell close to equal payment on clean data and still paid the free-ri
 
 PoCL and GTG-Shapley deterred the gradient-scaling attacker more
 strongly than FairPoC and paid it nothing.
-However, both paid the honest clients
-far less fairly than equal payment, whereas FairPoC paid them more
-fairly than equal payment on average.
 The inflated update lowered the attacker's accuracy, so the attacker
 never won a PoCL vote, and the update also lowered the accuracy of every
 GTG-Shapley subset that contained it.
+However, both rules paid the honest clients far less fairly than equal
+payment, whereas FairPoC paid them more fairly than equal payment on
+average.
 Fig.~\ref{fig:tradeoff} shows both quantities for every rule: the mean
 captured share on the clean partitions in (a) and the highest earnings
 of a gradient-scaling attacker over four runs in (b).
@@ -1850,8 +1838,8 @@ through \eqref{eq:zero_rule}.
 Without that rule, a free-rider that started later in training would
 have been paid close to an equal share, because its score never fell
 below $\tau_s/n$.
-FLARE and CGSV also paid it almost nothing, since a zero update cannot
-reach FLARE's threshold and has a zero cosine with any aggregate.
+FLARE and CGSV also paid it almost nothing, since a zero update cannot reach FLARE's threshold, and its cosine
+similarity with any aggregate, on which CGSV relies, is zero.
 GTG-Shapley overpaid it in every run, up to about five equal shares,
 because its marginal contributions were positive while those of many
 honest clients were negative and clipped.
@@ -1874,13 +1862,17 @@ Multi-Krum fell below equal payment on every partition with appreciable
 headroom.
 Multi-Krum also overpaid the free-rider and the label-flipper
 (Table~\ref{S-tab:defences} of the supplementary material).
-An attacker that copies the mean honest direction and rescales it to the
-median norm is indistinguishable from an honest client to a magnitude
-score.
-It earned more than an equal share under FairPoC in half of the adaptive
-and stale-copy runs and, like the disguised free-riders of
+
+An adaptive attacker that sees the other clients' updates copies their
+mean direction and rescales it to the median norm, which makes it
+indistinguishable from an honest client to a magnitude score.
+A stale-copy attacker copies the previous round's updates instead, as
+it must if updates are revealed only after each round.
+These attackers earned more than an equal share under FairPoC in half
+of the adaptive and stale-copy runs and, like the disguised free-riders of
 Remark~\ref{rem:uncovered}, lies outside Theorem~\ref{thm:nash}.
-The update norm itself stayed informative to the last round.
+Across all runs, the update norm itself stayed informative to the last
+round.
 Its client rankings changed little between consecutive ten-round checkpoints on
 either dataset, whereas the LOO margins, stable on CIFAR-10, lost their
 ranking on FashionMNIST (Appendix~\ref{S-subsec:stability} of the
@@ -1889,17 +1881,11 @@ supplementary material).
 \label{subsec:coalition}%
 A coalition of $m < n/2$ zero-update free-riders is slashed in full in
 the first round it free-rides (Theorem~\ref{thm:nash}).
-Without \eqref{eq:zero_rule}, the share bound
-\begin{equation}
-  \hat{s}_a = \frac{\rho}{m\rho + (n - m)}, \qquad
-  m < \frac{n(\tau_s - \rho)}{\tau_s(1 - \rho)},
-  \label{eq:coalition_slash}
-\end{equation}
-with $\rho = s_a / s_h$, admits a large coalition in round~1, when $\rho$ is small.
-Once $\rho$ exceeds $0.3$, which it does after the first rounds, the
-bound admits none.
-A coalition that inflates its updates is never slashed, so its cost
-falls on accuracy, which only live training measures.
+Without \eqref{eq:zero_rule}, the slash threshold alone would catch
+such a coalition only in the first rounds
+(Appendix~\ref{S-appendix:coalition} of the supplementary material).
+A coalition that inflates its updates is never slashed, so the harm it
+does falls on accuracy, which only live training measures.
 To quantify that cost, we trained the final rule live with three of
 ten clients scaling their updates tenfold on two partitions of each dataset.
 We ran it with and without the update clipping of
@@ -1930,6 +1916,14 @@ Multi-Krum paid the attackers nothing, but it also excludes honest
 clients on clean data (Section~\ref{subsec:clean}).
 The clip therefore buys protection against coordinated inflation for
 the clean-accuracy cost that Table~\ref{tab:confirm} records.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_overhead.pdf}
+\caption{Gas and scoring time of FairPoC against the number of clients per
+round.}
+\label{fig:overhead}
+\end{figure}
 
 \subsection{Ablation and Sensitivity}
 \label{subsec:ablation_sep}
@@ -2019,19 +2013,10 @@ set and one update norm per client.
 Table~\ref{S-tab:gas} of the supplementary material lists the cost
 of every function.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_overhead.pdf}
-\caption{Gas and scoring time of FairPoC against the number of clients per
-round.}
-\label{fig:overhead}
-\end{figure}
-
 Figs.~\ref{fig:overhead}(a) and (b) show that the gas of one
 \textit{submitAndSettle()} call and the off-chain scoring time both grow linearly with the client count.
-Settlement makes one pass over the client list for each of its steps:
-summing the scores, testing the slash condition, returning the stake,
-logging the commitment and crediting the reward.
+Settlement makes one pass over the client list for each of its five
+steps (Algorithm~\ref{S-alg:contract} of the supplementary material).
 A 200-client settlement used $5.79$M gas, under a fifth of the
 30M-gas block limit of our node.
 Throughput is therefore bounded by the block gas limit rather than by
@@ -2042,10 +2027,9 @@ Moreover, the 202 transactions of a full
 200-client round fit in one block together.
 Over a full round, with the pool funded once and every client staking,
 FairPoC costs about 126k gas per client.
-Most of that is the stake, renewed every round; a bond posted once at
-enrolment would cut the per-client cost to under a quarter.
-Reclaiming a stake or the pool after a missed deadline costs less than
-staking.
+Most of that is the stake, renewed every round.
+A bond posted once at enrolment would cut the per-client cost to under a quarter.
+
 Scoring 200 ResNet-8 clients took under ten minutes, and a consortium validator re-scoring the round pays the same cost.
 Ganache mines each transaction as soon as it arrives on a single node,
 so it measures cost but not network latency.
@@ -2064,7 +2048,7 @@ blockchain-based FL.
 FairPoC scores updates by validation accuracy and a
 median-clipped update norm, uses its outlier filter for aggregation
 only, slashes a zero update in any round, and settles every payment in one contract transaction.
-For 200 clients, that transaction fitted in one Ethereum block.
+
 Its central design choice is that a client filtered out of the model is
 still paid in proportion to its score.
 This choice roughly doubled the share
