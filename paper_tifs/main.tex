@@ -129,8 +129,8 @@ coverage~\cite{hsu2019measuring}.
 Consequently, equal payment rewards a client that adds little as much
 as one whose data the model depends on, so a fair payment must follow
 each client's contribution.
-Moreover, the task owner alone computes and releases the payment, so
-the clients also need assurance that it pays what it promised.
+The task owner alone computes and releases this payment, so the
+clients also need assurance that it pays what it promised.
 
 Incentive mechanisms for FL address the first need by paying each
 client in proportion to a contribution score computed from its model
@@ -841,8 +841,8 @@ The gradient term is therefore mainly a volume signal with a weaker
 diversity component.
 For this reason, Section~\ref{subsec:clean} also tests how the
 comparison changes as the ground truth shifts weight between the two.
-Moreover, unlike LOO and Shapley margins, the norm does not shrink to
-zero as training converges.
+Unlike LOO and Shapley margins, the norm also does not shrink to zero
+as training converges.
 At a stationary point of the global objective, only the weighted sum of the local gradients vanishes, not each
 client's own gradient.
 Under non-IID data, each client's update norm therefore converges to a
@@ -1028,8 +1028,8 @@ filter catches is still paid in proportion to its score.
 However, median clipping caps the gradient term of an inflated update at the
 honest median (Corollary~\ref{cor:mc_fix}), so the adversary is paid
 for its validation accuracy rather than for the size of its update.
-Moreover, the slash threshold permanently removes any client whose score falls
-below $\tau_s/n$, and that client loses its stake.
+The slash threshold also permanently removes any client whose score
+falls below $\tau_s/n$, and that client loses its stake.
 Table~\ref{tab:ablation_sep} reports what a gradient-scaling attacker
 earns under both rules.
 \end{remark}
@@ -1676,9 +1676,9 @@ volume it reproduces the ground truth exactly.
 Across all five weightings FairPoC's worst partition stayed within a few
 points of equal payment, whereas every other rule fell well below it on
 at least one (Fig.~\ref{fig:clean}(c)).
-Overall, on clean data FairPoC pays more fairly than equal payment and
-is on par with ShapFed and FLARE on average.
-Moreover, it has the best worst case of all rules.
+Overall, on clean data FairPoC pays more fairly than equal payment, is
+on par with ShapFed and FLARE on average and has the best worst case of
+all rules.
 Appendix~\ref{S-subsec:clean_detail} of the supplementary material gives the per-rule values and further checks.
 
 \subsection{Live Comparison on Held-Out Partitions}
@@ -1942,8 +1942,9 @@ Separation roughly doubled the mean captured share and lifted the worst
 case to within a few points of equal payment.
 The reason is that the coupled rule withholds payment from every honest client the filter rejects.
 Adding the norm term raised fairness further under either payment set.
-However, the coupled rule did pay the gradient-scaling attacker less, in one run
-as little as a tenth of an equal share.
+The one advantage of the coupled rule was a lower payment to the
+gradient-scaling attacker, in one run as little as a tenth of an equal
+share.
 An alternative multiplicative score, the clipped norm times
 $\max(\mathrm{ValAcc}_i - 1/C, 0)$, nearly removed the attacker's payment.
 However, it slashed honest clients on clean partitions and paid the
@@ -2063,7 +2064,7 @@ However, only FairPoC both
 stayed fairer than equal payment wherever appreciable improvement was
 possible and
 kept a gradient-scaling attacker below an equal share.
-In addition, a zero-update free-rider was slashed in the round it began.
+A zero-update free-rider was also slashed in the round it began.
 At a cost of a few points of clean accuracy, median clipping kept the
 model
 at or above the accuracy of Multi-Krum against inflating colluders.
