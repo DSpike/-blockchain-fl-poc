@@ -61,10 +61,7 @@ rule.
 \section{Theoretical Analysis}
 \label{app:theory}
 
-The scoring and settlement results of the main paper are proved here,
-each restated before its proof.
-The appendix also gives a client-specific floor for the update norm and
-a coalition version of Theorem~\ref{thm:nash}.
+Each result of the main paper is restated before its proof.
 Notation follows Table~\ref{tab:notation} of the main paper, and symbols
 used only in a proof are defined where they first appear.
 
@@ -218,18 +215,17 @@ Its value lies in identifying $K_i$ and
 $g_i$ as the quantities that set each client's floor, which
 Appendix~\ref{subsec:stability} checks empirically.
 
-Assumption~\ref{asm:gradscale_valacc} holds in parameter space under
-convexity but is not proved for the accuracy.
-For a $\beta$-smooth convex loss with step size
-$\eta = 1/\beta$ the overshoot in parameter space is immediate, since
-$w^{(t)} - k\eta\nabla L_a(w^{(t)})$ moves past the minimiser along the
-gradient direction once $k$ exceeds one.
-We state the accuracy consequence as an assumption rather than prove
-it because neither step holds for the non-convex losses used here.
-In directions whose curvature is below $\beta$, a factor $k > 1$ can
-decrease rather than increase the distance to a local minimiser, and
-validation accuracy does not change steadily with that distance
-either.
+Assumption~\ref{asm:gradscale_valacc} is not proved for the accuracy.
+In parameter space it holds for a quadratic loss whose curvature along
+the gradient is $\beta$: with step size $\eta = 1/\beta$, the unscaled
+step $w^{(t)} - \eta\nabla L_a(w^{(t)})$ reaches the minimiser along
+that direction, so any $k > 1$ moves past it.
+Along directions of lower curvature, however, a factor $k > 1$ can
+bring the model closer to a minimiser.
+Validation accuracy, moreover, does not change steadily with the
+distance to it, and neither step holds for the non-convex losses used
+here.
+We therefore state the accuracy consequence as an assumption.
 
 \subsection{Settlement}
 \label{sec:settle_proofs}
@@ -335,10 +331,8 @@ honest majority and is positive, so
 and \eqref{eq:zero_rule} assigns $s_{a} = 0$ to every colluder in the
 first round $T_s$ in which it free-rides.
 All $m$ colluders are therefore slashed in that round.
-The argument does not depend on the score ratio of
-\eqref{eq:coalition_slash}.
-It therefore still holds after the first rounds, where that ratio exceeds $\tau_s$ and the threshold alone admits
-no slash.
+The argument uses the zero-update rule alone, not the slash threshold,
+so it holds in every round.
 
 (ii) Members whose norms exceed the norms that set the median only move
 further up the ordering when they scale.
@@ -361,10 +355,10 @@ to catch the coalition are
 \end{equation}
 where $\rho = s_a / s_h$ is the ratio of a free-rider's score to an
 honest client's.
-In round~1, when $\rho$ is small, the condition holds for a large
-coalition.
-Once $\rho$ exceeds $0.3$, which it does after the first rounds, it
-holds for none.
+In round~1 on CIFAR-10, where $\rho \approx 0.13$, the condition admits
+up to six of ten free-riders.
+Once $\rho$ reaches $\tau_s = 0.3$, which it does after the first
+rounds, it admits none.
 
 Part (ii) concerns payment, not detection.
 A scaling coalition keeps a
@@ -390,16 +384,12 @@ slashed honest clients in ten client-rounds.
 \section{Smart Contract}
 \label{app:contract}
 
-The contract's settlement logic is given as deployed, its security
-properties are verified by static analysis and by proof, and its
-costs are measured per function.
 The contract is plain EVM bytecode and runs unchanged on a public chain
 or a layer-2 rollup, where a full round fits within one block
 (Section~\ref{subsec:gas}).
-On such a chain, however, a reorganisation under proof of work could
-reverse a slashing decision.
-Proof of stake, in turn, would add a second staking economy to the one
-the mechanism defines.
+A public chain, however, charges market gas prices for every round and
+finalises a settlement only after a number of blocks, whereas QBFT
+finalises it in the block that contains it.
 The main paper therefore targets a permissioned consortium chain
 (Section~\ref{subsec:consensus}).
 
@@ -533,8 +523,8 @@ the contract:
 \begin{enumerate}
   \item \textbf{Slash irreversibility.} Once a client is
         blacklisted, no subsequent call can un-blacklist it.
-  \item \textbf{Conservation.} Total tokens distributed in any
-        round $\leq$ reward pool $+$ slash pool.
+  \item \textbf{Conservation.} The tokens distributed in any round
+        equal the reward pool plus the slashed stakes.
   \item \textbf{No reentrancy.} \texttt{submitAndSettle()} cannot
         be interrupted by a reentrant call to \texttt{stake()}.
   \item \textbf{Aggregator exclusivity.} Only the designated
@@ -565,10 +555,11 @@ A contract that pushes payment to each recipient in a loop can be
 halted by one recipient whose fallback reverts, blocking settlement
 for everyone.
 The contract makes no external call.
-Settlement credits an internal balance,
-$\texttt{bal}[i] \mathrel{+}= \text{share}$, and leaves withdrawal to
-the client, which is the pull-payment pattern that this failure mode
-is usually mitigated with.
+Settlement credits the client's token balance inside the contract,
+$\texttt{bal}[i] \mathrel{+}= \text{share}$, and the client moves its
+tokens onward with an ordinary ERC-20 transfer when it chooses.
+This is the pull-payment pattern that usually mitigates this failure
+mode.
 A client that cannot or will not withdraw delays nobody else, and a
 contract-typed recipient has no opportunity to execute during
 settlement.
@@ -599,8 +590,9 @@ The analysis covered the zero-update rule, the one-round warm-up, the
 round checks and the escrowed round funding, the per-round stakes and
 the refund path.
 It reports no high-, medium- or low-severity finding.
-Moreover, the settlement deadline is counted in blocks rather than timestamps, so no comparison
-depends on a value a validator can shift.
+Because the settlement deadline is counted in blocks rather than
+timestamps, no comparison depends on a value that a block proposer can
+shift.
 The single informational finding concerns known issues of the 0.8.20
 compiler (verbatim assembly blocks, argument evaluation order under
 inlining, selector side effects), none of which the contract uses.
@@ -615,22 +607,22 @@ in the slash threshold, since replaced by the scale-invariant test;
 We prove the eight security properties stated in
 Appendix~\ref{sec:contract_verification} by inspection of the contract
 state machine.
+Identifiers follow Algorithm~\ref{alg:contract}.
 
 \textbf{P1 (Slash irreversibility).}
-The only write to \texttt{blacklisted[a]} is in \texttt{\_classifyAndSlash()},
+The only write to \texttt{blacklist[i]} is in \texttt{\_classifyAndSlash()},
 which sets it to \texttt{true}.
-No function sets \texttt{blacklisted[a]} to \texttt{false}.
-The \texttt{stake()} function checks \texttt{require(!blacklisted[msg.sender])}
+No function sets \texttt{blacklist[i]} to \texttt{false}.
+The \texttt{stake()} function requires \texttt{!blacklist[msg.sender]}
 at entry, permanently excluding the client.
 \hfill$\square$
 
 \textbf{P2 (Token conservation).}
-\texttt{fundRound()} moves the round's \texttt{rewardPool} from
-\texttt{balances[aggregator]} to the contract, and
-\texttt{submitAndSettle()} adds slashed stakes to a local
-\texttt{slashPool}.
-\texttt{\_distribute()} pays out exactly
-\texttt{rewardPool + slashPool}, and the last paid client receives the
+\texttt{fundRound()} moves the round's pool $R$ from
+\texttt{bal[aggregator]} to the contract, and
+\texttt{\_classifyAndSlash()} adds the slashed stakes to a local sum
+$P$.
+\texttt{\_distribute()} pays out exactly $R + P$, and the last paid client receives the
 rounding remainder.
 The sum of all balances is therefore conserved, and the contract keeps nothing of a settled round
 (Proposition~\ref{prop:conservation}, proved in
@@ -638,11 +630,9 @@ Appendix~\ref{sec:settle_proofs}).
 \hfill$\square$
 
 \textbf{P3 (No reentrancy).}
-\texttt{stake()} and \texttt{submitAndSettle()} use only ERC-20-style
-token accounting (balance arithmetic) with no external calls.
-There are no \texttt{call}, \texttt{delegatecall} or ETH transfers.
-The only state mutations are arithmetic on \texttt{balances}, which
-cannot trigger re-entry.
+No function makes an external call, and every state change is
+arithmetic on \texttt{bal} or on round storage, which cannot trigger
+re-entry (Appendix~\ref{subsec:extcall}).
 \hfill$\square$
 
 \textbf{P4 (Aggregator exclusivity).}
@@ -654,39 +644,37 @@ constructor), no subsequent call can change who holds this privilege.
 
 \textbf{P5 (Staked recipients only).}
 Each iteration of \texttt{\_classifyAndSlash()} begins with
-\texttt{require(staked[c] > 0)}, and \texttt{\_distribute()} pays only
+\texttt{require(staked[i] > 0)}, and \texttt{\_distribute()} pays only
 indices that passed it.
-\texttt{staked[c]} becomes positive only in \texttt{stake()}, which
+\texttt{staked[i]} becomes positive only in \texttt{stake()}, which
 rejects a blacklisted sender and the aggregator.
 The same iteration sets it to zero, whether the stake is confiscated or
-returned, so a second occurrence of $c$ in the list reverts the transaction.
+returned, so a second occurrence of $i$ in the list reverts the transaction.
 A slashed client is blacklisted with a zero stake and cannot stake
 again by P1.
 \hfill$\square$
 
 \textbf{P6 (Pool committed before staking).}
 \texttt{fundRound()} is guarded by \texttt{onlyAggregator} and
-requires \texttt{settleDeadline[t] == 0}, so a round's pool is written
+requires \texttt{deadline[t]} $= 0$, so a round's pool is written
 once and cannot be lowered.
 The only other function that writes
-\texttt{roundPool} is \texttt{reclaimPool()}, which requires the
+\texttt{pool} is \texttt{reclaimPool()}, which requires the
 round's deadline to have passed unsettled.
-\texttt{stake()} requires \texttt{roundPool[t] > 0}, so every stake for
+\texttt{stake()} requires \texttt{pool[t]} $> 0$, so every stake for
 round $t$ is committed against a pool already held by the contract.
 \texttt{submitAndSettle()} requires the same and distributes exactly
-\texttt{roundPool[t]} plus the confiscated stakes.
-Nine checks of these rules, run on the deployed contract alongside the
-earlier ones, all passed.
+\texttt{pool[t]} plus the confiscated stakes.
 \hfill$\square$
 
 \textbf{P7 (Every staker settled).}
-\texttt{stake()} increments \texttt{stakerCount[t]} once per client,
+\texttt{stake()} increments \texttt{count[t]} once per client,
 since a client whose stake is outstanding cannot stake again.
 Each client in the settlement list must hold the stake for round $t$,
 which its first visit clears, so a repeated client reverts the
 transaction.
 In addition, \texttt{submitAndSettle()} requires the list to be as
-long as \texttt{stakerCount[t]}, so no staker can be left out.
+long as \texttt{count[t]}, so no staker can be left out.
 \hfill$\square$
 
 \textbf{P8 (No permanent lock).}
@@ -700,8 +688,8 @@ longer change.
 \texttt{reclaimStake()} returns each outstanding stake once and
 \texttt{reclaimPool()} returns the pool once, and \texttt{fundRound()}
 cannot reopen the round because its deadline is already set.
-Twenty-three checks of P2, P7 and P8 on the deployed contract passed,
-51 checks in all.
+On the deployed contract, 51 semantic checks passed, nine of them for
+P6 and 23 for P2, P7 and P8.
 \hfill$\square$
 
 \subsection{Gas Cost per Function}
@@ -770,9 +758,8 @@ function. Round: one funding, one stake per client and one settlement
 \subsection{Recomputation of Scores by Validators}
 \label{sec:recompute}
 
-A deployment that does not trust the aggregator can go further.
-The consortium validators of Section~\ref{subsec:consensus} can then
-recompute the scores, up to floating-point tolerance, within a challenge window
+When the consortium does not trust the aggregator, its validators
+(Section~\ref{subsec:consensus}) can recompute the scores, up to floating-point tolerance, within a challenge window
 before payment is released.
 Recomputation costs one forward pass of each client's model over the
 validation set and one norm per client.
@@ -794,16 +781,16 @@ Recomputation catches a score that does not match its logged update,
 but the aggregator submits the hashes and could log a substitute update.
 Binding a hash to its client needs the client's signature,
 which the contract does not yet require.
-We implemented and measured the commitments but neither client
-signatures nor the challenge.
+The commitments are implemented and their gas is included in
+Table~\ref{tab:gas}; client signatures and the challenge window are
+left to future work.
 
 
 \FloatBarrier
 \section{Additional Experimental Results}
 \label{app:experiments}
 
-The settings behind every experiment come first, followed by results
-that the main paper summarises.
+
 
 \subsection{Experimental Environment}
 \label{sec:env}
@@ -851,7 +838,8 @@ two purpose-built Byzantine-robust aggregation algorithms.
 FedAvg serves as the reference:
 \begin{itemize}
   \item \textbf{FedAvg}~\cite{mcmahan2017communication}: uniform
-        aggregation; our lower bound.
+        aggregation and equal payment; the zero point of the captured
+        share.
   \item \textbf{PoCL}~\cite{pocl2024}: peers rank each client's
         predictions by accuracy, and the five most-voted of ten are
         aggregated.
@@ -902,8 +890,9 @@ captured share to $40.7\%$ but cut its worst partition to $-296.6\%$ and
 paid a gradient-scaling attacker $1.77$ to $2.27$ equal shares.
 Its reputation, which selects committees rather than setting pay, is
 not modelled.
-CFFL and FLARE reward clients partly or wholly with model quality, so
-their per-round contribution shares serve as payment shares.
+CFFL rewards clients with models of differing quality rather than
+with payment, so its per-round contribution shares serve as payment
+shares.
 For CFFL, the accuracy fed to its reputation is that of the global model
 plus the client's update, which matches its server-side evaluation.
 Its smoothing coefficient is held at $5$ rather than ramped to $10$ as
@@ -911,13 +900,13 @@ in the authors' default, because the default collapses the reputation on every p
 tried.
 PoCL, CGSV, ShapFed and GTG-Shapley were computed from per-round snapshots of
 every client's update.
-We transcribed each method's released code and checked it against an
-independent implementation.
-GTG-Shapley's estimates, for instance, lay within $10\%$ of the exact Shapley value over all 1024
-subsets on the rounds tested.
 For PoCL each client votes on a disjoint share of the validation set
 and votes rank by accuracy, as the released code does where the paper
 states loss.
+We transcribed each method's released code and checked it against an
+independent implementation.
+GTG-Shapley's estimates, for instance, lay within $10\%$ of the exact
+Shapley value over all 1024 subsets on the rounds tested.
 The four rules' per-round contribution shares serve as payment shares,
 with GTG-Shapley's negative values clipped and the rounds it truncates
 excluded.
@@ -1057,8 +1046,9 @@ every other rule.
 
 Mixing a rule with equal payment trades its mean for its worst case,
 but no rule that scores the update matched FairPoC on both.
-Kept at FairPoC's mean, FairPoC-max and FLARE fell to $-34.4\%$ and $-35.9\%$,
-and ShapFed never reached it. Only paying by data size, mixed $80\%$ with equal payment, matched
+When mixed down to FairPoC's mean, FairPoC-max and FLARE still fell to
+$-34.4\%$ and $-35.9\%$ on their worst partition, and ShapFed never
+reached that mean. Only paying by data size, mixed $80\%$ with equal payment, matched
 FairPoC on both, at $-1.7\%$, since volume is half of $\mathrm{gt}$.
 However, this rule scores no update, so it pays a zero-update free-rider
 in full and trusts the declared size.
@@ -1074,12 +1064,14 @@ With eight partitions, the smallest attainable two-sided $p$ is $0.0078$. Under 
 weightings the worst results were $-2.0\%$ for FairPoC, $0.0\%$ for
 ShapFed, $-0.6\%$ for FLARE, $-7.7\%$ for FairPoC-max and $-32.6\%$ for AccProp.
 In the replay, by contrast, ShapFed and FLARE reached $-128.5\%$ and
-$-49.2\%$. Under the ground truth in force when the criteria were fixed,
-FairPoC's mean was $+22.9$ against $+10.7$ for AccProp and its worst
-$+5.6$ against $-34.4$, with five wins of eight. Against the same rule
-without clipping, final accuracy fell by $1.0$ points on FashionMNIST
-and $2.7$ on CIFAR-10 on average, and by at most $4.0$ on CIFAR-10 seed
-9191.
+$-49.2\%$. Under the earlier ground truth against which the criteria
+were fixed (Section~\ref{subsec:confirm}), FairPoC's mean was $+22.9$
+points against $+10.7$ for AccProp and its worst $+5.6$ against
+$-34.4$, with five wins of eight.
+
+Against the same rule without the clip, clipping cost FairPoC $1.0$
+points of final accuracy on FashionMNIST and $2.7$ on CIFAR-10 on
+average, and at most $4.0$ points on CIFAR-10 seed 9191.
 FairPoC's mean accuracy was $75.8\%$ against $76.1\%$ to
 $77.2\%$ for the other rules. Clipping lowered FedAvg's accuracy on all
 eight partitions, by $2.0$ points on average ($p = 0.016$,
@@ -1098,9 +1090,10 @@ Under gradient scaling, FairPoC paid the attacker $0.59$ to $0.79$,
 FairPoC-max $1.33$ and $1.15$ on the two CIFAR-10 partitions, FLARE
 $1.28$ to $1.49$ and ShapFed $1.04$ to $1.50$, while PoCL and
 GTG-Shapley paid nothing.
-Among the honest clients, FairPoC captured $35.1\%$ of the honest clients' range on
-average, against $-232.3\%$ for PoCL, and GTG-Shapley stayed below equal
-payment in every run.
+Among the honest clients, FairPoC captured $35.1\%$ of the attainable
+range on average, against $-232.3\%$ for PoCL, and GTG-Shapley stayed
+below equal payment in every run.
+
 Under label flipping, FairPoC paid the attacker $0.89$ to $1.08$, and
 GTG-Shapley paid it nothing in two of four runs.
 PoCL paid it more than an
@@ -1111,21 +1104,17 @@ Under free-riding, CGSV paid at most $0.02$, GTG-Shapley $1.25$ to
 $5.29$ and ShapFed $0.81$ to $0.92$.
 Replayed from round 5 or round 10, FairPoC
 without the zero-update rule would have paid $0.84$ to $0.88$.
-Multi-Krum paid the free-rider and the label-flipper about $1.25$.
 The adaptive attacker earned more than an equal share on 10 of 20 runs,
-by up to $1.21$.
-Between consecutive ten-round checkpoints the update-norm rankings
-correlated at $0.98$ to $1.00$ on CIFAR-10 and $0.79$ to $0.96$ on
-FashionMNIST, and the LOO rankings at $-0.44$ to $0.37$ on FashionMNIST.
-Without the zero-update rule, the coalition bound admits up to six of
-ten free-riders in round~1, where $\rho \approx 0.13$ on CIFAR-10.
+earning up to $1.21$.
+
 In the coalition runs, clipping recovered $45.6$ to $46.1$ points on
 CIFAR-10 and $21.0$ to $25.3$ on FashionMNIST and matched or exceeded
 Multi-Krum by $0.6$ to $4.7$ points.
-FedAvg with the same clip finished $3.9$ points below FairPoC in the
-fourth run.
+FedAvg with the same clip finished within a point of FairPoC in three
+of the four runs and $3.9$ points below it in the fourth.
 FairPoC paid each
 attacker $0.68$ to $0.86$ with clipping and $0.66$ to $0.88$ without.
+
 In the ablation, separation lifted the worst case of the coupled rule
 from $-55.4\%$ to $-2.2\%$, and the norm term added $26$ to $31$ points.
 The coupled rule paid the attacker as little as $0.10$, against $0.59$
@@ -1133,9 +1122,6 @@ for the final rule.
 The multiplicative score paid the attacker at most $0.02$, but it
 slashed $1.3$ honest clients per clean partition and paid the
 disguised free-riders $1.42$ to $1.93$.
-Raising $\beta_{\mathrm{p}}$ from $0$ to $0.5$ raised the mean captured
-share from $-0.7\%$ to $33.4\%$ and the attacker's mean earnings from
-$0.07$ to $0.85$.
 Table~\ref{tab:clipbase} replays FLARE and ShapFed with the median-norm
 clip of FairPoC.
 
@@ -1237,7 +1223,7 @@ The dashed line marks an equal share.
 \label{subsec:ablation_beta}
 
 
-The coefficient $\beta_{\mathrm{p}}$ sets how much of the score the gradient norm
+The coefficient $\beta_{\mathrm{p}}$ sets how much of the score the update norm
 carries, and it trades fairness among honest clients against what an
 inflating attacker earns.
 Fig.~\ref{fig:ablation_beta} replays
@@ -1259,8 +1245,9 @@ clipped norm rewards the median-sized update the attacker can always present.
 They nonetheless stay below an equal share across the whole range,
 reaching $0.79$ at $\beta_{\mathrm{p}} = 0.3$ in the worst run.
 The default therefore gives up about eight points of mean fairness for
-the best worst case and a lower attacker payment, although it was
-chosen on the same partitions used to evaluate the rule.
+the best worst case and a lower attacker payment.
+Because the default was chosen on these partitions,
+Section~\ref{subsec:confirm} tests it on held-out ones.
 Loosening the clip to $c\,\bar{g}$ trades the same way
 (Appendix~\ref{subsec:clipc}).
 
@@ -1274,12 +1261,12 @@ earnings.}
 
 \subsubsection{Stability of the Update Norm}
 \label{subsec:stability}
-Fig.~\ref{fig:stability} tracks the per-client gradient norm,
+Fig.~\ref{fig:stability} tracks the per-client update norm,
 relative to the round maximum, against the leave-one-out margin across the rounds on one partition of
 each dataset at $\alpha_D{=}0.1$.
 It also gives the Spearman correlation between
 the client rankings at consecutive ten-round checkpoints.
-The gradient norms stayed bounded away from zero and kept their ranking
+The update norms stayed bounded away from zero and kept their ranking
 on both datasets, with correlations of $0.98$ to $1.00$ on CIFAR-10 and
 $0.79$ to $0.96$ on FashionMNIST.
 The LOO margins did not vanish within 50 rounds, and on CIFAR-10 they
@@ -1311,11 +1298,11 @@ The second is the Spearman correlation between cumulative payment and
 $\mathrm{gt}$.
 Equal payment has a mean error of $0.370$.
 FairPoC's error of $0.303$ was not significantly different from
-ShapFed's $0.313$ and FLARE's $0.290$ and was larger than
-FairPoC-max's $0.259$, all four below equal payment.
+ShapFed's $0.313$ and FLARE's $0.290$ but larger than FairPoC-max's
+$0.259$; all four lie below equal payment's $0.370$.
 Its median rank agreement was $0.70$, against $0.73$ to $0.88$ for the
 other three.
-PoCL and GTG-Shapley reached $0.688$ and $0.962$ and were
+PoCL and GTG-Shapley had errors of $0.688$ and $0.962$ and were
 significantly worse (Holm-corrected $p < 10^{-6}$), so their low
 fairness is not an artefact of the index.
 
@@ -1437,7 +1424,7 @@ honest clients in those runs. max: FairPoC-max.
 \subsection{Manipulating a Published Critical-Period Detector}
 \label{sec:clp}
 
-Gradient scaling threatens any mechanism that aggregates gradient
+Gradient scaling also threatens mechanisms that aggregate gradient
 magnitudes, including schedules that gate payment on a detector built
 from those magnitudes.
 R3T~\cite{nguyen2026carpediem}, a contract-theoretic incentive framework,
@@ -1486,8 +1473,8 @@ the attack-free arm, and the budget stayed within $3\%$ of the attack-free
 level.
 The attacker gains no share, since its bonus weight is fixed by data
 volume, so the drain falls on the operator.
-We model neither R3T's budget
-constraint nor other datasets.
+The test covers CIFAR-10 only and does not model R3T's budget
+constraint.
 
 \begin{table}[t]
 \caption{Manipulating the R3T Critical-Period Detector}
@@ -1567,19 +1554,21 @@ Tables~\ref{tab:adversarial} and~\ref{tab:adversarial_fmnist} report
 one attacker among ten clients on CIFAR-10 and FashionMNIST for FedAvg,
 BLADE-FL, the max-normalised score (Coupled-max) and the median-clipped
 score (Coupled-MC).
-The pattern is the same on both datasets.
-Median clipping removed the over-reward of gradient scaling and kept
-accuracy at the level of the clean runs.
-Both coupled scores slashed the free-rider in round~1, leaving it with
-a net loss.
-Label flipping remained the hardest attack and earned the attacker
-slightly more than its share, through the accuracy term rather than
-the norm.
-The attacker flips the labels of the few classes it holds, so
-its validation accuracy stayed at or above the honest mean in three of
-the four logged runs.
-Its norm, by contrast, exceeded the round median, where
-the clip caps it, in only two.
+Median clipping removed the over-reward of gradient scaling on both
+datasets and gave the most accurate model under that attack.
+Coupled-MC slashed the free-rider in round~1 on both datasets, leaving
+it with a net loss.
+Coupled-max did so on FashionMNIST, but on CIFAR-10 the free-rider's
+score stayed above the threshold and it collected about an equal share.
+Label flipping earned the attacker slightly more than an equal share on
+FashionMNIST and less on CIFAR-10.
+Where it gained, it did so through the accuracy term rather than the
+norm.
+Because the attacker flips the labels of the few classes it holds, its
+validation accuracy stayed at or above the honest mean in three of the
+four logged runs.
+In contrast, its norm exceeded the round median, where the clip caps
+it, in only two.
 
 \begin{table}[t]
 \caption{Adversarial Robustness on CIFAR-10}
@@ -1682,22 +1671,24 @@ Table~\ref{tab:adversarial}.
 Table~\ref{tab:coalition} reports two and three colluding clients on
 CIFAR-10 for one seed; the detection round is the first round by which
 every member has been slashed.
-The runs confirm the free-rider bound of
-Appendix~\ref{appendix:coalition} and contradict its extension to the
-other two attacks.
-Both coupled scores slashed every free-riding member in round~1 and kept
-the highest accuracy in the block, as \eqref{eq:coalition_slash}
-predicts.
-Against coalition gradient scaling, the slash never fired.
-Coupled-max
-fell to chance accuracy while the coalition took more than its share,
-because the self-amplification of Lemma~\ref{lem:amplification}
-compounds when several clients inflate together.
-Coupled-MC removed the over-reward but recovered only part of the
-accuracy, and Multi-Krum was clearly more accurate at no over-reward.
-Under coalition label flipping the comparison was mixed: Coupled-max
-was the fairest rule and kept the coalition below its share, while
-Multi-Krum again led on accuracy.
+The runs agree with both parts of Theorem~\ref{thm:coalition}.
+Both coupled scores slashed every free-riding member in round~1, as
+\eqref{eq:coalition_slash} predicts for the first round, and kept the
+highest accuracy in the block.
+Against coalition gradient scaling, Coupled-MC kept the coalition below
+its share, as part (ii) states.
+The slash never fired against scaling or label flipping, which the
+theorem does not claim.
+Coupled-max, which lacks the clip, fell to chance accuracy while the
+coalition took more than its share, because the self-amplification of
+Lemma~\ref{lem:amplification} compounds when several clients inflate
+together.
+Coupled-MC recovered only part of the accuracy, and Multi-Krum was
+clearly more accurate at no over-reward.
+Under coalition label flipping, Coupled-max was the fairest rule and
+kept the coalition below its share.
+Multi-Krum was the most accurate with two colluders, whereas both
+coupled scores were more accurate with three.
 
 Stake-and-slash therefore deters coalitions that withhold work, whose
 score collapses below the threshold, but not coalitions that inflate
@@ -1805,8 +1796,8 @@ three rules live with fifty clients on eight partitions
 (Table~\ref{tab:scale50}).
 These are FairPoC under the coupled rule, an accuracy-proportional rule
 (AccProp) and FedAvg.
-Because these runs use the coupled rule, they give a lower bound for
-the final rule rather than a measurement of it.
+Because these runs use the coupled rule, they indicate the behaviour
+of the final rule at this scale rather than measure it.
 FairPoC was fairer than AccProp on six of the eight partitions and more
 accurate on all eight.
 Its two losses, both on CIFAR-10, were large: AccProp captured far more
@@ -1814,7 +1805,8 @@ of the attainable range on each.
 The coupled rule withheld payment from every client its filter removed,
 which the ablation of Section~\ref{subsec:ablation_sep} identifies as a
 main source of unfairness with ten clients.
-Per-client signals were not logged with fifty, so the same cause is plausible but not confirmed.
+The fifty-client runs did not log per-client signals, so this cause
+remains unconfirmed at that scale.
 Elsewhere the margins were small, because with fifty clients every rule
 stays close to the fairness of equal payment.
 
